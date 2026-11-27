@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { moveBody, overlaps, pushCrate, PLAYER_SIZE, TETHER } from '../src/systems/physics.js';
+import { desiredZoom } from '../src/systems/CameraController.js';
+import { CooperativeGate } from '../src/systems/CooperativeGate.js';
+import { InteractionSystem } from '../src/systems/InteractionSystem.js';
+import { MAPS } from '../src/world/maps.js';
+const PLATES=MAPS.forest.puzzle.plates,SPAWNS=MAPS.forest.entries.start;
+const bird=(x,y)=>({x,y,...PLAYER_SIZE});
+test('movement stops at walls without tunneling and slides along them',()=>{const p=bird(0,0);moveBody(p,200,40,[{x:65,y:0,w:20,h:200}]);assert(p.x<=40);assert.equal(p.y,40);});
+test('one bird cannot pass through the other',()=>{const p=bird(0,0),q=bird(60,0);moveBody(p,100,0,[q],q);assert(!overlaps(p,q));assert(p.x<=30);assert.equal(q.x,60);});
+test('tether preserves room for both birds and labels in the shared viewport',()=>{const p=bird(0,0),q=bird(0,50);moveBody(p,1000,1000,[],q);assert(Math.abs(p.x-q.x)<=TETHER.x);assert(Math.abs(p.y-q.y)<=TETHER.y);const z=desiredZoom(1100,650,{width:3200,height:2720},[p,q]);assert((Math.abs(p.x-q.x)+PLAYER_SIZE.w)*z<1100);assert((Math.abs(p.y-q.y)+140)*z<650);});
+test('two different birds solve the gate; one bird and crate do not; open gate latches',()=>{const gate=new CooperativeGate(PLATES),a=bird(PLATES[0].x,PLATES[0].y),b=bird(0,0);assert.equal(gate.update([a,b]),false);b.x=PLATES[1].x;b.y=PLATES[1].y;assert.equal(gate.update([a,b]),true);assert.equal(gate.update([bird(0,0),bird(0,50)]),true);assert.equal(new CooperativeGate([{x:0,y:0},{x:5,y:0}]).update([bird(2,0),bird(200,0)]),false);});
+test('crate pushes are blocked by walls and birds',()=>{const box={x:70,y:0,w:46,h:46};const p={...bird(0,0),facing:{x:1,y:0}};assert(pushCrate(box,p,[{x:110,y:0,w:10,h:100}],[p]));assert(box.x<=82);const q=bird(box.x+40,0);pushCrate(box,p,[],[p,q]);assert(!overlaps(box,q));});
+test('interaction finds the nearest eligible object and observes moving positions',()=>{const system=new InteractionSystem();let count=0;const obj={x:25,y:0,onInteract:()=>count++};system.register(obj);system.interact(bird(0,0));assert.equal(count,1);obj.x=500;assert.equal(system.nearest(bird(0,0)),null);});
+test('new puzzle and spawn state reset the prototype',()=>{const gate=new CooperativeGate(PLATES);gate.update(PLATES.map(p=>bird(p.x,p.y)));const reset=new CooperativeGate(PLATES);assert.equal(reset.solved,false);assert.deepEqual(reset.active,[false,false]);assert(!overlaps(bird(SPAWNS[0].x,SPAWNS[0].y),bird(SPAWNS[1].x,SPAWNS[1].y)));});
