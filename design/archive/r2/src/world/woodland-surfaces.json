@@ -1,0 +1,96 @@
+{
+  "sourceLayers": [
+    "Mushroom Pass trail",
+    "Western terrain",
+    "Crossroads style ground",
+    "Crossroads landmark floor",
+    "Regional connector surfaces"
+  ],
+  "groups": [
+    {
+      "before": "Regional deep woodland",
+      "chunks": [
+        {
+          "key": "woodland-surface-0-0-0",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "key": "woodland-surface-0-2048-0",
+          "x": 2048,
+          "y": 0
+        },
+        {
+          "key": "woodland-surface-0-4096-0",
+          "x": 4096,
+          "y": 0
+        },
+        {
+          "key": "woodland-surface-0-0-2048",
+          "x": 0,
+          "y": 2048
+        },
+        {
+          "key": "woodland-surface-0-2048-2048",
+          "x": 2048,
+          "y": 2048
+        },
+        {
+          "key": "woodland-surface-0-4096-2048",
+          "x": 4096,
+          "y": 2048
+        },
+        {
+          "key": "woodland-surface-0-0-4096",
+          "x": 0,
+          "y": 4096
+        },
+        {
+          "key": "woodland-surface-0-2048-4096",
+          "x": 2048,
+          "y": 4096
+        },
+        {
+          "key": "woodland-surface-0-4096-4096",
+          "x": 4096,
+          "y": 4096
+        }
+      ]
+    },
+    {
+      "before": "Crossroads style canopy",
+      "chunks": [
+        {
+          "key": "woodland-surface-1-0-2048",
+          "x": 1981,
+          "y": 2201
+        },
+        {
+          "key": "woodland-surface-1-2048-2048",
+          "x": 2048,
+          "y": 2201
+        }
+      ]
+    },
+    {
+      "before": null,
+      "chunks": [
+        {
+          "key": "woodland-surface-2-2048-0",
+          "x": 2790,
+          "y": 1916
+        },
+        {
+          "key": "woodland-surface-2-0-2048",
+          "x": 1741,
+          "y": 2221
+        },
+        {
+          "key": "woodland-surface-2-2048-2048",
+          "x": 2048,
+          "y": 2048
+        }
+      ]
+    }
+  ]
+}
