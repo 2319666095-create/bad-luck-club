@@ -1,0 +1,1 @@
+UI ink/cream treatment remains in src/ui/theme.css. Character portrait art now comes from the shared character atlas. Original card artwork and all live HUD values are retained. No new static HUD mockup is used in gameplay.
