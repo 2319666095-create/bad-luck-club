@@ -65,7 +65,7 @@ export class GreyboxRenderer {
   const {scene,def}=this;
   if(scene.illustratedMap||def.battle)return;
   for(const p of def.props){
-   if(this.layoutSources.has(p.id))continue;
+   if(p.paintedGround||this.layoutSources.has(p.id))continue;
    // Legacy decorative trunk footprints are still part of collision.
    if(def.id==='woodland'&&p.id.startsWith('woodland-tree-')&&p.id!=='woodland-tree-5')continue;
    if(['moss-repair-cart','moss-yard-tools'].includes(p.id)){const g=workshopAsset(scene,p.id==='moss-repair-cart'?'cart':'bench',p,p.id==='moss-repair-cart'?145:125,120);if(g){shadow(scene,p.x,p.y,p.w+15,p.h);this.occluders.push({g,o:{...p,visualHeight:120}});continue;}}

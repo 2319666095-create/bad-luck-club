@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {RenderLayers,captureLayer} from '../src/world/RenderLayers.js';
 import {GreyboxRenderer} from '../src/world/GreyboxRenderer.js';
+import {woodlandAnchor} from '../src/world/ApprovedWoodlandLayout.js';
 import {createWoodland} from '../src/world/PlayableWorld.js';
 import {mossFloors} from '../src/world/MossBurrow.js';
 import {buildGeometry} from '../src/world/geometry.js';
@@ -40,9 +41,10 @@ test('Woodland owns one illustrated ground and retains Pass objects without reti
  new GreyboxRenderer(s,d,s.geometry);
  const groups=s.renderLayers.list();
  assert(!groups.some(x=>x.name==='Tiled / Path'));
- assert.equal(s.children.list.filter(o=>String(o.args[2]).startsWith('r5-woodland-')).length,9);
+ assert.equal(s.children.list.filter(o=>String(o.args[2]).startsWith('approved-woodland-')).length,9);
  assert.equal(s.children.list.filter(o=>o.args[2]==='crossroads-r4a-ground'||o.args[2]==='pass-trail.webp'||o.args[2]==='west-river').length,0);
- assert.equal(s.children.list.filter(o=>o.args[2]==='r5-bridge').length,0);
+ assert.equal(s.children.list.filter(o=>o.args[2]==='approved-west-footbridge').length,1);
+ assert(!s.children.list.some(o=>o.args[2]==='west-bridge'));
  assert(groups.some(x=>x.name==='Tiled / Woodland / Mushroom Pass planting'));
  assert(!groups.some(x=>x.name==='Tiled / Ground'||x.name.includes('Legacy')));
  for(const name of ['Western terrain','Crossroads style ground','Crossroads landmark floor',
@@ -53,9 +55,9 @@ test('Woodland owns one illustrated ground and retains Pass objects without reti
   assert(!s.renderLayers.groups.has('Tiled / Woodland / '+name),name);
  }
  assert(!s.geometry.solids.some(o=>o.id==='woodland-tree-6'));
- assert(!s.children.list.some(o=>o.args[2]==='forest-ink'&&o.args[0]===800&&o.args[3]!=='burrow'));
- for(const [x,key,frame] of [[960,'forest-ink','burrow'],[800,'workshop-ink','bench'],[1240,'workshop-ink','cart']]) {
-  assert(s.children.list.some(o=>o.args[0]===x&&o.args[2]===key&&o.args[3]===frame),frame);
+ assert(!s.children.list.some(o=>o.args[2]==='forest-ink'&&o.args[0]===woodlandAnchor['moss-yard-tools'].x&&o.args[3]!=='burrow'));
+ for(const [id,key,frame] of [['moss-door','forest-ink','burrow'],['moss-yard-tools','workshop-ink','bench'],['moss-repair-cart','workshop-ink','cart']]) {
+  assert(s.children.list.some(o=>o.args[0]===woodlandAnchor[id].x&&o.args[2]===key&&o.args[3]===frame),frame);
  }
  assert(!groups.some(x=>x.name.startsWith('ForestPresentation')));
  assert(!s.children.list.some(o=>o.args[2]==='moss-patch'));

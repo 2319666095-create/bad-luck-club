@@ -22,12 +22,16 @@ export function preloadChapterTerrain(scene) {
  }
  if(scene.def.id==='woodland'){
   for(let row=0;row<3;row++)for(let col=0;col<3;col++){
-   const key=`r5-woodland-${col}-${row}`;
-   if(!scene.textures.exists(key))scene.load.image(key,`/levels/r5/woodland-${col}-${row}.webp`);
+   const key=`approved-woodland-${col}-${row}`;
+   if(!scene.textures.exists(key))scene.load.image(key,`/levels/approved-chapter/woodland-${col}-${row}.webp`);
+  }
+  for (const name of ['west-footbridge', 'eastern-stall']) {
+   const key = 'approved-' + name;
+   if (!scene.textures.exists(key)) scene.load.image(key, '/levels/approved-chapter/' + name + '.webp');
   }
   if(!scene.textures.exists('regional-stump'))
    scene.load.image('regional-stump','/levels/west/integration/stump.webp');
-  for(const name of ['mole','squirrel','sparrow','mouse','great-tree','shop','treehouse','tent','bench','fingerpost','bridge']){
+  for(const name of ['mole','squirrel','sparrow','mouse','great-tree','shop','treehouse','tent','bench','fingerpost']){
    const key='west-'+name;
    if(!scene.textures.exists(key))scene.load.image(key,'/levels/west/'+name+'.webp');
   }

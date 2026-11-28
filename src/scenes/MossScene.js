@@ -16,7 +16,7 @@ export class MossScene extends MushroomForestScene {
    if(this.mossIntro.data.bumpSeen){ui.startDialogue({name:'Moss',presentation:'bubble',lines:['Mind the loose tools, featherbrains. Still want to offer a hand?']},owner);return;}
    this.saveSession();ui.startDialogue({name:'Moss',presentation:'bubble',sharedAdvance:true,cancelable:false,lines:['Kids these days. All feathers, no manners!'],onComplete:()=>this.startMossAnimation('bump',owner)},owner);
   }});}
- resetMossEncounter(){this.mossIntro.resetForTesting();input.clear(true);this.mossAnimation=null;this.transitioning=false;ui.dialogue.reset();ui.show(null);this.players.forEach((p,i)=>{p.x=1000+i*100;p.y=2250;});stopPlayers(this.players);this.cameraController.update(this.players,0,true);this.saveSession();}
+ resetMossEncounter(){this.mossIntro.resetForTesting();input.clear(true);this.mossAnimation=null;this.transitioning=false;ui.dialogue.reset();ui.show(null);this.players.forEach((p,i)=>{const spawn=this.def.entries.moss[i];p.x=spawn.x;p.y=spawn.y;});stopPlayers(this.players);this.cameraController.update(this.players,0,true);this.saveSession();}
  startMossAnimation(kind,owner){this.transitioning=true;stopPlayers(this.players);input.clear(true);this.mossOwner=owner;this.mossAnimation={kind,elapsed:0,target:{x:this.players[0].x,y:this.players[0].y-25}};}
  drawMossFrame(){
   const animation=this.mossAnimation,t=animation?.elapsed??0,clock=(this.time?.now??0)/1000;let angle=animation?0:Math.sin(clock*(this.mossIntro?.data.repaired?1.4:3.2))*(this.mossIntro?.data.repaired ? .008 : .028);
