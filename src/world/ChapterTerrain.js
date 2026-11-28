@@ -1,3 +1,4 @@
+import {hd3GroundTextures} from './Hd3GroundTextures.js';
 import {properties} from './MossLayout.js';
 import {drawMushroomArena} from '../combat/BattleArena.js';
 import {preloadClearingArt,drawIllustratedMap} from './IllustratedScenery.js';
@@ -15,21 +16,15 @@ export function preloadChapterTerrain(scene) {
   scene.load.tilemapTiledJSON(key, '/levels/chapter/' + scene.def.id + '.tmj');
  }
  if (scene.def.id === 'registration') { preloadClearingArt(scene); return; }
+ for(const texture of hd3GroundTextures[scene.def.id]??[]){
+  if(!scene.textures.exists(texture))scene.load.image(texture,'/levels/hd3/'+texture+'.webp');
+ }
  if(scene.def.id==='forgotten-camp'){
-  if(!scene.textures.exists('r5-camp'))scene.load.image('r5-camp','/levels/r5/camp.webp');
   if(!scene.textures.exists('west-tent'))scene.load.image('west-tent','/levels/west/tent.webp');
   return;
  }
  if(scene.def.id==='woodland'){
-  for(let row=0;row<3;row++)for(let col=0;col<3;col++){
-   if(row===1&&col===1)continue;
-   const key=`approved-woodland-${col}-${row}`;
-   if(!scene.textures.exists(key))scene.load.image(key,`/levels/approved-chapter/woodland-${col}-${row}.webp`);
-  }
-  for (const key of ['crossroads-hd1', 'crossroads-base-north', 'crossroads-base-west',
-   'crossroads-base-east', 'crossroads-base-south']) {
-   if (!scene.textures.exists(key)) scene.load.image(key, '/levels/approved-chapter/' + key + '.webp');
-  }
+  if(!scene.textures.exists('crossroads-hd1'))scene.load.image('crossroads-hd1','/levels/approved-chapter/crossroads-hd1.webp');
   for (const name of ['west-footbridge', 'eastern-stall']) {
    const key = 'approved-' + name;
    if (!scene.textures.exists(key)) scene.load.image(key, '/levels/approved-chapter/' + name + '.webp');
