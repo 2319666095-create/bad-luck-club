@@ -28,7 +28,7 @@ test('nested source groups own each visual once; hidden gameplay objects remain 
  s.renderLayers.set('inner',false);s.renderLayers.set('inner',true);assert.equal(b.visible,false);
  s.renderLayers.set('inner',false);b.setVisible(true);s.renderLayers.set('inner',true);assert.equal(b.visible,true);
 });
-test('Woodland retains the provisional trail and approved Pass art without reviving retired layers',()=>{
+test('Woodland owns one illustrated ground and retains Pass objects without retired surfaces',()=>{
  const d=createWoodland(),s=scene();
  const chapter=JSON.parse(fs.readFileSync(new URL('../public/levels/chapter/woodland.tmj',import.meta.url)));
  s.def=d;s.mossLayout=chapter;s.cache={tilemap:{exists:()=>true,get:()=>({data:chapter})}};
@@ -36,19 +36,13 @@ test('Woodland retains the provisional trail and approved Pass art without reviv
   tilemap:()=>({addTilesetImage:()=>({}),createLayer:name=>Object.assign(s.add.image(0,0,name),{forEachTile(){}})})};
  s.events={once(){}};
  s.geometry=layoutGeometry(buildGeometry(d),chapter);
- const water=s.geometry.solids.filter(o=>o.id?.startsWith('creek-bed-')||o.id==='bridge rail');
- assert.equal(water.length,10);
- assert.deepEqual(s.geometry.solids.filter(o=>!water.includes(o)),layoutGeometry(buildGeometry(d),map).solids);
  const before=JSON.stringify({d,solids:s.geometry.solids,cells:[...s.geometry.cells]});
  new GreyboxRenderer(s,d,s.geometry);
  const groups=s.renderLayers.list();
- assert(groups.some(x=>x.name==='Tiled / Path'));
- assert.equal(s.children.list.filter(o=>o.args[2]==='crossroads-r4a-ground').length,1);
- assert(!groups.some(x=>x.name==='Crossroads / provisional grass'||x.name==='Crossroads / connected roads'));
- assert(!groups.some(x=>x.name==='Tiled / Woodland / Crossroads illustrated ground'));
- const path=chapter.layers.find(l=>l.name==='Path');
- path.data.forEach((tile,i)=>{const x=i%path.width*40,y=Math.floor(i/path.width)*40;if(x<3630&&x+40>2080&&y<3760&&y+40>2050)assert.equal(tile,0);});
- assert(groups.some(x=>x.name==='Tiled / Woodland / Mushroom Pass trail'));
+ assert(!groups.some(x=>x.name==='Tiled / Path'));
+ assert.equal(s.children.list.filter(o=>String(o.args[2]).startsWith('r5-woodland-')).length,9);
+ assert.equal(s.children.list.filter(o=>o.args[2]==='crossroads-r4a-ground'||o.args[2]==='pass-trail.webp'||o.args[2]==='west-river').length,0);
+ assert.equal(s.children.list.filter(o=>o.args[2]==='r5-bridge').length,0);
  assert(groups.some(x=>x.name==='Tiled / Woodland / Mushroom Pass planting'));
  assert(!groups.some(x=>x.name==='Tiled / Ground'||x.name.includes('Legacy')));
  for(const name of ['Western terrain','Crossroads style ground','Crossroads landmark floor',
@@ -58,7 +52,7 @@ test('Woodland retains the provisional trail and approved Pass art without reviv
   assert(!chapter.layers.some(layer=>layer.name===name),name);
   assert(!s.renderLayers.groups.has('Tiled / Woodland / '+name),name);
  }
- assert(s.geometry.solids.some(o=>o.id==='woodland-tree-6'));
+ assert(!s.geometry.solids.some(o=>o.id==='woodland-tree-6'));
  assert(!s.children.list.some(o=>o.args[2]==='forest-ink'&&o.args[0]===800&&o.args[3]!=='burrow'));
  for(const [x,key,frame] of [[960,'forest-ink','burrow'],[800,'workshop-ink','bench'],[1240,'workshop-ink','cart']]) {
   assert(s.children.list.some(o=>o.args[0]===x&&o.args[2]===key&&o.args[3]===frame),frame);

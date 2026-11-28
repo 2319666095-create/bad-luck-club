@@ -16,14 +16,15 @@ export function preloadChapterTerrain(scene) {
  }
  if (scene.def.id === 'registration') { preloadClearingArt(scene); return; }
  if(scene.def.id==='forgotten-camp'){
+  if(!scene.textures.exists('r5-camp'))scene.load.image('r5-camp','/levels/r5/camp.webp');
   if(!scene.textures.exists('west-tent'))scene.load.image('west-tent','/levels/west/tent.webp');
   return;
  }
  if(scene.def.id==='woodland'){
-  if(!scene.textures.exists('crossroads-r4a-ground'))
-   scene.load.image('crossroads-r4a-ground','/levels/crossroads-r4a/ground.webp');
-  if(!scene.textures.exists('west-river'))
-   scene.load.spritesheet('west-river','/levels/west/integration/river-flow.webp',{frameWidth:960,frameHeight:307});
+  for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+   const key=`r5-woodland-${col}-${row}`;
+   if(!scene.textures.exists(key))scene.load.image(key,`/levels/r5/woodland-${col}-${row}.webp`);
+  }
   if(!scene.textures.exists('regional-stump'))
    scene.load.image('regional-stump','/levels/west/integration/stump.webp');
   for(const name of ['mole','squirrel','sparrow','mouse','great-tree','shop','treehouse','tent','bench','fingerpost','bridge']){
@@ -36,7 +37,7 @@ export function preloadChapterTerrain(scene) {
    const key='04b-'+name+'.webp';
    if (!scene.textures.exists(key)) scene.load.image(key,'/levels/04b/'+name+'.webp');
   }
-  const passArt=scene.def.battle ? ['scarlet','umber','grumpy','grumpy-charge','grumpy-attack','arena'] : ['trail','scarlet','umber','grumpy'];
+  const passArt=scene.def.battle ? ['scarlet','umber','grumpy','grumpy-charge','grumpy-attack','arena'] : ['scarlet','umber','grumpy'];
   for (const name of passArt) {
    const key='pass-'+name+'.webp';
    if (!scene.textures.exists(key)) scene.load.image(key,'/levels/pass/'+name+'.webp');
@@ -55,18 +56,18 @@ export function drawChapterTerrain(scene) {
   scene.illustratedMap = drawIllustratedMap(scene,scene.cache.tilemap.get(key).data);
   return true;
  }
- if(scene.def.id==='forgotten-camp')return true;
+ if(scene.def.id==='woodland'||scene.def.id==='forgotten-camp'){
+  const data=scene.cache.tilemap.get(key).data;
+  drawIllustratedMap(scene,{...data,layers:data.layers.filter(l=>properties(l).renderer==='illustrated-map')});
+  return true;
+ }
  if (scene.def.battle) { drawMushroomArena(scene); return true; }
  const map = scene.make.tilemap({ key });
  const tiles = map.addTilesetImage('chapter-materials', 'chapter-materials');
- const layers = scene.def.id==='woodland' ? ['Path'] : ['Ground', 'Path'];
+ const layers = ['Ground', 'Path'];
  for (const [index, name] of layers.entries()) {
   const layer = map.createLayer(name, tiles).setDepth(-10000 + index);
   scene.renderLayers.track('Tiled / ' + name, layer);
- }
- if(scene.def.id==='woodland'){
-  const data=scene.cache.tilemap.get(key).data;
-  drawIllustratedMap(scene,{...data,layers:data.layers.filter(l=>properties(l).renderer==='illustrated-map')});
  }
  return true;
 }

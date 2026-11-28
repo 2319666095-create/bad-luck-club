@@ -1,0 +1,36 @@
+{
+  "centerline": [
+    [
+      450,
+      2450
+    ],
+    [
+      350,
+      2900
+    ],
+    [
+      470,
+      3400
+    ],
+    [
+      360,
+      3850
+    ],
+    [
+      500,
+      4400
+    ],
+    [
+      400,
+      4900
+    ],
+    [
+      460,
+      5440
+    ]
+  ],
+  "waterWidth": 140,
+  "bankEnvelopeWidth": 260,
+  "walkableCrossings": [],
+  "note": "Boundary water entirely west of the navigation envelope. All destinations east bank."
+}

@@ -1,0 +1,266 @@
+{
+  "fixture": "Post-mushroom-victory and Moss introduction seen; actual default-speed dual-player input, no position assignment during traversal",
+  "routes": [
+    {
+      "label": "Crossroads \u2192 Nib shop",
+      "scene": "woodland",
+      "distance": [
+        1680.099139980018,
+        1688.0462108658157
+      ],
+      "seconds": 9.4,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Nib interior exit",
+      "scene": "nib-shop",
+      "distance": [
+        96.35017334257557,
+        96.35017334257557
+      ],
+      "seconds": 0.6,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Western Woods \u2192 Moss",
+      "scene": "woodland",
+      "distance": [
+        2189.647076226808,
+        2217.9642404295455
+      ],
+      "seconds": 12.4,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Moss doorway",
+      "scene": "woodland",
+      "distance": [
+        223.0732303303365,
+        223.07357390291855
+      ],
+      "seconds": 1.3,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Moss interior exit",
+      "scene": "moss-ground",
+      "distance": [
+        114.38896135800444,
+        144.3716488762429
+      ],
+      "seconds": 0.8,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Moss return door",
+      "scene": "moss-ground",
+      "distance": [
+        229.18846783421216,
+        229.18975457842154
+      ],
+      "seconds": 1.3,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Moss \u2192 Hazel",
+      "scene": "woodland",
+      "distance": [
+        1259.7547272493046,
+        1259.750245933007
+      ],
+      "seconds": 7.0,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Hazel interior exit",
+      "scene": "hazel-treehouse",
+      "distance": [
+        107.79805543734165,
+        107.79805543734167
+      ],
+      "seconds": 0.6,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Western Woods \u2192 Crossroads",
+      "scene": "woodland",
+      "distance": [
+        1552.8978970773526,
+        1552.8934199690518
+      ],
+      "seconds": 8.7,
+      "region": "Crooked Crossroads"
+    },
+    {
+      "label": "Landmark bench approach",
+      "scene": "woodland",
+      "distance": [
+        288.18747882949384,
+        288.18747882949384
+      ],
+      "seconds": 1.6,
+      "region": "Crooked Crossroads"
+    },
+    {
+      "label": "Crossroads sign approach",
+      "scene": "woodland",
+      "distance": [
+        447.38777767294494,
+        447.38777767294494
+      ],
+      "seconds": 2.5,
+      "region": "Crooked Crossroads"
+    },
+    {
+      "label": "Crossroads \u2192 Bramble",
+      "scene": "woodland",
+      "distance": [
+        1306.6748487810787,
+        1306.6748487810787
+      ],
+      "seconds": 7.3,
+      "region": "Eastern Woods"
+    },
+    {
+      "label": "Eastern Woods \u2192 Drizzle",
+      "scene": "woodland",
+      "distance": [
+        1819.8439293959993,
+        1819.8439293960002
+      ],
+      "seconds": 10.2,
+      "region": "Eastern Woods"
+    },
+    {
+      "label": "Drizzle interior exit",
+      "scene": "drizzle-hut",
+      "distance": [
+        107.79657778185428,
+        107.79657778185431
+      ],
+      "seconds": 0.6,
+      "region": "Eastern Woods"
+    },
+    {
+      "label": "Eastern loop \u2192 Puddle",
+      "scene": "woodland",
+      "distance": [
+        3162.501360547225,
+        3162.5013604654764
+      ],
+      "seconds": 17.7,
+      "region": "Eastern Woods"
+    },
+    {
+      "label": "Eastern Woods \u2192 Crossroads",
+      "scene": "woodland",
+      "distance": [
+        1846.9735181514702,
+        1846.9735181514702
+      ],
+      "seconds": 10.3,
+      "region": "Crooked Crossroads"
+    },
+    {
+      "label": "Crossroads \u2192 Northern Trail",
+      "scene": "woodland",
+      "distance": [
+        1435.848256240333,
+        1435.848256240333
+      ],
+      "seconds": 8.0,
+      "region": "Northern Trail"
+    },
+    {
+      "label": "Northern Trail \u2192 Unlucky Tree",
+      "scene": "woodland",
+      "distance": [
+        1042.4989414670501,
+        1042.4989414670501
+      ],
+      "seconds": 5.8,
+      "region": "Northern Trail"
+    },
+    {
+      "label": "Northern Trail \u2192 Crossroads",
+      "scene": "woodland",
+      "distance": [
+        2261.552606635497,
+        2261.552606635497
+      ],
+      "seconds": 12.6,
+      "region": "Crooked Crossroads"
+    },
+    {
+      "label": "Western forest connector",
+      "scene": "woodland",
+      "distance": [
+        1816.2185154238784,
+        1816.2185154238784
+      ],
+      "seconds": 10.1,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Western Woods \u2192 Forgotten Camp",
+      "scene": "woodland",
+      "distance": [
+        1546.325623937387,
+        1546.325623937387
+      ],
+      "seconds": 8.7,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Camp trail \u2192 shelter",
+      "scene": "forgotten-camp",
+      "distance": [
+        954.3084062881696,
+        954.3084062881696
+      ],
+      "seconds": 5.3,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Camp shelter \u2192 exit",
+      "scene": "forgotten-camp",
+      "distance": [
+        1012.051406997267,
+        1012.051406997267
+      ],
+      "seconds": 5.7,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Camp \u2192 Crossroads",
+      "scene": "woodland",
+      "distance": [
+        3406.0200535123618,
+        3378.425949275179
+      ],
+      "seconds": 19.1,
+      "region": "Crooked Crossroads"
+    },
+    {
+      "label": "Crossroads \u2192 accepted Mushroom Pass",
+      "scene": "woodland",
+      "distance": [
+        1660.793944848145,
+        1660.794433816611
+      ],
+      "seconds": 9.3,
+      "region": "Mushroom Pass"
+    },
+    {
+      "label": "Mushroom Pass \u2192 Registration Clearing",
+      "scene": "woodland",
+      "distance": [
+        535.2745327124551,
+        535.2745327124551
+      ],
+      "seconds": 3.0,
+      "region": "Registration"
+    }
+  ],
+  "errors": []
+}

@@ -11,10 +11,14 @@ const woodland=createWoodland();
 const map=JSON.parse(fs.readFileSync(new URL('../public/levels/chapter/woodland.tmj',import.meta.url)));
 const geometry=layoutGeometry(buildGeometry(woodland),map);
 
-test('bridge accommodates two birds along its length with blocked water on either side',()=>{
- const clear=(x,y)=>canOccupy({x,y,w:30,h:27},geometry.solids);
- for(let y=3550;y<=3860;y+=5)for(const x of [1695,1761])assert(clear(x,y));
- for(const x of [1630,1820])assert(!clear(x,3720));
+test('western boundary river stays outside navigation and no unnecessary western bridges remain',()=>{
+ const river=JSON.parse(fs.readFileSync(new URL('../design/r5/river-course.json',import.meta.url)));
+ for(const [x,y] of river.centerline)assert(!canOccupy({x,y,w:30,h:27},geometry.solids));
+ assert(!woodland.props.some(p=>['west-bridge','camp-river-bridge'].includes(p.id)));
+ assert(!map.layers.flatMap(l=>l.objects??[]).some(o=>['river','bridge','west-bridge','camp-river-bridge'].includes(o.name)));
+ const doors=woodland.portals.filter(p=>['nib-entry','hazel-entry','moss-entry','camp-entry'].includes(p.id));
+ for(const a of doors)for(const b of doors)if(a!==b)assert(Math.hypot(a.x-b.x,a.y-b.y)>900);
+ for(const door of doors)for(const dx of [-24,24])assert(canOccupy({x:door.x+dx,y:door.y,w:30,h:27},geometry.solids),door.id);
 });
 test('camp has a joint entrance and safe return positions on both sides',()=>{
  const door=woodland.portals.find(p=>p.target===FORGOTTEN_CAMP.id);

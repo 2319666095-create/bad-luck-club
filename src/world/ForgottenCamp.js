@@ -1,6 +1,6 @@
 const pair=(x,y)=>[{x:x-42,y},{x:x+42,y}];
-export const campEntry={id:'camp-entry',x:960,y:4075,w:170,h:80,target:'forgotten-camp',entry:'trail',label:'Follow the camp trail',interactive:true,illustrated:true};
-export const campReturn=pair(960,4170);
+export const campEntry={id:'camp-entry',x:960,y:4475,w:170,h:80,target:'forgotten-camp',entry:'trail',label:'Follow the camp trail',interactive:true,illustrated:true};
+export const campReturn=pair(960,4570);
 export const FORGOTTEN_CAMP={
  id:'forgotten-camp',name:'Forgotten Camp',chapter:'01',kind:'forest',review:true,
  cols:16,rows:21,rooms:[],paths:[],clearings:[[8,5,3,2.6]],
