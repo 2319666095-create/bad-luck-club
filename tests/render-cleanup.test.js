@@ -41,9 +41,15 @@ test('Woodland owns one illustrated ground and retains Pass objects without reti
  new GreyboxRenderer(s,d,s.geometry);
  const groups=s.renderLayers.list();
  assert(!groups.some(x=>x.name==='Tiled / Path'));
- assert.equal(s.children.list.filter(o=>String(o.args[2]).startsWith('approved-woodland-')).length,9);
+ assert.equal(s.children.list.filter(o=>String(o.args[2]).startsWith('approved-woodland-')).length,8);
  assert.equal(s.children.list.filter(o=>o.args[2]==='crossroads-r4a-ground'||o.args[2]==='pass-trail.webp'||o.args[2]==='west-river').length,0);
  assert.equal(s.children.list.filter(o=>o.args[2]==='approved-west-footbridge').length,1);
+ const crossroads = s.children.list.filter(o=>String(o.args[2]).startsWith('crossroads-'));
+ assert.equal(crossroads.length,5);
+ const detail = crossroads.find(o=>o.args[2]==='crossroads-hd1');
+ assert.deepEqual(detail.args.slice(0,2),[2240,2160]);
+ assert(detail.calls.some(([method,width,height])=>method==='setDisplaySize'&&width===1280&&height===1280));
+ assert(!s.children.list.some(o=>o.args[2]==='approved-woodland-1-1'));
  assert(!s.children.list.some(o=>o.args[2]==='west-bridge'));
  assert(groups.some(x=>x.name==='Tiled / Woodland / Mushroom Pass planting'));
  assert(!groups.some(x=>x.name==='Tiled / Ground'||x.name.includes('Legacy')));

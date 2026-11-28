@@ -22,8 +22,13 @@ export function preloadChapterTerrain(scene) {
  }
  if(scene.def.id==='woodland'){
   for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+   if(row===1&&col===1)continue;
    const key=`approved-woodland-${col}-${row}`;
    if(!scene.textures.exists(key))scene.load.image(key,`/levels/approved-chapter/woodland-${col}-${row}.webp`);
+  }
+  for (const key of ['crossroads-hd1', 'crossroads-base-north', 'crossroads-base-west',
+   'crossroads-base-east', 'crossroads-base-south']) {
+   if (!scene.textures.exists(key)) scene.load.image(key, '/levels/approved-chapter/' + key + '.webp');
   }
   for (const name of ['west-footbridge', 'eastern-stall']) {
    const key = 'approved-' + name;
