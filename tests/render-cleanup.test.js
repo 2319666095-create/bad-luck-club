@@ -14,7 +14,7 @@ function scene(){
  const s={children:{list:[]},players:[],textures:{exists:()=>true}};
  const create=(kind,...args)=>{
   const o={kind,args,visible:true,depth:0,alpha:1,calls:[],setVisible(v){this.visible=v;return this;},setDepth(v){this.depth=v;return this;},setAlpha(v){this.alpha=v;return this;},destroy(){s.children.list=s.children.list.filter(x=>x!==this);}};
-  for(const name of ['setMask','beginPath','moveTo','lineTo','strokePath','setOrigin','setDisplaySize','setRotation','setTint','setColor','setPosition','fillStyle','fillRect','fillPoints','fillEllipse','lineStyle','strokePoints','strokeEllipse','strokeCircle','strokeRect','lineBetween','fillCircle','clear'])o[name]=(...a)=>{o.calls.push([name,...a]);return o;};
+  for(const name of ['setCrop','setMask','beginPath','moveTo','lineTo','strokePath','setOrigin','setDisplaySize','setRotation','setTint','setColor','setPosition','fillStyle','fillRect','fillPoints','fillEllipse','lineStyle','strokePoints','strokeEllipse','strokeCircle','strokeRect','lineBetween','fillCircle','clear'])o[name]=(...a)=>{o.calls.push([name,...a]);return o;};
   s.children.list.push(o);return o;
  };
  s.add={graphics:()=>create('graphics'),image:(...a)=>create('image',...a),text:(...a)=>create('text',...a)};return s;

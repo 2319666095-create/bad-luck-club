@@ -27,7 +27,8 @@ export function drawMossLayout(scene,map){
   if(layer.type==='imagelayer'){
    const {texture,worldWidth,worldHeight}=layerProps;
    const key=texture??(layer.image==='../pass/trail.webp'?'pass-trail.webp':null);
-   if(key){const image=scene.add.image(layer.offsetx??layer.x,layer.offsety??layer.y,key).setOrigin(0).setDepth(-9997);if(worldWidth)image.setDisplaySize(worldWidth,worldHeight);}
+   if(key){const image=scene.add.image(layer.offsetx??layer.x,layer.offsety??layer.y,key).setOrigin(0).setDepth(-9997);if(worldWidth)image.setDisplaySize(worldWidth,worldHeight);
+    if(layerProps.cropTop)image.setCrop(0,layerProps.cropTop,image.width,image.height-layerProps.cropTop);}
   }
   if(layer.type!=='objectgroup')return;
   for(const o of layer.objects){if(!o.visible)continue;const p=properties(o);
