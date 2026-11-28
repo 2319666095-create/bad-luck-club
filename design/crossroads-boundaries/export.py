@@ -1,12 +1,10 @@
 from pathlib import Path
 from PIL import Image
 import numpy as np
-import subprocess
 root=Path(__file__).resolve().parents[2]
 a=Image.open(root/'design/crossroads-boundaries/painted-extension.png').convert('RGBA').resize((2240,1990),Image.Resampling.LANCZOS)
 # Restore accepted center, not a runtime overlay. Only authored edge pixels change.
-from io import BytesIO
-old=Image.open(BytesIO(subprocess.check_output(['git','show','3a9e85a:public/levels/crossroads-r4a/ground.webp'],cwd=root))).convert('RGBA')
+old=Image.open(root/'design/crossroads-boundaries/accepted-center.webp').convert('RGBA')
 pas=Image.open(root/'public/levels/pass/trail.webp').convert('RGBA')
 arr=np.array(a).astype(float)
 west=np.array(Image.open(root/'design/crossroads-boundaries/west-route-refinement.png').convert('RGBA').resize((2240,1990),Image.Resampling.LANCZOS))
