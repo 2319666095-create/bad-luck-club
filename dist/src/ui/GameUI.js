@@ -2,7 +2,8 @@ import {CHAPTER_REGIONS,chapterRegionAt} from '../world/ChapterRegions.js';
 import {UI_THEME,dialogueMode,renderPortrait,renderStatus,statusValues} from './Presentation.js';
 import {TravelJournal} from './TravelJournal.js';
 import {CARD_ART_URL,CARDS,equipped} from '../cards/CardData.js';
-import {createNibShopDialogue,createNibGreeting} from '../systems/NibShop.js';
+import {createNibGreeting} from '../systems/NibCatalog.js';
+import {NibShopPanel} from './NibShopPanel.js';
 import {saveLocal} from '../state/LocalSave.js';
 import {bubblePosition,dialogueAnchor} from './DialogueLayout.js';
 import { MAIN_ROUTE, TILE } from '../world/maps.js';
@@ -13,8 +14,10 @@ export class GameUI {
  constructor(state,input){
   this.journalOwner=0;this.state=state;this.journal=new TravelJournal(state);this.input=input;this.dialogue=new DialogueSession();this.mode=null;this.panelReturn=null;this.mapVisible=false;this.lastDevices='';this.toastTimer=null;this.itemTimer=null;this.mapTime=0;
   const click=(id,fn)=>document.getElementById(id).addEventListener('click',fn);
+  this.shop=new NibShopPanel(this);
   const tracker=document.createElement('aside');tracker.id='quest-tracker';tracker.innerHTML='<details open><summary>Quest Log <span id="quest-count">0</span></summary><div id="quest-list"></div></details>';document.getElementById('hud').append(tracker);tracker.querySelector('details').addEventListener('toggle',()=>{if(!this.paused)document.getElementById('game').focus({preventScroll:true});});
   click('pause-button',()=>this.togglePause());click('map-button',()=>this.toggleMap());click('close-map',()=>this.toggleMap(false));
+  document.querySelector('.inputs').append(tracker);
   click('controls-button',()=>this.openPanel('controls'));click('inventory-button',()=>this.openPanel('inventory'));click('resume',()=>this.show(this.dialogue.active?'dialogue':null));
   click('close-controls',()=>this.backFromPanel());click('close-inventory',()=>this.backFromPanel());
   click('menu-controls',()=>this.openPanel('controls'));click('menu-inventory',()=>this.openPanel('inventory'));click('menu-map',()=>{this.toggleMap(true);this.show(this.dialogue.active?'dialogue':null);});
@@ -32,7 +35,7 @@ export class GameUI {
   if(!mode&&this.dialogue.active)mode='dialogue';this.mode=mode;this.menuDirection=0;this.menuRepeatAt=0;this.input.clear(true);this.input.captureDialogue=mode==='dialogue';this.input.captureUI=Boolean(mode);
   document.getElementById('menu').classList.toggle('hidden',!mode);
   document.getElementById('menu').classList.toggle('dialogue-mode',mode==='dialogue');
-  for(const name of ['pause','controls','end','inventory','dialogue','preview'])document.getElementById(`${name}-view`).classList.toggle('hidden',name!==mode);
+  for(const name of ['pause','controls','end','inventory','dialogue','preview','shop'])document.getElementById(`${name}-view`).classList.toggle('hidden',name!==mode);
   if(mode==='inventory'){this.journal.render(true);this.renderJournalOwner();}
   if(mode==='dialogue'){this.renderDialogue();document.getElementById('game').focus({preventScroll:true});}
   else if(mode)document.querySelector(`#${mode}-view button`)?.focus({preventScroll:true});else document.getElementById('game').focus({preventScroll:true});
@@ -60,10 +63,10 @@ export class GameUI {
  advanceDialogue(owner){
   const hadNote=this.state.inventory.has('archive_note'),wasCompleted=this.state.quests.get(RECEIPT_QUEST).status==='completed';
   if(!this.dialogue.advance(owner))return;
-  if(this.dialogue.active)this.renderDialogue();else {this.show(null);saveLocal(this.state);if(!hadNote&&this.state.inventory.has('archive_note'))this.notify('Collected: Archive Note');if(!wasCompleted&&this.state.quests.get(RECEIPT_QUEST).status==='completed')this.notify('Quest complete: A Damaged Receipt');}
+  if(this.dialogue.active)this.renderDialogue();else {if(this.mode!=='shop')this.show(null);saveLocal(this.state);if(!hadNote&&this.state.inventory.has('archive_note'))this.notify('Collected: Archive Note');if(!wasCompleted&&this.state.quests.get(RECEIPT_QUEST).status==='completed')this.notify('Quest complete: A Damaged Receipt');}
  }
  cancelDialogue(owner){if(this.dialogue.cancel(owner))this.show(null);}
- handleResult(result,player){const notify=message=>this.notify(message);if(result.nibGreeting)result={dialogue:createNibGreeting(this.state,notify)};if(result.nibCounter)result={dialogue:createNibShopDialogue(this.state,notify)};if(result.preview){this.show('preview');return;}if(result.notification)this.notify(result.notification);if(result.feedback){if(result.target?.source?.type==='npc'&&result.target.source.label==='Drizzle')this.startDialogue({name:'Drizzle',presentation:'important',lines:[result.feedback]},player.index);else this.say(result.feedback);}if(result.dialogue)this.startDialogue(result.dialogue,player.index);}
+ handleResult(result,player){const notify=message=>this.notify(message);if(result.nibGreeting||result.nibCounter)result={dialogue:createNibGreeting(this.state,notify,t=>this.shop.open(t),d=>this.startDialogue(d,player.index))};if(result.preview){this.show('preview');return;}if(result.notification)this.notify(result.notification);if(result.feedback){if(result.target?.source?.type==='npc'&&result.target.source.label==='Drizzle')this.startDialogue({name:'Drizzle',presentation:'important',lines:[result.feedback]},player.index);else this.say(result.feedback);}if(result.dialogue)this.startDialogue(result.dialogue,player.index);}
  toggleMap(value=!this.mapVisible){if(this.def?.battle)return;this.mapVisible=value;document.getElementById('map-panel').classList.remove('hidden');document.getElementById('map-panel').classList.toggle('compact-map',!value);document.getElementById('map-button').setAttribute('aria-pressed',String(value));if(!this.paused)document.getElementById('game').focus({preventScroll:true});}
  async fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else this.say('Fullscreen is not available here. The game already fills the browser window.');}catch{this.say('Fullscreen was blocked by the browser. Open the game in a separate tab and try F again.');}document.getElementById('game').focus({preventScroll:true});}
  setArea(def){
@@ -91,6 +94,7 @@ export class GameUI {
  }
  update(frame,scene,time){
   this.scene=scene;
+  if(this.mode==='shop'){if(frame.pause||frame.players[0]?.cancel)this.shop.close();else this.navigateMenu({...frame,players:[frame.players[0]]},time);this.renderState();return true;}
   const wasPaused=this.paused,previousMode=this.mode,devices=JSON.stringify(this.input.devices);
   if(devices!==this.lastDevices){const initialized=Boolean(this.lastDevices);this.lastDevices=devices;document.getElementById('device-list').replaceChildren(...this.input.devices.map(d=>{const e=document.createElement('div');e.textContent=`P${d.player} — ${d.label}`;return e;}));frame.players.forEach((p,i)=>setText(`p${i+1}-input`,p.gamepad===null?(i?'Arrows · Enter interact':'WASD · E interact'):`Pad ${p.gamepad+1} · Stick / A / X`));if(initialized)this.say('Input devices updated. Press H to check assignments.',3500);}
   if(frame.pause){if(this.mode==='inventory'){if(frame.players[this.journalOwner]?.pause)this.backFromPanel();}else if(this.mode==='dialogue'){if(frame.players[this.dialogue.owner]?.cancel)this.cancelDialogue(this.dialogue.owner);else this.togglePause();}else this.togglePause();}

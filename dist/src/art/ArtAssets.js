@@ -21,6 +21,12 @@ export function preloadArt(scene){
  if(!scene.textures.exists('moss-patch'))scene.load.svg('moss-patch','/assets/environments/moss-patch.svg');
 }
 export function registerArt(scene){
+ if(scene.textures.exists('nib-reference')&&!scene.textures.exists('nib-world')){
+  const image=scene.textures.get('nib-reference').getSourceImage(),texture=scene.textures.createCanvas('nib-world',130,230),ctx=texture.getContext();
+  ctx.translate(-785,-520);
+  ctx.clip(new Path2D('M 790 578 L 804 565 L 815 536 L 824 529 L 833 547 L 851 527 L 865 527 L 866 550 L 860 573 L 875 586 L 870 606 L 865 618 L 877 631 L 891 620 L 905 609 L 916 624 L 912 663 L 904 696 L 890 718 L 871 719 L 856 713 L 850 730 L 850 744 L 817 744 L 810 737 L 814 723 L 803 712 L 796 691 L 797 665 L 803 638 L 815 620 L 801 610 L 792 600 Z'));
+  ctx.drawImage(image,0,0);ctx.setTransform(1,0,0,1,0,0);texture.refresh();
+ }
  if(scene.textures.exists('nib-reference')&&!scene.textures.exists('nib-original')){
   const image=scene.textures.get('nib-reference').getSourceImage();
   const texture=scene.textures.createCanvas('nib-original',505,735),ctx=texture.getContext();

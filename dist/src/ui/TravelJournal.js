@@ -1,5 +1,6 @@
 import {mossState,MOSS_PARTS} from '../systems/MossRepair.js';
 import {TRAIL_MIX,NIB_QUEST} from '../systems/NibShop.js';
+import {CATALOG,itemChange,useItem} from '../systems/NibCatalog.js';
 import {ITEMS} from '../data/items.js';
 import {fortuneMeter} from './FortuneMeter.js';
 import {CARDS,CARD_SLOTS,CARD_ART_URL,ensureCards,equipped,equipCard,unequipCard} from '../cards/CardData.js';
@@ -25,7 +26,7 @@ export class TravelJournal {
  }else if(this.tab==='Party'){
   const party=el('div');party.className='journal-party';names.forEach((name,i)=>{const box=el('article',null,party);el('h3',name,box);el('p','🪶'.repeat(s.players[i].hp??5),box);el('p',`Misfortune ${fortuneMeter(s.players[i].combatMisfortune)}`,box);equipment(i,box);});el('p','Assign available copies from Cards.');
  }else if(this.tab==='Items'){
-  names.forEach((name,i)=>{el('h3',name);const items=Object.entries(s.personalItems[i]);if(!items.length)el('p','No personal consumables.');for(const [id,n] of items){if(id===TRAIL_MIX.id){el('p',`${TRAIL_MIX.name} × ${n} · Restores one feather.`);const use=button(`Feed ${name}`,()=>{if(s.players[i].hp>=5||!s.personalItems[i][id])return;s.players[i].hp++;if(--s.personalItems[i][id]===0)delete s.personalItems[i][id];});use.disabled=s.players[i].hp>=5;}else el('p',`${id.replaceAll('_',' ')} × ${n}`);}});
+  names.forEach((name,i)=>{el('h3',name);const items=Object.entries(s.personalItems[i]);if(!items.length)el('p','No personal consumables.');for(const [id,n] of items){const item=CATALOG.find(x=>x.id===id);if(!item){el('p',`${id.replaceAll('_',' ')} × ${n}`);continue;}const change=itemChange(s,item,i);el('p',`${item.name} × ${n} · ${item.effect} Actual: ${change>0?'+':''}${change}`);const use=button(`Use on ${name}`,()=>{if(item.fortune>0&&!globalThis.confirm('Increase Misfortune?'))return;useItem(s,item,i);});use.disabled=!change;}});
  }else if(this.tab==='Key Items'){
   const entries=s.inventory.entries();if(!entries.length)el('p','No key items collected.');for(const item of entries){const row=el('article');el('h3',`${item.name} × ${item.count}`,row);el('p',item.description,row);}
  }else{
