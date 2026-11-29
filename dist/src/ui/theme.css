@@ -52,8 +52,8 @@ body.mushroom-battle :is(#map-panel,#map-button,#menu-map){display:none!importan
 #quest-tracker summary{cursor:pointer;font:700 20px var(--font-display);color:var(--forest)}#quest-count{float:right;color:var(--rust)}
 #quest-list article{border-top:1px solid #b8ac91;padding:7px 0}#quest-list p{margin:4px 0;font-size:15px}#quest-list .completed{opacity:.65}#quest-list .completed strong{color:var(--forest)}
 body:has(#map-panel:not(.compact-map)) #quest-tracker{visibility:hidden}
-#dialogue-view.important-dialogue[data-speaker=Nib] .dialogue-portrait.has-art{height:auto;width:var(--portrait-width);top:14px;bottom:14px;padding:6px;box-sizing:border-box;overflow:hidden;display:grid;place-items:center}
-#dialogue-view[data-speaker=Nib] .dialogue-portrait img{display:block;position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
+#dialogue-view.important-dialogue[data-speaker=Nib] .dialogue-portrait.has-art{height:var(--portrait-width);width:var(--portrait-width);top:22px;bottom:auto;padding:0;box-sizing:border-box;overflow:hidden;display:grid;place-items:center}
+#dialogue-view[data-speaker=Nib] .dialogue-portrait img{display:block;position:absolute;inset:0;width:100%;height:100%;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center top}
 @media(max-width:650px){#quest-tracker{right:10px;top:35vh;width:165px;padding:6px 8px;font-size:14px}#quest-tracker summary{font-size:16px}#quest-list p{font-size:13px}}
 #quest-tracker{position:static;box-sizing:border-box;width:100%;max-height:min(200px,30vh);overflow:auto;margin:0;flex-shrink:0;overflow-wrap:anywhere}
 body:has(#map-panel:not(.compact-map)) #quest-tracker{visibility:visible}

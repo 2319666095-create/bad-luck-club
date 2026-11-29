@@ -154,7 +154,8 @@ export class GreyboxRenderer {
      if(!view.art){
       // Original PNG feet span x=355–868 and end at y=1433. Anchor the
       // visible foot contact, not the canvas center or transparent margin.
-      view.art=this.scene.add.image(o.x,o.y,'nib-world').setOrigin(611.5/1086,1434/1448).setScale(118/1407).setDepth(o.y+o.h/2);
+      const scale=118/1407;
+      view.art=this.scene.add.image(o.x,o.y,'nib-world').setOrigin(611.5/1086,1434/1448).setDisplaySize(1086*scale,1448*scale).setDepth(o.y+o.h/2);
       this.scene.renderLayers.track('Nib merchant',view.art);
       view.shadow=this.scene.add.graphics().setDepth(-550);
       view.shadow.fillStyle(0x202b23,.20).fillEllipse(o.x,o.y+3,44,11);

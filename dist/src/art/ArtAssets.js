@@ -11,7 +11,7 @@ export const WORKSHOP_FRAMES={bench:[0,0,512,512],shelf:[512,0,512,512],chair:[1
 export const LANDMARK_FRAMES=Object.fromEntries(['treehouse','shop','workshop','shelter','gate','ruin'].map((n,i)=>[n,[(i%3)*512+4,Math.floor(i/3)*512+4,504,504]]));
 export const ROOM_FRAMES=Object.fromEntries(['bookcase','tea','scale','boxes','window','lamp'].map((n,i)=>[n,[(i%3)*512+4,Math.floor(i/3)*512+4,504,504]]));
 export function preloadArt(scene){
- if(!scene.textures.exists('nib-world'))scene.load.image('nib-world','/assets/characters/Nib/Nib_FullBody.png');
+ if(!scene.textures.exists('nib-full-source'))scene.load.image('nib-full-source','/assets/characters/Nib/Nib_FullBody.png');
  if(!scene.textures.exists('forest-landmarks'))scene.load.image('forest-landmarks','/assets/environments/forest-landmarks.png');
  if(!scene.textures.exists('moss-room-ink'))scene.load.image('moss-room-ink','/assets/props/moss-room-atlas.png');
  if(!scene.textures.exists('bird-walk'))scene.load.image('bird-walk','/assets/characters/walk-atlas.png');
@@ -21,8 +21,16 @@ export function preloadArt(scene){
  if(!scene.textures.exists('moss-patch'))scene.load.svg('moss-patch','/assets/environments/moss-patch.svg');
 }
 export function registerArt(scene){
- // Approved RGBA PNG, rendered without masks, atlas crops, or opaque backgrounds.
- if(scene.textures.exists('nib-world'))scene.textures.get('nib-world').setFilter(0);
+ // Pre-filter the approved RGBA image to a game-sized texture to avoid
+ // undersampling its fine ink lines at the camera's normal zoom.
+ // The source PNG and its aspect ratio remain untouched.
+ if(scene.textures.exists('nib-full-source')&&!scene.textures.exists('nib-world')){
+  const source=scene.textures.get('nib-full-source').getSourceImage();
+  const texture=scene.textures.createCanvas('nib-world',362,483),ctx=texture.getContext();
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,0,0,362,483);
+  texture.refresh();texture.setFilter(0);
+ }
  for(const [key,frames] of [['characters-ink',CHARACTER_FRAMES],['forest-ink',ENVIRONMENT_FRAMES],['bird-walk',WALK_FRAMES],['workshop-ink',WORKSHOP_FRAMES],['moss-room-ink',ROOM_FRAMES],['forest-landmarks',LANDMARK_FRAMES]]){
   if(!scene.textures.exists(key))continue;const texture=scene.textures.get(key);
   for(const [name,[x,y,w,h]] of Object.entries(frames))if(!texture.has(name))texture.add(name,0,x,y,w,h);
