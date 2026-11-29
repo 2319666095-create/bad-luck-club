@@ -25,6 +25,7 @@ export function renderPortrait(element,speaker){
  element.setAttribute('aria-label',art?`${speaker} illustrated portrait (provisional)`:`${speaker??'Character'} — approved portrait pending`);
  if(element.portraitSpeaker===speaker)return;element.portraitSpeaker=speaker;element.replaceChildren();element.textContent=art?'':speaker?.slice(0,1)??'';
  element.classList.toggle('has-art',Boolean(art));
+ if(speaker==='Nib'&&globalThis.nibOriginalPortrait){element.style.backgroundImage=`url("${globalThis.nibOriginalPortrait}")`;element.style.backgroundSize='contain';element.style.backgroundPosition='center';return;}
  if(element.style){if(art){const [x,y,size]=art.crop;element.style.backgroundImage=`url("${art.url}")`;element.style.backgroundSize=`${1536/size*100}% ${1024/size*100}%`;element.style.backgroundPosition=`${x/(1536-size)*100}% ${y/(1024-size)*100}%`;}else{element.style.backgroundImage='';element.style.backgroundSize='';element.style.backgroundPosition='';}}
 
 }

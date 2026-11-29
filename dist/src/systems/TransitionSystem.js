@@ -2,6 +2,7 @@ import { overlaps } from './physics.js';
 export function playersInZone(players,zone){return players.map(p=>overlaps(p,zone));}
 export class TransitionSystem {
  constructor(portals){this.portals=portals;this.candidate=null;this.elapsed=0;this.locked=false;this.hint='';}
+ readyDoor(players){return this.portals.find(p=>p.interactive&&players.length===2&&playersInZone(players,p).every(Boolean));}
  request(portalId,players){
   const portal=this.portals.find(p=>p.id===portalId&&p.interactive);
   if(this.locked||!portal)return null;

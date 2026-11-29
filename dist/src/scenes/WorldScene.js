@@ -61,7 +61,9 @@ export class WorldScene extends Phaser.Scene {
   if(uiConsumed||this.transitioning){this.cardSystem?.close();this.renderCards?.();stopPlayers(this.players);inputDiagnostics.update(input,this.players);this.players.forEach(p=>{p.prompt.setVisible(false);p.render(time,false);});this.peckMarker.clear();this.cameraController.update(this.players,dt);return;}
   if(this.cardSystem)frame.players=this.cardSystem.process(frame.players);
   this.worldObjects.beginFrame(this.players);movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);
-  this.players.forEach((p,i)=>{p.render(time,p.moving);const target=this.worldObjects.target(p);p.prompt.setText(target?`[${input.icon(i,'confirm')}] ${promptLabel(target)}`:'').setVisible(Boolean(target));});
+  const readyDoor=this.transitions.readyDoor(this.players);
+  if(readyDoor&&frame.players.some(cmd=>cmd.interact)){const portal=this.transitions.request(readyDoor.id,this.players);if(portal){this.travel(portal);return;}}
+  this.players.forEach((p,i)=>{p.render(time,p.moving);const target=this.worldObjects.target(p);p.prompt.setText(readyDoor?`[${input.icon(i,'confirm')}] Enter together`:target?`[${input.icon(i,'confirm')}] ${promptLabel(target)}`:'').setVisible(Boolean(readyDoor||target));});
   for(let i=0;i<this.players.length;i++){
    const p=this.players[i],cmd=frame.players[i];if(cmd.special&&this.cardSystem){if(time>=this.elementReady[i]){this.elementReady[i]=time+4000;this.cardSystem.element(i,p.facing);}continue;}if(cmd.peck||cmd.interact||cmd.special){if(cmd.peck&&!this.def.review)p.peckFlashUntil=time+140;const result=this.worldObjects.act(p,cmd.special?'special':cmd.peck?'peck':'interact',time/1000);if(result.target)p.interactions++;if(result.travel){const portal=this.transitions.request(result.travel,this.players);if(portal){this.travel(portal);return;}ui.say(`Bring BOTH birds into the entrance, then [${input.icon(i,'confirm')}].`);}else ui.handleResult(result,p);if(ui.paused){stopPlayers(this.players);this.players.forEach(v=>v.prompt.setVisible(false));break;}}
   }

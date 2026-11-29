@@ -1,4 +1,18 @@
 export const RECEIPT_QUEST='damaged_receipt';
+export const NIB_COIN_IDS=['nib-lost-coin-1','nib-lost-coin-2','nib-lost-coin-3'];
+export function nibCoins(state){
+ const q=state.quests.get('a_merchants_favor');
+ return NIB_COIN_IDS.filter((id,i)=>q.flags[id]===true||(i===0&&q.flags.foundCoin===true));
+}
+export function questEntries(state){
+ return Object.entries(state.quests.records).filter(([,q])=>q.status==='active'||q.status==='completed').map(([id,q])=>{
+  let title=id.replaceAll('_',' '),detail='';
+  if(id==='a_merchants_favor'){title="A Merchant's Favor";const n=nibCoins(state).length;detail=n===3?'Return all three coins to Nib.':`Find Lucky Clover Coins in Western Woods (${n}/3).`;}
+  if(id===RECEIPT_QUEST){title='A Damaged Receipt';detail=q.flags.verified?'Deliver the Archive Note to the records keeper.':'Take the Damaged Receipt to the Old Archives.';}
+  if(id==='moss_broken_lift'){title="Moss's Broken Lift";const n=['rusty_wrench','spare_rope','wooden_peg'].filter(part=>state.moss?.installed?.[part]).length;detail=n===3?'Hold both workshop handles together.':`Find and install the lift parts (${n}/3 installed).`;}
+  return {id,title,detail:q.status==='completed'?'Completed':detail||'Continue the quest.',status:q.status};
+ }).sort((a,b)=>Number(a.status==='completed')-Number(b.status==='completed'));
+}
 export class QuestSystem {
  constructor(){this.records={};}
  get(id){return this.records[id]??(this.records[id]={status:'not_discovered',flags:{}});}

@@ -1,17 +1,18 @@
+import {nibCoins} from '../state/QuestSystem.js';
 export const TRAIL_MIX = Object.freeze({ id: 'hazelnut_mix', name: 'Hazelnut Trail Mix', price: 3 });
 export const NIB_QUEST = 'a_merchants_favor';
 
 export function createNibGreeting(state, notify) {
   const quest = state.quests.get(NIB_QUEST);
-  if(quest.status==='active'&&quest.flags.foundCoin)return {name:'Nib',presentation:'important',lines:['My Lucky Clover Coin! You found it. A merchant always pays a good finder.'],choices:[{label:'Return the coin',onSelect(){if(state.quests.complete(NIB_QUEST)){state.luckyPennies+=3;notify('A Merchant’s Favor complete · +3 Lucky Pennies');}}}]};
+  if(quest.status==='active'&&nibCoins(state).length===3)return {name:'Nib',presentation:'important',lines:['All three Lucky Clover Coins! You found them. A merchant always pays a good finder.'],choices:[{label:'Return all 3 coins',onSelect(){if(state.quests.complete(NIB_QUEST)){state.luckyPennies+=3;notify('A Merchant’s Favor complete · +3 Lucky Pennies');}}}]};
   const intro = !quest.flags.metNib;
   const lines = (intro ? [
     ['Nib', 'Welcome, travellers! I’m Nib, the merchant of Western Woods.'],
     ['Nib', 'Well... most of them are reasonable.'],
     ['Pip', 'What happened to your delivery bag?'],
-    ['Nib', 'It took a tumble on the path. A Lucky Clover Coin rolled out.'],
-    ['Nib', 'I promised it to a regular. Could you two help me find it?'],
-  ] : [['Nib', quest.status === 'active' ? 'That coin must be around the shop somewhere. Keep your eyes peeled!' : quest.status === 'completed' ? 'My favorite customers! Welcome back.' : 'Changed your mind? That coin still hasn’t rolled home.']]).map(([speaker,text])=>({speaker,text}));
+    ['Nib', 'It took a tumble on the path. Three Lucky Clover Coins rolled out.'],
+    ['Nib', 'I promised them to a regular. Could you two help me find all three?'],
+  ] : [['Nib', quest.status === 'active' ? `You've found ${nibCoins(state).length} of 3 coins. Check the trails around Western Woods!` : quest.status === 'completed' ? 'My favorite customers! Welcome back.' : 'Changed your mind? Those three coins still haven’t rolled home.']]).map(([speaker,text])=>({speaker,text}));
   const choices = quest.status === 'not_discovered' ? [
     {label:'We’ll look for it.',onSelect(){if(state.quests.activate(NIB_QUEST))notify('Quest started: A Merchant’s Favor');}},
     {label:'Maybe later.'},

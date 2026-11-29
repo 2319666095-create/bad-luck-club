@@ -7,12 +7,13 @@ import {saveLocal} from '../state/LocalSave.js';
 import {bubblePosition,dialogueAnchor} from './DialogueLayout.js';
 import { MAIN_ROUTE, TILE } from '../world/maps.js';
 import { DialogueSession } from '../systems/DialogueSession.js';
-import { receiptObjective, RECEIPT_QUEST } from '../state/QuestSystem.js';
+import { receiptObjective, RECEIPT_QUEST, questEntries } from '../state/QuestSystem.js';
 const setText=(id,text)=>{const el=document.getElementById(id);if(el&&el.textContent!==text)el.textContent=text;};
 export class GameUI {
  constructor(state,input){
   this.journalOwner=0;this.state=state;this.journal=new TravelJournal(state);this.input=input;this.dialogue=new DialogueSession();this.mode=null;this.panelReturn=null;this.mapVisible=false;this.lastDevices='';this.toastTimer=null;this.itemTimer=null;this.mapTime=0;
   const click=(id,fn)=>document.getElementById(id).addEventListener('click',fn);
+  const tracker=document.createElement('aside');tracker.id='quest-tracker';tracker.innerHTML='<details open><summary>Quest Log <span id="quest-count">0</span></summary><div id="quest-list"></div></details>';document.getElementById('hud').append(tracker);tracker.querySelector('details').addEventListener('toggle',()=>{if(!this.paused)document.getElementById('game').focus({preventScroll:true});});
   click('pause-button',()=>this.togglePause());click('map-button',()=>this.toggleMap());click('close-map',()=>this.toggleMap(false));
   click('controls-button',()=>this.openPanel('controls'));click('inventory-button',()=>this.openPanel('inventory'));click('resume',()=>this.show(this.dialogue.active?'dialogue':null));
   click('close-controls',()=>this.backFromPanel());click('close-inventory',()=>this.backFromPanel());
@@ -74,10 +75,12 @@ export class GameUI {
  say(text,duration=6000){setText('toast',text);document.getElementById('toast').classList.remove('hidden');clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>document.getElementById('toast').classList.add('hidden'),duration);}
  notify(text){setText('item-notification',text);document.getElementById('item-notification').classList.remove('hidden');clearTimeout(this.itemTimer);this.itemTimer=setTimeout(()=>document.getElementById('item-notification').classList.add('hidden'),4000);}
  renderState(){
+  const entries=questEntries(this.state),key=JSON.stringify(entries);
+  if(key!==this.questTrackerKey){this.questTrackerKey=key;setText('quest-count',String(entries.filter(q=>q.status==='active').length));const list=document.getElementById('quest-list');list.replaceChildren();if(!entries.length){const empty=document.createElement('p');empty.textContent='No accepted quests yet.';list.append(empty);}for(const q of entries){const item=document.createElement('article');item.className=q.status;const title=document.createElement('strong');title.textContent=(q.status==='completed'?'✓ ':'◆ ')+q.title;const detail=document.createElement('p');detail.textContent=q.detail;item.append(title,detail);list.append(item);}}
   setText('session-save-mode',this.sessionMode==='developer'?'Developer Test — saves are isolated from Continue.':'Normal game — Continue uses this save.');
   if(this.mode==='controls'){const m=this.state.moss;setText('moss-encounter-state',m?`Moss save: first meeting ${m.firstEncounterSeen?'completed':'pending'} · fall ${m.accidentSeen?'seen':'pending'} · repair ${m.repairQuest} · accident ${m.bumpSeen?'already applied':'not applied'}. Both entrances use this same save.`:'Moss: first meeting pending. Both entrances use this same save.');}
   setText('quest-objective',this.scene?.tutorial?this.scene.tutorial.hint(this.scene.inputFrame?.players):this.scene?.battle?'Dodge the warnings and peck during openings':this.def?.mushroomEncounter?'Follow the northern trail together · Mushroom Gate opens after victory.':this.def?.review?(this.def.id==='registration'?'Learn: move → inspect terminal → approach exit together. Trial Pass and cooperative gate tutorial pending.':'Peck / Fire / Wind locked · tutorial pending. M: map · H: controls.'):receiptObjective(this.state));this.state.players.forEach((p,i)=>{const b=this.scene?.battle?.birds[i];setText(`p${i+1}-passives`,[...equipped(this.state,i,'exploration'),...equipped(this.state,i,'fate')].map(c=>CARDS[c.cardId].name).join(' · '));const {hp,fortune}=statusValues(p,b);renderStatus(document.getElementById(`p${i+1}-health`),hp,5,'feather',`${p.name??(i?'Peb':'Pip')}: ${hp} of 5 feathers${b&&!b.hp?', recovering':''}`);renderStatus(document.getElementById(`p${i+1}-misfortune`),fortune,15,'fortune-segment',`Misfortune: ${fortune} of 15`);});
-  if(['woodland','nib-shop'].includes(this.def?.id)){const q=this.state.quests.get('a_merchants_favor');setText('quest-objective',q.status==='active'?(q.flags.foundCoin?'A Merchant’s Favor: Return the coin to Nib.':'A Merchant’s Favor: Find the Lucky Clover Coin west of the shop.'):q.status==='completed'?'A Merchant’s Favor completed. Nib’s supplies are available.':'Optional quest: Talk to Nib at the shop entrance.');}
+  if(['woodland','nib-shop'].includes(this.def?.id)){const q=entries.find(q=>q.id==='a_merchants_favor');if(q)setText('quest-objective',q.title+': '+q.detail);}
   const enemy=this.scene?.battle?.enemy,enemyHud=document.getElementById('battle-enemy');
   enemyHud.hidden=!enemy;
   if(enemy){

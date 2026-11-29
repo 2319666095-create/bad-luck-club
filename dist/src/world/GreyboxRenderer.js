@@ -151,12 +151,12 @@ export class GreyboxRenderer {
   for(const o of this.def.objects){const view=this.objectViews.get(o.id);if(!view)continue;this.scene.renderLayers.track('WorldObjects / interactables',view.g);const g=view.g,visible=world.visible(o);g.clear().setVisible(visible);view.label?.setVisible(visible&&new URLSearchParams(globalThis.location?.search??'').has('labels'));if(!visible)continue;g.setDepth(o.y+o.h/2);
    const x=o.x-o.w/2,y=o.y-o.h/2;
     if(o.id==='nib'||o.id==='nib-inside'){
-     if(!view.art){view.art=this.scene.add.image(o.x,o.y,'nib-sprite').setOrigin(.5,1).setDisplaySize(96,112).setDepth(o.y+o.h/2);this.scene.renderLayers.track('Nib merchant',view.art);}
+     if(!view.art){view.art=this.scene.add.image(o.x,o.y,'nib-original').setOrigin(.5,1).setScale(140/735).setDepth(o.y+o.h/2);this.scene.renderLayers.track('Nib merchant',view.art);}
      g.setDepth(-550).fillStyle(0x202b23,.20).fillEllipse(o.x,o.y+1,42,11);
      if(world.state.quests.get('a_merchants_favor').status==='not_discovered'){g.setDepth(o.y+200);g.fillStyle(0xffcf58);g.fillCircle(o.x,o.y-125,11);g.lineStyle(2,0x614524);g.strokeCircle(o.x,o.y-125,11);g.fillStyle(0x614524);g.fillRect(o.x-1.5,o.y-132,3,9);g.fillCircle(o.x,o.y-119,1.7);}
      continue;
     }
-    if(o.id==='nib-lost-coin'){g.fillStyle(0xffdc68);g.fillCircle(o.x,o.y-8,13);g.lineStyle(3,0xa3692d);g.strokeCircle(o.x,o.y-8,11);g.fillStyle(0x698044);for(const [dx,dy] of [[-3,-3],[3,-3],[-3,3],[3,3]])g.fillCircle(o.x+dx,o.y-8+dy,3);continue;}
+    if(o.type==='quest-coin'){g.fillStyle(0xffdc68);g.fillCircle(o.x,o.y-8,13);g.lineStyle(3,0xa3692d);g.strokeCircle(o.x,o.y-8,11);g.fillStyle(0x698044);for(const [dx,dy] of [[-3,-3],[3,-3],[-3,3],[3,3]])g.fillCircle(o.x+dx,o.y-8+dy,3);continue;}
     const resident=this.def.id==='woodland'&&westernResidents[o.id];
    if(resident){
     if(!view.art){

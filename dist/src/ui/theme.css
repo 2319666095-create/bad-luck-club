@@ -48,5 +48,11 @@ body.mushroom-battle :is(#map-panel,#map-button,#menu-map){display:none!importan
 #map-panel.compact-map #map-region{font-size:clamp(12px,1.15vw,16px)}
 
 /* Nib's merchant portrait appears in the compact in-world dialogue bubble. */
+#quest-tracker{position:absolute;right:18px;top:38vh;width:clamp(175px,22vw,290px);max-height:44vh;overflow:auto;pointer-events:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:8px 4px 10px 4px;padding:8px 12px;font:16px/1.2 var(--font-body);box-shadow:2px 3px 0 #302d2935}
+#quest-tracker summary{cursor:pointer;font:700 20px var(--font-display);color:var(--forest)}#quest-count{float:right;color:var(--rust)}
+#quest-list article{border-top:1px solid #b8ac91;padding:7px 0}#quest-list p{margin:4px 0;font-size:15px}#quest-list .completed{opacity:.65}#quest-list .completed strong{color:var(--forest)}
+body:has(#map-panel:not(.compact-map)) #quest-tracker{visibility:hidden}
+#dialogue-view.important-dialogue[data-speaker=Nib] .dialogue-portrait.has-art{height:min(33vh,260px);width:var(--portrait-width);top:auto;bottom:0}
+@media(max-width:650px){#quest-tracker{right:10px;top:35vh;width:165px;padding:6px 8px;font-size:14px}#quest-tracker summary{font-size:16px}#quest-list p{font-size:13px}}
 #dialogue-view.speech-bubble[data-speaker=Nib]{padding-left:92px;min-height:82px}
 #dialogue-view.speech-bubble[data-speaker=Nib] .dialogue-portrait.has-art{display:block;position:absolute;left:12px;top:12px;width:68px;height:68px;flex:none;border:2px solid #a85639;border-radius:48% 42% 45% 35%;background-color:#ead9b5;background-repeat:no-repeat;box-shadow:1px 2px 0 #302d2930}

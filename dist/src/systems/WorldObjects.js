@@ -2,14 +2,14 @@ import {encounterState} from '../combat/MushroomEncounter.js';
 import { MUSHROOM_GATE_REASON, abilityFeedback } from './Onboarding.js';
 import { InteractionSystem } from './InteractionSystem.js';
 import { pushCrate, overlaps } from './physics.js';
-import { RECEIPT_QUEST } from '../state/QuestSystem.js';
+import { RECEIPT_QUEST, nibCoins } from '../state/QuestSystem.js';
 import { ITEMS } from '../data/items.js';
 import { dialogueFor } from '../data/dialogues.js';
 export class WorldObjects {
  constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
  status(id){return this.state.object(this.def.id,id);}
  doorOpen(o){return (!o.key||this.status(o.id).unlocked)&&(!o.lever||this.status(o.lever).on);}
- visible(o){if(o.id==='nib-lost-coin'){const q=this.state.quests.get('a_merchants_favor');return q.status==='active'&&!q.flags.foundCoin;}if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
+ visible(o){if(o.type==='quest-coin'){const q=this.state.quests.get('a_merchants_favor');return q.status==='active'&&!nibCoins(this.state).includes(o.id);}if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
  solids(){return [...this.geometry.solids.filter(s=>!(this.def.mushroomEncounter&&s.id==='mushroom-barrier'&&encounterState(this.state).completed)),...this.crates,...this.def.objects.filter(o=>(o.type==='breakable'&&!this.status(o.id).broken)||(o.type==='door'&&!this.doorOpen(o))),...(this.def.puzzle&&!this.state.area(this.def.id).solved?[this.def.puzzle.gate]:[])];}
  register(){
   const shop=()=>({success:true,nibCounter:true});
@@ -22,7 +22,7 @@ export class WorldObjects {
   }
   for(const portal of this.def.portals??[])if(portal.interactive)add(portal,{interact:()=>({success:true,travel:portal.id})},{prompt:portal.label+' · both birds + interact',range:35});
   for(const o of this.def.objects){
-   if(o.id==='nib-lost-coin'){add(o,{interact:()=>{this.state.quests.flag('a_merchants_favor','foundCoin');return {success:true,notification:'Lucky Clover Coin found! Return to Nib.'};}},{exclusive:true,prompt:'Collect coin',range:100});continue;}
+   if(o.type==='quest-coin'){add(o,{interact:()=>{this.state.quests.flag('a_merchants_favor',o.id);const n=nibCoins(this.state).length;return {success:true,notification:n===3?'All 3 Lucky Clover Coins found! Return to Nib.':`Lucky Clover Coin found! (${n}/3)`};}},{exclusive:true,prompt:'Collect coin',range:100});continue;}
    if(o.type==='pickup')add(o,{interact:()=>{
     const data=this.status(o.id);if(data.collected||(ITEMS[o.item]?.protected&&this.state.inventory.has(o.item))){data.collected=true;return {success:false,feedback:'Already collected.'};}
     data.collected=true;this.state.inventory.add(o.item);if(o.item==='damaged_receipt')this.state.quests.activate(RECEIPT_QUEST);
