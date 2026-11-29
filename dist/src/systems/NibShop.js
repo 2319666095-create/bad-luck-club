@@ -3,9 +3,10 @@ export const NIB_QUEST = 'a_merchants_favor';
 
 export function createNibGreeting(state, notify) {
   const quest = state.quests.get(NIB_QUEST);
+  if(quest.status==='active'&&quest.flags.foundCoin)return {name:'Nib',presentation:'important',lines:['My Lucky Clover Coin! You found it. A merchant always pays a good finder.'],choices:[{label:'Return the coin',onSelect(){if(state.quests.complete(NIB_QUEST)){state.luckyPennies+=3;notify('A Merchant’s Favor complete · +3 Lucky Pennies');}}}]};
   const intro = !quest.flags.metNib;
   const lines = (intro ? [
-    ['Nib', 'Welcome in! Supplies, curiosities, and very reasonable prices.'],
+    ['Nib', 'Welcome, travellers! I’m Nib, the merchant of Western Woods.'],
     ['Nib', 'Well... most of them are reasonable.'],
     ['Pip', 'What happened to your delivery bag?'],
     ['Nib', 'It took a tumble on the path. A Lucky Clover Coin rolled out.'],
@@ -15,8 +16,8 @@ export function createNibGreeting(state, notify) {
     {label:'We’ll look for it.',onSelect(){if(state.quests.activate(NIB_QUEST))notify('Quest started: A Merchant’s Favor');}},
     {label:'Maybe later.'},
   ] : [];
-  choices.push(...createNibShopDialogue(state,notify).choices);
-  return {name:'Nib',presentation:'bubble',sharedAdvance:true,lines,choices,onComplete(){state.quests.flag(NIB_QUEST,'metNib');}};
+  if(quest.status!=='not_discovered')choices.push(...createNibShopDialogue(state,notify).choices);
+  return {name:'Nib',presentation:'important',sharedAdvance:true,lines,choices,onComplete(){state.quests.flag(NIB_QUEST,'metNib');}};
 }
 
 export function createNibShopDialogue(state, notify) {

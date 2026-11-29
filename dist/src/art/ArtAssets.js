@@ -11,6 +11,7 @@ export const WORKSHOP_FRAMES={bench:[0,0,512,512],shelf:[512,0,512,512],chair:[1
 export const LANDMARK_FRAMES=Object.fromEntries(['treehouse','shop','workshop','shelter','gate','ruin'].map((n,i)=>[n,[(i%3)*512+4,Math.floor(i/3)*512+4,504,504]]));
 export const ROOM_FRAMES=Object.fromEntries(['bookcase','tea','scale','boxes','window','lamp'].map((n,i)=>[n,[(i%3)*512+4,Math.floor(i/3)*512+4,504,504]]));
 export function preloadArt(scene){
+ if(!scene.textures.exists('nib-sprite'))scene.load.svg('nib-sprite','/assets/portraits/nib-sprite.svg');
  if(!scene.textures.exists('forest-landmarks'))scene.load.image('forest-landmarks','/assets/environments/forest-landmarks.png');
  if(!scene.textures.exists('moss-room-ink'))scene.load.image('moss-room-ink','/assets/props/moss-room-atlas.png');
  if(!scene.textures.exists('bird-walk'))scene.load.image('bird-walk','/assets/characters/walk-atlas.png');

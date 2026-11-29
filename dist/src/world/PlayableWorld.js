@@ -8,12 +8,12 @@ import {approvedDoors, clearing, onOverview, woodlandAnchor, woodlandTrails} fro
 
 const retiredProps = new Set(['pond-hut', 'rest-shelter', 'tuck-post-west', 'tuck-post-east']);
 const entryByDoor = {
- 'nib-entry': ['nib', 432, 759], 'hazel-entry': ['hazel', 454, 515],
+ 'nib-entry': ['nib', 432, 785], 'hazel-entry': ['hazel', 454, 515],
  'moss-entry': ['moss', 151, 433], 'drizzle-entry': ['drizzle', 1143, 429],
  'camp-entry': ['camp', 250, 920],
 };
 const actorAnchors = {
- moss: [173, 431], hazel: [480, 492], nib: [440, 733], bramble: [913, 596],
+ moss: [173, 431], hazel: [480, 492], nib: [454, 746], bramble: [913, 596],
  puddle: [921, 818], drizzle: [1166, 400], survivor: [278, 879],
  'trialer-one': [692, 639], 'trialer-two': [317, 644], warden: [679, 385],
  collector: [1009, 718], hermit: [154, 479], tuck: [480, 516],
@@ -70,9 +70,9 @@ export function createWoodland() {
    ['NORTHERN GATE', 706, 102],
   ].map(([title, x, y]) => ({title, ...onOverview(x, y)})),
   portals: [...base.portals, campEntry].map(portal =>
-   approvedDoors[portal.id] ? {...portal, ...approvedDoors[portal.id]} : portal),
-  objects: base.objects.map(object => actorAnchors[object.id]
+   portal.id==='nib-entry' ? {...portal, ...onOverview(418,754),w:260,h:180,interactive:false} : approvedDoors[portal.id] ? {...portal, ...approvedDoors[portal.id]} : portal),
+  objects: [...base.objects.map(object => actorAnchors[object.id]
    ? {...object, ...onOverview(...actorAnchors[object.id])}
-   : object),
+   : object),{id:'nib-lost-coin',type:'quest-coin',...onOverview(381,740),w:28,h:28,label:'Lucky Clover Coin',solid:false}],
  };
 }

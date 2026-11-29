@@ -9,7 +9,7 @@ export class WorldObjects {
  constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
  status(id){return this.state.object(this.def.id,id);}
  doorOpen(o){return (!o.key||this.status(o.id).unlocked)&&(!o.lever||this.status(o.lever).on);}
- visible(o){if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
+ visible(o){if(o.id==='nib-lost-coin'){const q=this.state.quests.get('a_merchants_favor');return q.status==='active'&&!q.flags.foundCoin;}if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
  solids(){return [...this.geometry.solids.filter(s=>!(this.def.mushroomEncounter&&s.id==='mushroom-barrier'&&encounterState(this.state).completed)),...this.crates,...this.def.objects.filter(o=>(o.type==='breakable'&&!this.status(o.id).broken)||(o.type==='door'&&!this.doorOpen(o))),...(this.def.puzzle&&!this.state.area(this.def.id).solved?[this.def.puzzle.gate]:[])];}
  register(){
   const shop=()=>({success:true,nibCounter:true});
@@ -22,6 +22,7 @@ export class WorldObjects {
   }
   for(const portal of this.def.portals??[])if(portal.interactive)add(portal,{interact:()=>({success:true,travel:portal.id})},{prompt:portal.label+' · both birds + interact',range:35});
   for(const o of this.def.objects){
+   if(o.id==='nib-lost-coin'){add(o,{interact:()=>{this.state.quests.flag('a_merchants_favor','foundCoin');return {success:true,notification:'Lucky Clover Coin found! Return to Nib.'};}},{exclusive:true,prompt:'Collect coin',range:100});continue;}
    if(o.type==='pickup')add(o,{interact:()=>{
     const data=this.status(o.id);if(data.collected||(ITEMS[o.item]?.protected&&this.state.inventory.has(o.item))){data.collected=true;return {success:false,feedback:'Already collected.'};}
     data.collected=true;this.state.inventory.add(o.item);if(o.item==='damaged_receipt')this.state.quests.activate(RECEIPT_QUEST);
@@ -31,7 +32,7 @@ export class WorldObjects {
    if(this.def.mushroomEncounter&&['mushroom','mushroom-barrier'].includes(o.id)){add(o,{interact:()=>({success:true,feedback:encounterState(this.state).completed?'YES! JUST GO!':o.id==='mushroom'?'Bring both birds closer. This mushroom is looking for an argument.':'Grumpy Mushroom guards this gate. Win the battle to pass.'})},{prompt:o.id==='mushroom'?'Talk to Grumpy Mushroom':'Mushroom Gate',range:110});continue;}
    if(o.id==='mushroom-barrier')add(o,{interact:()=>({success:false,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Locked gate · Developer Preview'});
    if(o.id==='mushroom'){add(o,{interact:()=>({success:true,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Talk · Developer Preview',range:110});continue;}
-   if(o.id==='nib-inside'){add(o,{interact:()=>({success:true,nibGreeting:true})},{prompt:'Talk',range:90});continue;}
+   if(o.id==='nib-inside'||o.id==='nib'){add(o,{interact:()=>({success:true,nibGreeting:true})},{prompt:'Talk to Nib',range:145});continue;}
    if(o.type==='npc')add(o,{interact:()=>({success:true,...(o.message?{feedback:o.message}:{dialogue:dialogueFor(o.dialogue,this.state)})})},{prompt:'Talk',range:90});
    if(o.type==='lever')add(o,{interact:(p,context)=>{
     const next=!this.status(o.id).on;
