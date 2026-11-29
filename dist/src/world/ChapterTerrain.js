@@ -11,6 +11,10 @@ const chapterScenes = new Set([
 
 export function preloadChapterTerrain(scene) {
  if (!chapterScenes.has(scene.def.id)) return;
+ if(scene.def.id==='nib-shop'){
+  if(!scene.textures.exists('nib-interior-approved'))scene.load.image('nib-interior-approved','/levels/approved-chapter/nib-shop-interior.png');
+  return;
+ }
  const key = 'ground-map-' + scene.def.id;
  if (!scene.cache.tilemap.exists(key)) {
   scene.load.tilemapTiledJSON(key, '/levels/chapter/' + scene.def.id + '.tmj');
@@ -54,6 +58,11 @@ export function preloadChapterTerrain(scene) {
 }
 export function drawChapterTerrain(scene) {
  if (!scene.def || !chapterScenes.has(scene.def.id)) return false;
+ if(scene.def.id==='nib-shop'){
+  const art=scene.add.image(0,10,'nib-interior-approved').setOrigin(0,0).setDisplaySize(1040,780).setDepth(-10000);
+  scene.renderLayers.track('Nib / approved interior',art);
+  return true;
+ }
  const key = 'ground-map-' + scene.def.id;
  if (!scene.cache?.tilemap?.exists(key)) return false;
  if (scene.def.id === 'registration') {
