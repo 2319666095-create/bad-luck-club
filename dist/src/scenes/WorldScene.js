@@ -1,0 +1,83 @@
+import {preloadChapterTerrain} from '../world/ChapterTerrain.js';
+import {layoutGeometry} from '../world/MossLayout.js';
+import {preloadArt,registerArt} from '../art/ArtAssets.js';
+import {promptLabel} from '../ui/Presentation.js';
+import {equipped} from '../cards/CardData.js';
+import {CardSystem} from '../cards/CardSystem.js';
+import {attachCardPresentation} from '../cards/CardPresentation.js';
+import {saveLocal} from '../state/LocalSave.js';
+import {canOccupy} from '../systems/physics.js';
+import { interactionPrompt, previewArrival } from '../systems/Onboarding.js';
+import { EXPLORATION as C } from '../systems/ExplorationConfig.js';
+import Phaser from 'phaser';
+import { Bird } from '../entities/Bird.js';
+import { CooperativeGate } from '../systems/CooperativeGate.js';
+import { CameraController } from '../systems/CameraController.js';
+import { TransitionSystem, playersInZone } from '../systems/TransitionSystem.js';
+import { movePlayers, stopPlayers } from '../systems/MovementController.js';
+import { WorldObjects } from '../systems/WorldObjects.js';
+import { buildGeometry } from '../world/geometry.js';
+import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRenderer.js';
+import { gameState, input, ui, inputDiagnostics } from '../runtime.js';
+export class WorldScene extends Phaser.Scene {
+ constructor(def){super(def.id);this.def=def;}
+ init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];}
+ preload(){preloadChapterTerrain(this);preloadArt(this);}
+ create(){
+  registerArt(this);
+  const def=this.def;this.dialogueActors=def.id==='nib-shop'?{Nib:def.objects.find(o=>o.id==='nib-inside')}:{};this.mossLayout=['woodland','forgotten-camp'].includes(def.id)?this.cache.tilemap.get('ground-map-'+def.id)?.data:null;this.geometry=layoutGeometry(buildGeometry(def),this.mossLayout);this.areaState=gameState.area(def.id);gameState.visit(def.id);
+  createPlaceholderBirds(this);this.renderer=new GreyboxRenderer(this,def,this.geometry);
+  const spawns=def.entries[this.entry]??Object.values(def.entries)[0];this.players=spawns.map((p,i)=>new Bird(this,p,i,gameState.players[i]));
+  if(gameState.resumePending&&gameState.checkpoint?.scene===def.id){const positions=gameState.checkpoint.positions;if(Array.isArray(positions)&&positions.length===2&&positions.every((p,i)=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&canOccupy({...this.players[i],...p},this.geometry.solids)))this.players.forEach((p,i)=>Object.assign(p,positions[i]));gameState.resumePending=false;}
+  this.puzzle=def.puzzle?new CooperativeGate(def.puzzle.plates):null;if(this.puzzle)this.puzzle.solved=this.areaState.solved;
+  this.crates=(def.crates??[]).map(c=>({...c,...(this.areaState.crates[c.id]??{})}));
+  this.worldObjects=new WorldObjects(def,gameState,this.geometry,this.crates);this.worldObjects.beginFrame(this.players);this.interactions=this.worldObjects.registry;
+  this.transitions=new TransitionSystem(def.portals);this.transitioning=false;this.finalTime=0;
+  this.cameraController=new CameraController(this,this.geometry,this.players);this.peckMarker=this.add.graphics().setDepth(8500);ui.setArea(def);ui.setStatus('');
+  if(!def.battle){const stump=def.props.find(p=>p.id==='old-spore-stump');this.cardSystem=new CardSystem(gameState,this.players,{targets:()=>stump?[{...stump,kind:'environment'}]:[],solids:()=>this.worldObjects.solids(),hit:()=>{this.stumpHitUntil=this.time.now+350;}});this.renderCards=attachCardPresentation(this,this.cardSystem);this.elementReady=[0,0];this.stumpReaction=this.add.graphics().setDepth(7800);}
+  this.players.forEach(p=>p.render(0,false));this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);
+  if(def.id==='woodland'){this.add.text(2800,3980,'DEVELOPER PREVIEW RETURN · BOTH BIRDS',{fontSize:'17px',color:'#f3df9b',backgroundColor:'#263529'}).setOrigin(.5).setDepth(8000).setVisible(Boolean(this.previewSession));}
+  if(this.fadeArrival)this.cameras.main.fadeIn(250,0,0,0);
+  document.getElementById('game').focus({preventScroll:true});
+  const tutorial=gameState.area('registration').tutorial;
+  if(def.id==='woodland'&&tutorial?.showChapterTitle){tutorial.showChapterTitle=false;tutorial.titleSeen=true;ui.say('CHAPTER 1 — THE CROOKED FOREST',6500);}
+  if(def.developer&&!ui.onboarded){ui.onboarded=true;ui.openPanel('controls');}
+ }
+ enterDeveloperPreview(){
+  if(this.def.id!=='woodland')return;
+  const arrivals=previewArrival(this.def,this.players);
+  this.players.forEach((p,i)=>{p.x=arrivals[i].x;p.y=arrivals[i].y;});stopPlayers(this.players);
+  this.previewSession=true;this.add.text(2800,3980,'DEVELOPER PREVIEW RETURN · BOTH BIRDS',{fontSize:'17px',color:'#f3df9b',backgroundColor:'#263529'}).setOrigin(.5).setDepth(8000);ui.show(null);ui.say('DEVELOPER PREVIEW: both birds moved to Crooked Crossroads. Normal gate stays locked; no quest, victory or ability unlocks. M: map. Return south to leave.',12000);
+ }
+ saveSession(){gameState.savePlayers(this.players);for(const c of this.crates)this.areaState.crates[c.id]={x:c.x,y:c.y};if(this.puzzle)this.areaState.solved=this.puzzle.solved;if(!this.def.battle){gameState.checkpoint={scene:this.def.id,entry:this.entry,positions:this.players.map(p=>({x:p.x,y:p.y}))};saveLocal(gameState);}}
+ travel(portal){
+  if(this.transitioning)return;this.transitioning=true;this.saveSession();stopPlayers(this.players);input.clear(true);
+  this.cardSystem?.close();const fade=this.def.tutorial||portal.target==='registration',start=()=>this.scene.start(portal.target,{entry:portal.entry,forestPreview:this.previewSession,fadeArrival:fade});
+  if(fade){this.cameras.main.once('camerafadeoutcomplete',start);this.cameras.main.fadeOut(250,0,0,0);}else start();
+ }
+ renderActionMarkers(time){this.peckMarker.clear();for(const p of this.players)if((p.peckFlashUntil??0)>time){this.peckMarker.lineStyle(3,p.index?0x94d4f2:0xf2dd87);this.peckMarker.lineBetween(p.x,p.y-12,p.x+p.facing.x*60,p.y-12+p.facing.y*60);}}
+ update(time,delta){
+  const dt=Math.min(delta/1000,.04),frame=input.poll();this.inputFrame=frame;const uiConsumed=ui.update(frame,this,time);
+  if(uiConsumed||this.transitioning){this.cardSystem?.close();this.renderCards?.();stopPlayers(this.players);inputDiagnostics.update(input,this.players);this.players.forEach(p=>{p.prompt.setVisible(false);p.render(time,false);});this.peckMarker.clear();this.cameraController.update(this.players,dt);return;}
+  if(this.cardSystem)frame.players=this.cardSystem.process(frame.players);
+  this.worldObjects.beginFrame(this.players);movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);
+  this.players.forEach((p,i)=>{p.render(time,p.moving);const target=this.worldObjects.target(p);p.prompt.setText(target?`[${input.icon(i,'confirm')}] ${promptLabel(target)}`:'').setVisible(Boolean(target));});
+  for(let i=0;i<this.players.length;i++){
+   const p=this.players[i],cmd=frame.players[i];if(cmd.special&&this.cardSystem){if(time>=this.elementReady[i]){this.elementReady[i]=time+4000;this.cardSystem.element(i,p.facing);}continue;}if(cmd.peck||cmd.interact||cmd.special){if(cmd.peck&&!this.def.review)p.peckFlashUntil=time+140;const result=this.worldObjects.act(p,cmd.special?'special':cmd.peck?'peck':'interact',time/1000);if(result.target)p.interactions++;if(result.travel){const portal=this.transitions.request(result.travel,this.players);if(portal){this.travel(portal);return;}ui.say(`Bring BOTH birds into the entrance, then [${input.icon(i,'confirm')}].`);}else ui.handleResult(result,p);if(ui.paused){stopPlayers(this.players);this.players.forEach(v=>v.prompt.setVisible(false));break;}}
+  }
+  if(this.cardSystem){this.cardSystem.tick(dt);this.renderCards();const stumpGuide=this.def.props.find(p=>p.id==='old-spore-stump');if(stumpGuide&&[0,1].every(i=>equipped(gameState,i).length))this.players.forEach((p,i)=>{if(!gameState.cardGuide?.used?.[i]&&!this.cardSystem.fans[i].open&&Math.hypot(p.x-stumpGuide.x,p.y-stumpGuide.y)<250)p.prompt.setText(`Try your new card. [${input.icon(i,'fan')}]`).setVisible(true);});this.stumpReaction.clear();if(this.stumpHitUntil>time){const stump=this.def.props.find(p=>p.id==='old-spore-stump');this.stumpReaction.lineStyle(3,0xd7b7e5,(this.stumpHitUntil-time)/350);this.stumpReaction.strokeEllipse(stump.x,stump.y-30,90,48);}if(time>(this.saveAt??0)){this.saveAt=time+3000;this.saveSession();}}
+  inputDiagnostics.update(input,this.players);
+  this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);this.renderActionMarkers(time);this.cameraController.update(this.players,dt);
+  if(ui.paused)return;
+  if(this.puzzle){const was=this.puzzle.solved;this.puzzle.update(this.players);if(!was&&this.puzzle.solved){this.areaState.solved=true;ui.say('Both seals activated. The passage is now permanently open.');}}
+  if(this.previewSession&&this.players.every(p=>p.y>3930&&p.y<4070&&Math.abs(p.x-2800)<220)){this.previewSession=false;ui.say('Developer Preview ended. Returning to Registration; normal progression unchanged.');this.travel({target:'registration',entry:'forest'});return;}
+  const portal=this.transitions.update(this.players,dt);let status=this.transitions.hint;
+  const [a,b]=this.players,limits=this.cameraController.limits;
+  if(!status&&(Math.abs(a.x-b.x)>=limits.x*C.warningRatio||Math.abs(a.y-b.y)>=limits.y*C.warningRatio))status='You are far apart. Move closer to explore the next area together.';
+  if(!status&&this.puzzle&&!this.puzzle.solved&&this.puzzle.active.some(Boolean))status=`${this.puzzle.active.filter(Boolean).length} / 2 seals active · Each bird needs a different seal`;
+  if(!status&&!this.def.mushroomEncounter&&this.def.id==='woodland'&&this.players.some(p=>Math.abs(p.x-2800)<340&&p.y>4000&&p.y<4430))status='Mushroom gate locked · approach Mushroom or gate: P1 E / P2 Enter / A or Cross → Developer Preview';
+  if(!status&&this.previewSession)status='DEVELOPER PREVIEW · no progression unlocks · M: forest map';
+  ui.setStatus(status);if(portal){this.travel(portal);return;}
+  if(this.def.final&&!gameState.completed){this.finalTime=playersInZone(this.players,this.def.final).every(Boolean)?this.finalTime+dt:0;if(this.finalTime>.5){this.saveSession();gameState.completed=true;stopPlayers(this.players);ui.show('end');}}
+ }
+}

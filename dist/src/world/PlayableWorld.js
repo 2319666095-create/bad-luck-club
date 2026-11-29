@@ -1,0 +1,78 @@
+import {campEntry} from './ForgottenCamp.js';
+import {woodlandForReview} from './Chapter2A.js';
+import {connectMoss} from './MossBurrow.js';
+import {connectNpcInteriors} from './NpcInteriors.js';
+import {connectTutorial} from './RegistrationClearing.js';
+import {prepareMushroomForest} from '../combat/MushroomEncounter.js';
+import {approvedDoors, clearing, onOverview, woodlandAnchor, woodlandTrails} from './ApprovedWoodlandLayout.js';
+
+const retiredProps = new Set(['pond-hut', 'rest-shelter', 'tuck-post-west', 'tuck-post-east']);
+const entryByDoor = {
+ 'nib-entry': ['nib', 432, 759], 'hazel-entry': ['hazel', 454, 515],
+ 'moss-entry': ['moss', 151, 433], 'drizzle-entry': ['drizzle', 1143, 429],
+ 'camp-entry': ['camp', 250, 920],
+};
+const actorAnchors = {
+ moss: [173, 431], hazel: [480, 492], nib: [440, 733], bramble: [913, 596],
+ puddle: [921, 818], drizzle: [1166, 400], survivor: [278, 879],
+ 'trialer-one': [692, 639], 'trialer-two': [317, 644], warden: [679, 385],
+ collector: [1009, 718], hermit: [154, 479], tuck: [480, 516],
+ 'moss-wrench-pickup': [105, 420],
+};
+const footprint = {
+ 'crooked-tree': [388, 130], 'rest-bench': [184, 45], noticeboard: [44, 36],
+ 'camp-door': [220, 75], 'north-gate': [360, 96], 'puddle-water': [515, 210],
+};
+const pair = (x, y) => [{x: x - 44, y}, {x: x + 44, y}];
+
+export function createWoodland() {
+ const base = prepareMushroomForest(connectTutorial(connectNpcInteriors(connectMoss(woodlandForReview(false)))));
+ // Keep the tutorial approach and encounter corridor in their existing coordinates.
+ const pass = {...base.trails[0], points: [...base.trails[0].points.slice(0, 4), [35, 48], [35.1, 47.4]]};
+ const trails = [...woodlandTrails, pass];
+ const props = base.props
+  .filter(prop => !retiredProps.has(prop.id) && !prop.id.startsWith('woodland-tree-'))
+  .map(prop => {
+   const anchor = woodlandAnchor[prop.id];
+   if (!anchor) return prop;
+   const [w, h] = footprint[prop.id] ?? [prop.w, prop.h];
+   const position = {...prop, w, h, x: anchor.x, y: anchor.y - h / 2};
+   if (prop.id === 'puddle-water') return {...position, y: anchor.y, paintedGround: true};
+   if (prop.id === 'camp-door') return {...position, doorPortal: campEntry.id, label: 'Forgotten Camp', message: 'The trail continues beyond the tents.'};
+   if (prop.id === 'noticeboard') return {...position, message: 'West: Nib, Hazel, Moss and the camp. East: Bramble, Puddle and the Hollow. North: Northern Trail and the sealed gate.'};
+   return position;
+  });
+ const entries = {...base.entries};
+ for (const [entry, x, y] of Object.values(entryByDoor)) {
+  const p = onOverview(x, y);
+  entries[entry] = pair(p.x, p.y);
+ }
+ const spawn = onOverview(650, 702);
+ entries.developerCrossroads = pair(spawn.x, spawn.y);
+ entries.developerMushroom = [{x: 2755, y: 4490}, {x: 2845, y: 4490}];
+ return {
+  ...base, trails, props, entries, wildlife: [], foliage: [],
+  visualPaths: trails.map(route => route.points.map(([x, y]) => [x * 80, y * 80])),
+  clearings: [
+   ...base.clearings.slice(0, 2),
+   clearing(661, 655, 950, 540), clearing(605, 577, 780, 575),
+   clearing(152, 409, 615, 390), clearing(454, 501, 552, 370),
+   clearing(424, 739, 610, 360), clearing(260, 886, 620, 415),
+   clearing(928, 602, 670, 415), clearing(1148, 410, 635, 460),
+   clearing(1062, 732, 345, 310), clearing(705, 147, 670, 490), clearing(724, 228, 290, 320),
+  ],
+  landmarks: [
+   ['MUSHROOM PASS', 621, 948], ['CROOKED CROSSROADS', 663, 650],
+   ['NIB', 417, 731], ['HAZEL', 460, 486], ['BRAMBLE', 929, 588],
+   ['PUDDLE', 859, 809], ['A · MOSS', 150, 398], ['B · HOLLOW', 1146, 396],
+   ['C · CAMP', 260, 873], ['WEST FOOTBRIDGE', 355, 480],
+   ['NORTHERN TRAIL', 715, 365], ['UNLUCKY TREE ARENA', 685, 234],
+   ['NORTHERN GATE', 706, 102],
+  ].map(([title, x, y]) => ({title, ...onOverview(x, y)})),
+  portals: [...base.portals, campEntry].map(portal =>
+   approvedDoors[portal.id] ? {...portal, ...approvedDoors[portal.id]} : portal),
+  objects: base.objects.map(object => actorAnchors[object.id]
+   ? {...object, ...onOverview(...actorAnchors[object.id])}
+   : object),
+ };
+}

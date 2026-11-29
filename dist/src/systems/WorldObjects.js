@@ -1,0 +1,55 @@
+import {encounterState} from '../combat/MushroomEncounter.js';
+import { MUSHROOM_GATE_REASON, abilityFeedback } from './Onboarding.js';
+import { InteractionSystem } from './InteractionSystem.js';
+import { pushCrate, overlaps } from './physics.js';
+import { RECEIPT_QUEST } from '../state/QuestSystem.js';
+import { ITEMS } from '../data/items.js';
+import { dialogueFor } from '../data/dialogues.js';
+export class WorldObjects {
+ constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
+ status(id){return this.state.object(this.def.id,id);}
+ doorOpen(o){return (!o.key||this.status(o.id).unlocked)&&(!o.lever||this.status(o.lever).on);}
+ visible(o){if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
+ solids(){return [...this.geometry.solids.filter(s=>!(this.def.mushroomEncounter&&s.id==='mushroom-barrier'&&encounterState(this.state).completed)),...this.crates,...this.def.objects.filter(o=>(o.type==='breakable'&&!this.status(o.id).broken)||(o.type==='door'&&!this.doorOpen(o))),...(this.def.puzzle&&!this.state.area(this.def.id).solved?[this.def.puzzle.gate]:[])];}
+ register(){
+  const shop=()=>({success:true,nibCounter:true});
+  const add=(o,actions,extra={})=>this.registry.register({...o,source:o,range:85,available:()=>this.visible(o),actions,...extra});
+  for(const p of this.def.props){
+   if(p.id==='nib-counter'){add(p,{interact:shop},{prompt:'Shop'});continue;}
+   const message=p.message??(p.kind==='building'?'This building has no public entrance. The Exchange Branch and Old Archives welcome visitors.':null);
+   if(p.dialogue)add(p,{interact:()=>({success:true,dialogue:dialogueFor(p.dialogue,this.state)})},{prompt:p.kind==='manager'?'Talk to Manager':'Read records'});
+   else if(message)add(p,{interact:()=>({success:true,feedback:p.doorPortal?'Enter building: bring BOTH birds to the marked doorway.':`${p.label??'Object'}: ${message}${this.def.review&&['building','burrow','treehouse','shelter','workshop'].includes(p.kind)?' Entry unavailable: interiors are pending.':''}`})},{prompt:p.doorPortal?'Enter · both birds':p.id?.endsWith('-door')?'Branch entrance · pending':p.id?.includes('gate')?'Inspect gate · cooperate':this.def.review&&['building','burrow','treehouse','shelter'].includes(p.kind)?'Inspect building · entry pending':'Inspect'});
+  }
+  for(const portal of this.def.portals??[])if(portal.interactive)add(portal,{interact:()=>({success:true,travel:portal.id})},{prompt:portal.label+' · both birds + interact',range:35});
+  for(const o of this.def.objects){
+   if(o.type==='pickup')add(o,{interact:()=>{
+    const data=this.status(o.id);if(data.collected||(ITEMS[o.item]?.protected&&this.state.inventory.has(o.item))){data.collected=true;return {success:false,feedback:'Already collected.'};}
+    data.collected=true;this.state.inventory.add(o.item);if(o.item==='damaged_receipt')this.state.quests.activate(RECEIPT_QUEST);
+    return {success:true,notification:`Collected: ${ITEMS[o.item].name}`,feedback:o.item==='damaged_receipt'?'A transaction number survived the rain. The Old Archives may have its matching record.':''};
+   }},{exclusive:true,prompt:'Collect',range:65});
+   if(o.type==='breakable')add(o,{interact:()=>({success:true,feedback:'A marked fragile crate. Face it and Peck: P1 Q / P2 Right Shift, or controller X / Square.'}),peck:()=>{this.status(o.id).broken=true;return {success:true,notification:'Crate broken',feedback:'Something was left beneath it.'};}},{exclusive:true,prompt:'Inspect fragile crate'});
+   if(this.def.mushroomEncounter&&['mushroom','mushroom-barrier'].includes(o.id)){add(o,{interact:()=>({success:true,feedback:encounterState(this.state).completed?'YES! JUST GO!':o.id==='mushroom'?'Bring both birds closer. This mushroom is looking for an argument.':'Grumpy Mushroom guards this gate. Win the battle to pass.'})},{prompt:o.id==='mushroom'?'Talk to Grumpy Mushroom':'Mushroom Gate',range:110});continue;}
+   if(o.id==='mushroom-barrier')add(o,{interact:()=>({success:false,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Locked gate · Developer Preview'});
+   if(o.id==='mushroom'){add(o,{interact:()=>({success:true,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Talk · Developer Preview',range:110});continue;}
+   if(o.id==='nib-inside'){add(o,{interact:()=>({success:true,nibGreeting:true})},{prompt:'Talk',range:90});continue;}
+   if(o.type==='npc')add(o,{interact:()=>({success:true,...(o.message?{feedback:o.message}:{dialogue:dialogueFor(o.dialogue,this.state)})})},{prompt:'Talk',range:90});
+   if(o.type==='lever')add(o,{interact:(p,context)=>{
+    const next=!this.status(o.id).on;
+    if(!next&&(o.doors??[]).some(id=>{const d=this.def.objects.find(v=>v.id===id);return this.doorOpen(d)&&[...(context.players??[]),...this.crates].some(body=>overlaps(body,d));}))return {success:false,feedback:'The doorway is occupied. Let both birds and any crate clear it first.'};
+    this.status(o.id).on=next;return {success:true,feedback:next?'Latch raised. A locked cache also needs its Store Key.':'Latch lowered.'};
+   }},{exclusive:true,prompt:'Toggle lever'});
+   if(o.type==='door')add(o,{interact:()=>{
+    if(this.doorOpen(o))return {success:true,feedback:'The cache is open.'};
+    if(o.key&&!this.status(o.id).unlocked){if(!this.state.inventory.consume(o.key))return {success:false,feedback:`Locked. Find the ${ITEMS[o.key].name} near the market.`};this.status(o.id).unlocked=true;return {success:true,notification:'Store Key used',feedback:this.doorOpen(o)?'Cache unlocked. The passage is open.':'Unlocked. Raise the nearby lever to open the latch.'};}
+    return {success:true,feedback:'The key lock is open. The nearby lever controls the latch.'};
+   }},{exclusive:true,prompt:'Use / inspect lock'});
+  }
+  for(const c of this.crates){const owner=this;this.registry.register({id:c.id,source:c,get x(){return c.x;},get y(){return c.y;},get w(){return c.w;},get h(){return c.h;},range:55,prompt:'Push crate',exclusive:true,actions:{interact:p=>{
+   const moved=pushCrate(c,p,owner.solids().filter(s=>s!==c),owner.players??[]);owner.state.area(owner.def.id).crates[c.id]={x:c.x,y:c.y};return {success:moved,feedback:moved?'Crate moved.':'Stand beside the crate, face into it, and leave room to push.'};
+  }}});}
+  if(this.def.puzzle){this.def.puzzle.plates.forEach((p,i)=>add({...p,id:`${this.def.puzzle.id}-plate-${i}`},{interact:()=>({success:true,feedback:'One bird per seal, both at the same time. The gate stays open.'})},{prompt:'Inspect seal',range:70}));add({...this.def.puzzle.gate,id:this.def.puzzle.id},{interact:()=>({success:true,feedback:this.state.area(this.def.id).solved?'The passage is open.':'Two seals hold this gate. Find a place for each bird.'})},{prompt:'Inspect gate'});}
+ }
+ beginFrame(players){this.players=players;this.registry.beginFrame();}
+ target(player,action='interact'){return this.registry.nearest(player,action,{blockers:this.solids()});}
+ act(player,action='interact',time=0){if(action==='special'||(this.def.review&&action==='peck'))return {success:false,feedback:abilityFeedback(player,action)};if(action==='peck'){if(time<this.peckReady[player.index??0])return {success:false};this.peckReady[player.index??0]=time+.3;}return this.registry.execute(player,action,{blockers:this.solids(),players:this.players});}
+}

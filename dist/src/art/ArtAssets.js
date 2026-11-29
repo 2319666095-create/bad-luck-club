@@ -1,0 +1,34 @@
+// Render-only atlas registration. Frames use source pixel coordinates, never physics bodies.
+export const CHARACTER_ATLAS='/assets/characters/canonical-atlas.png';
+export const ENVIRONMENT_ATLAS='/assets/environments/forest-atlas.png';
+export const CHARACTER_FRAMES={pip:[0,0,512,512],peb:[512,0,512,512],moss:[1024,0,512,512],pipBack:[0,512,512,512],pebBack:[512,512,512,512],mossPortrait:[1024,512,512,512]};
+export const ENVIRONMENT_FRAMES={crooked:[0,0,510,505],tall:[550,0,450,505],branching:[1025,0,511,505],sapling:[40,520,420,500],burrow:[460,530,565,475],shrub:[1025,690,511,320]};
+
+export const WALK_FRAMES={};
+for(const [row,name] of ['pip','peb'].entries())for(let c=0;c<4;c++){const nameFrame=name+(c>=2?'Back':'')+(c%2),x=c*384,y=row*512;WALK_FRAMES[nameFrame]=[x,y,384,424];WALK_FRAMES[nameFrame+'Left']=[x,y+400,192,112];WALK_FRAMES[nameFrame+'Right']=[x+192,y+400,192,112];}
+export const WORKSHOP_FRAMES={bench:[0,0,512,512],shelf:[512,0,512,512],chair:[1024,0,512,512],lift:[0,512,512,512],motor:[512,512,512,512],cart:[1024,512,512,512]};
+
+export const LANDMARK_FRAMES=Object.fromEntries(['treehouse','shop','workshop','shelter','gate','ruin'].map((n,i)=>[n,[(i%3)*512+4,Math.floor(i/3)*512+4,504,504]]));
+export const ROOM_FRAMES=Object.fromEntries(['bookcase','tea','scale','boxes','window','lamp'].map((n,i)=>[n,[(i%3)*512+4,Math.floor(i/3)*512+4,504,504]]));
+export function preloadArt(scene){
+ if(!scene.textures.exists('forest-landmarks'))scene.load.image('forest-landmarks','/assets/environments/forest-landmarks.png');
+ if(!scene.textures.exists('moss-room-ink'))scene.load.image('moss-room-ink','/assets/props/moss-room-atlas.png');
+ if(!scene.textures.exists('bird-walk'))scene.load.image('bird-walk','/assets/characters/walk-atlas.png');
+ if(!scene.textures.exists('workshop-ink'))scene.load.image('workshop-ink','/assets/props/workshop-atlas.png');
+ if(!scene.textures.exists('characters-ink'))scene.load.image('characters-ink',CHARACTER_ATLAS);
+ if(!scene.textures.exists('forest-ink'))scene.load.image('forest-ink',ENVIRONMENT_ATLAS);
+ if(!scene.textures.exists('moss-patch'))scene.load.svg('moss-patch','/assets/environments/moss-patch.svg');
+}
+export function registerArt(scene){
+ for(const [key,frames] of [['characters-ink',CHARACTER_FRAMES],['forest-ink',ENVIRONMENT_FRAMES],['bird-walk',WALK_FRAMES],['workshop-ink',WORKSHOP_FRAMES],['moss-room-ink',ROOM_FRAMES],['forest-landmarks',LANDMARK_FRAMES]]){
+  if(!scene.textures.exists(key))continue;const texture=scene.textures.get(key);
+  for(const [name,[x,y,w,h]] of Object.entries(frames))if(!texture.has(name))texture.add(name,0,x,y,w,h);
+ }
+}
+export function illustratedBird(scene,index,back=false){return scene.textures?.exists('characters-ink')?{key:'characters-ink',frame:(index?'peb':'pip')+(back?'Back':''),size:108}:null;}
+export function forestAsset(scene,frame,x,y,width,height,depth){
+ if(!scene.textures?.exists('forest-ink'))return null;
+ return scene.add.image(x,y,'forest-ink',frame).setOrigin(.5,1).setDisplaySize(width,height).setDepth(depth);
+}
+
+export function workshopAsset(scene,frame,p,width,height){if(!scene.textures?.exists('workshop-ink'))return null;return scene.add.image(p.x,p.y+p.h/2,'workshop-ink',frame).setOrigin(.5,.96).setDisplaySize(width,height).setDepth(p.y+p.h/2);}

@@ -1,0 +1,13 @@
+import {TEST_DESTINATIONS,canContinue,startSession} from './StartupSession.js';
+export function chooseStartup(state,input){return new Promise(resolve=>{
+ const panel=document.createElement('section');panel.id='startup-menu';panel.setAttribute('aria-label','Development startup');document.body.append(panel);let done=false,repeat=0;
+ const finish=(mode,destination)=>{const result=startSession(state,mode,{destination});if(!result)return;done=true;panel.remove();input.clear(true);resolve(result);};
+ function render(developer=false){panel.replaceChildren();const card=document.createElement('div');card.className='menu-card';const heading=document.createElement('h2');heading.textContent=developer?'Developer Test':'Bad Luck Club';card.append(heading);const note=document.createElement('p');note.textContent=developer?'Separate test save. Normal progress is preserved.':'Development startup';card.append(note);
+ const rows=developer?[...TEST_DESTINATIONS.map(d=>[d[0],()=>finish('developer',d)]),['Back',()=>render()]]:[['Fresh Start',()=>finish('fresh')],['Continue',()=>finish('continue'),!canContinue(state,globalThis.localStorage)],['Developer Test',()=>render(true)]];
+ for(const [text,action,disabled] of rows){const b=document.createElement('button');b.textContent=text;b.disabled=!!disabled;b.addEventListener('click',action);card.append(b);}panel.append(card);card.querySelector('button:not(:disabled)')?.focus();}
+ render();
+ const key=e=>{if(done)return;const keys=['ArrowDown','ArrowUp','KeyS','KeyW'];if(!keys.includes(e.code))return;e.preventDefault();navigate(['ArrowDown','KeyS'].includes(e.code)?1:-1);};
+ function navigate(direction){const list=[...panel.querySelectorAll('button:not(:disabled)')],index=list.indexOf(document.activeElement);list[(Math.max(0,index)+direction+list.length)%list.length]?.focus();}
+ window.addEventListener('keydown',key);
+ function tick(time){if(done){window.removeEventListener('keydown',key);return;}const f=input.poll();const pads=f.players.filter(p=>p.gamepad!==null);const dir=pads.some(p=>p.navY>.55)?1:pads.some(p=>p.navY<-.55)?-1:0;if(dir&&time>repeat){navigate(dir);repeat=time+240;}if(!dir)repeat=0;if(f.players.some(p=>p.interact))document.activeElement?.click();requestAnimationFrame(tick);}requestAnimationFrame(tick);
+});}
