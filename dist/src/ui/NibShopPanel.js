@@ -3,7 +3,7 @@ import {saveLocal} from '../state/LocalSave.js';
 export class NibShopPanel{
  constructor(ui){this.ui=ui;this.state=ui.state;this.category='All';this.owner=0;this.qty=1;this.selected=CATALOG[0];this.root=document.createElement('section');this.root.id='shop-view';this.root.className='hidden';document.querySelector('#menu .menu-card').append(this.root);}
  open(tutorial){this.tutorial=tutorial;this.feedback='';saveLocal(this.state);this.ui.show('shop');this.render();}
- close(){if(this.tutorial){shopState(this.state).tutorial='completed';saveLocal(this.state);this.ui.show(null);this.ui.startDialogue(questInvitation(this.state,m=>this.ui.notify(m)),0);}else this.ui.show(null);}
+ close(){if(this.tutorial){shopState(this.state).tutorial='completed';saveLocal(this.state);this.ui.show(null);this.ui.startDialogue(questInvitation(this.state,m=>this.ui.notify(m),d=>this.ui.startDialogue(d,0)),0);}else this.ui.show(null);}
  render(){const root=this.root,s=this.state,shop=shopState(s),old=document.activeElement?.dataset?.key;root.replaceChildren();
  const el=(tag,text,parent=root)=>{const n=document.createElement(tag);n.textContent=text||'';parent.append(n);return n;};
  const btn=(text,key,fn,parent=root,disabled=false)=>{const b=el('button',text,parent);b.dataset.key=key;b.disabled=disabled;b.addEventListener('click',fn);return b;};

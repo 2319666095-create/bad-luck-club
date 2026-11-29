@@ -1,7 +1,7 @@
 import {loadLocal,saveLocal} from '../state/LocalSave.js';
 import {saveRouting} from '../state/SaveRouting.js';
 import {MossIntroduction} from '../systems/MossIntroduction.js';
-export const TEST_DESTINATIONS=[['Registration Clearing','registration','start'],['Forest Entrance','woodland','tutorial'],['Grumpy Mushroom Clearing','woodland','developerMushroom'],['Crooked Crossroads','woodland','developerCrossroads'],['Moss exterior · replay first encounter','woodland','moss'],['Moss ground floor','moss-ground','forest'],['Moss attic','moss-attic','lift'],['Nib’s Shop','nib-shop','forest']];
+export const TEST_DESTINATIONS=[['Registration Clearing','registration','start'],['Forest Entrance','woodland','tutorial'],['Grumpy Mushroom Clearing','woodland','developerMushroom'],['Crooked Crossroads','woodland','developerCrossroads'],['Moss exterior · replay first encounter','woodland','moss'],['Moss ground floor','moss-ground','forest'],['Moss attic','moss-attic','lift'],['Nib exterior · Route A','woodland','nib'],['Nib’s Shop · Route B','nib-shop','forest']];
 export function canContinue(state,storage){return loadLocal(new state.constructor(),storage);}
 export function startSession(state,mode,{storage=globalThis.localStorage,destination=TEST_DESTINATIONS[0]}={}){
  saveRouting.storage=()=>storage;
