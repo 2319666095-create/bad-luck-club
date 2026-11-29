@@ -52,7 +52,8 @@ body.mushroom-battle :is(#map-panel,#map-button,#menu-map){display:none!importan
 #quest-tracker summary{cursor:pointer;font:700 20px var(--font-display);color:var(--forest)}#quest-count{float:right;color:var(--rust)}
 #quest-list article{border-top:1px solid #b8ac91;padding:7px 0}#quest-list p{margin:4px 0;font-size:15px}#quest-list .completed{opacity:.65}#quest-list .completed strong{color:var(--forest)}
 body:has(#map-panel:not(.compact-map)) #quest-tracker{visibility:hidden}
-#dialogue-view.important-dialogue[data-speaker=Nib] .dialogue-portrait.has-art{height:min(33vh,260px);width:var(--portrait-width);top:auto;bottom:0}
+#dialogue-view.important-dialogue[data-speaker=Nib] .dialogue-portrait.has-art{height:auto;width:var(--portrait-width);top:14px;bottom:14px;padding:6px;box-sizing:border-box;overflow:hidden;display:grid;place-items:center}
+#dialogue-view[data-speaker=Nib] .dialogue-portrait img{display:block;position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center}
 @media(max-width:650px){#quest-tracker{right:10px;top:35vh;width:165px;padding:6px 8px;font-size:14px}#quest-tracker summary{font-size:16px}#quest-list p{font-size:13px}}
 #quest-tracker{position:static;box-sizing:border-box;width:100%;max-height:min(200px,30vh);overflow:auto;margin:0;flex-shrink:0;overflow-wrap:anywhere}
 body:has(#map-panel:not(.compact-map)) #quest-tracker{visibility:visible}
@@ -63,4 +64,4 @@ body:has(#shop-view:not(.hidden)) #menu .menu-card{width:min(860px,94vw);max-hei
 #shop-view button[aria-pressed=true]{background:var(--forest);color:var(--paper)}#shop-view button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:650px){.shop-columns{grid-template-columns:1fr}.shop-shelf{max-height:32vh;overflow:auto}}
 #dialogue-view.speech-bubble[data-speaker=Nib]{padding-left:92px;min-height:82px}
-#dialogue-view.speech-bubble[data-speaker=Nib] .dialogue-portrait.has-art{display:block;position:absolute;left:12px;top:12px;width:68px;height:68px;flex:none;border:2px solid #a85639;border-radius:48% 42% 45% 35%;background-color:#ead9b5;background-repeat:no-repeat;box-shadow:1px 2px 0 #302d2930}
+#dialogue-view.speech-bubble[data-speaker=Nib] .dialogue-portrait.has-art{display:grid;place-items:center;position:absolute;left:12px;top:10px;bottom:10px;width:68px;height:auto;flex:none;padding:3px;box-sizing:border-box;background:transparent;border:0;overflow:hidden}
