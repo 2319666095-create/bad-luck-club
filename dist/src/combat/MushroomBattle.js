@@ -10,7 +10,7 @@ export class MushroomBattle {
   this.birds=identities.map(p=>({hp:Math.max(1,p.hp??5),misfortune:p.combatMisfortune??0,invulnerable:1,down:0,peck:0,dodge:0,dodgeReady:0,direction:{x:0,y:1}}));
   this.enemy={x:560,y:330,w:62,h:44,hp:BATTLE_RULES.enemyHP,maxHP:BATTLE_RULES.enemyHP,phase:'idle',remaining:1.8,attack:'hop',flash:0};
  }
- damageBird(i){const b=this.birds[i];if(this.outcome||b.hp===0||b.invulnerable>0)return false;b.hp--;b.invulnerable=1;b.flash=.18;if(!b.hp){b.down=BATTLE_RULES.knockoutSeconds;b.dodge=0;}return true;}
+ damageBird(i,source='physical'){const b=this.birds[i];if(this.outcome||b.hp===0||b.invulnerable>0)return false;b.hp--;if(source==='spore')b.misfortune=Math.min(15,b.misfortune+1);b.invulnerable=1;b.flash=.18;if(!b.hp){b.down=BATTLE_RULES.knockoutSeconds;b.dodge=0;}return true;}
  damageEnemy(amount){if(this.outcome)return;this.enemy.hp=Math.max(0,this.enemy.hp-amount);this.enemy.flash=.15;if(!this.enemy.hp){this.outcome='won';this.enemy.phase='defeated';this.spores=[];stopPlayers(this.players);}}
  respawn(i){const p=this.players[i],other=this.players[1-i];
   const candidates=[{x:i?700:420,y:610},...Array.from({length:20},(_,n)=>({x:240+(n%5)*150,y:460+Math.floor(n/5)*45}))];
@@ -38,7 +38,7 @@ export class MushroomBattle {
   if(this.outcome)return;
   this.effects=this.effects.filter(e=>(e.life-=dt)>0);enemy.flash=Math.max(0,enemy.flash-dt);
   this.updateEnemy(dt);
-  for(const s of this.spores){s.life-=dt;this.players.forEach((p,i)=>{if(distance(p,s)<s.radius+10)this.damageBird(i);});}
+  for(const s of this.spores){s.life-=dt;this.players.forEach((p,i)=>{if(distance(p,s)<s.radius+10)this.damageBird(i,'spore');});}
   this.spores=this.spores.filter(s=>s.life>0);
   if(this.birds.every(b=>b.hp===0)){this.outcome='lost';stopPlayers(this.players);}
  }
