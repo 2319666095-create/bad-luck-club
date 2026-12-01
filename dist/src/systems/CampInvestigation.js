@@ -10,6 +10,16 @@ const clues={
 const logIntro=[P("There it is! Something's stuck underneath!"),P("I'll move it!"),B('That log is bigger than you.'),P("Then it's a good thing there are two of us!"),B('Fine. Take the other end.')];
 const boxDiscovery=[P('We did it!'),B('And without breaking anything. Remarkable.'),P('Look! The box!')];
 const boxNote=[N('If the trail brings us back again, look for the stone bearing the old emblem. The answer may be there.'),N('The remaining pages are faded and difficult to read.'),P('An old emblem?'),B('There was a carving on that stone nearby.'),P("Maybe that's what they meant!"),B("Let's find out.")];
+export const CAMP_MARKER='camp-ancient-trail-marker';
+export const CAMP_MARKER_BASE='camp-marker-base';
+export const markerAvailable=f=>Boolean(f.camp_log_moved&&f.camp_record_box_opened&&f.camp_record_box_dialogue_seen);
+const markerIntro=[P('This must be the stone mentioned in the note!'),B('The emblem matches. But the carving is badly worn.'),P("Maybe there's something else on it?"),B("Let's examine the base.")];
+const markerBase=[P("There's something under all this moss!"),B("Careful. We don't want to damage whatever's underneath.")];
+const compassHint=[P("Hey! Hazel's compass is moving!"),B('The needle is pointing toward the base of the stone.'),P("So it's not just a broken compass!"),B("I don't think Hazel would have given us a broken compass."),P('You never know.')];
+const inscription=N('When the paths forget their way, trust the marks that remain. What is lost may yet be found.');
+const markerEnd=[inscription,P("Can paths really forget where they're going?"),B("After everything we've seen, I'm not ruling it out."),P('Do you think the travelers found what they were looking for?'),B('Maybe they wrote something about it in those records.'),P("Let's go back to the box!")];
+const inscriptionDialogue=(f,persist)=>dialogue(markerEnd,()=>{if(!f.camp_marker_completion_dialogue_seen){f.camp_marker_completion_dialogue_seen=true;persist();}});
+export function markerStage(state){const f=state.quests.get(CAMP_ECHOES).flags;if(!markerAvailable(f))return 'locked';if(f.camp_marker_inscription_revealed)return 'revealed';if(f.camp_marker_base_discovered)return 'clear';if(state.inventory.has('wayfinders_compass')&&!f.camp_marker_compass_hint_seen)return 'compass';return f.camp_marker_inspected?'base':'inspect';}
 export const campObjectIds=[...Object.keys(clues),'camp-fallen-log','camp-ancient-trail-marker','camp-record-box'];
 export function campNarrative(state,players,notify=()=>{},persist=()=>saveLocal(state)){
  if(players.length!==2)return null;
@@ -24,6 +34,7 @@ export function campNarrative(state,players,notify=()=>{},persist=()=>saveLocal(
  if(campClueCount(q)===3&&!f.camp_investigation_dialogue_seen)return dialogue([P("Wait! There's something underneath that log!"),B('It looks like an old wooden box.'),P("Maybe there's more inside!"),B("Let's take a closer look.")],()=>{f.camp_investigation_completed=true;f.camp_investigation_dialogue_seen=true;persist();});
  if(f.camp_log_moved&&!f.camp_record_box_discovery_dialogue_seen)return dialogue(boxDiscovery,()=>{if(f.camp_record_box_discovery_dialogue_seen)return;f.camp_record_box_discovery_dialogue_seen=true;persist();});
  if(f.camp_record_box_opened&&!f.camp_record_box_dialogue_seen)return dialogue(boxNote,()=>{if(f.camp_record_box_dialogue_seen)return;f.camp_record_box_dialogue_seen=true;persist();});
+ if(f.camp_marker_inscription_revealed&&!f.camp_marker_completion_dialogue_seen)return inscriptionDialogue(f,persist);
  return null;
 }
 export function inspectCamp(state,id,notify=()=>{},persist=()=>saveLocal(state)){
@@ -42,7 +53,15 @@ export function inspectCamp(state,id,notify=()=>{},persist=()=>saveLocal(state))
   if(f.camp_record_box_dialogue_seen)return {success:true,dialogue:dialogue(boxNote.slice(0,2))};
   return {success:true};
  }
- if(id==='camp-ancient-trail-marker')return {success:true,feedback:'An old stone marker with a weathered carving.'};
+ if(id===CAMP_MARKER||id===CAMP_MARKER_BASE){
+  const stage=markerStage(state);
+  if(stage==='locked')return {success:true,feedback:'An old stone marker with a weathered carving.'};
+  if(stage==='revealed')return {success:true,dialogue:f.camp_marker_completion_dialogue_seen?dialogue([inscription]):inscriptionDialogue(f,persist)};
+  if(stage==='compass')return {success:true,dialogue:dialogue(compassHint,()=>{if(f.camp_marker_base_discovered)return;f.camp_marker_compass_hint_seen=true;f.camp_marker_inspected=true;f.camp_marker_base_discovered=true;persist();})};
+  if(stage==='inspect')return {success:true,dialogue:dialogue(markerIntro,()=>{f.camp_marker_inspected=true;persist();})};
+  if(stage==='base')return {success:true,dialogue:dialogue(markerBase,()=>{f.camp_marker_base_discovered=true;persist();})};
+  if(stage==='clear'){f.camp_marker_inscription_revealed=true;persist();notify('Hidden Inscription Discovered!');return {success:true,markerRevealEffect:true,dialogue:inscriptionDialogue(f,persist)};}
+ }
  if(!c)return {success:false};
  if(q.status!=='active'||!f.camp_intro_seen)return {success:true,feedback:'Gather both travellers at the campsite first.'};
  if(f[c.flag])return {success:true,feedback:'Clue already recorded: '+c.title};

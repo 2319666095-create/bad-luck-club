@@ -1,5 +1,6 @@
 import {HAZEL_QUEST,CAMP_LEAD} from '../state/QuestSystem.js';
 import {saveLocal} from '../state/LocalSave.js';
+import {CAMP_MARKER,markerAvailable} from './CampInvestigation.js';
 export const COMPASS='wayfinders_compass';
 const H=text=>({speaker:'Hazel',text}),P=text=>({speaker:'Pip',text}),B=text=>({speaker:'Peb',text});
 const dialogue=(lines,onComplete)=>({name:'Hazel',presentation:'important',lines,onComplete,sharedAdvance:true});
@@ -13,4 +14,4 @@ export function deliveryDialogue(s,notify,next){
  return dialogue([H("Let me see what you've found."),H('Hmm.'),H("You've managed to make sense of records that have been confusing me for quite some time."),P('We make a pretty good team!'),B('When we actually listen to each other.'),H('A surprisingly effective approach.'),H('Thank you, both of you.'),H("I mean that. I couldn't have compared all these records by myself."),H('Here. I think you should have this.'),H('This compass responds to certain old route markings.'),H("It won't always tell you which way is north."),H('But it may help you notice things that ordinary travelers overlook.'),H('And a few Lucky Pennies for your trouble.'),H("I'm sure Nib will find a way to put them to good use."),P('Ooh! Shopping money!'),B('Supplies, Pip. We need supplies.'),H("Knowing Nib, he'll be delighted either way.")],()=>{if(grantHazelRewards(s)){saveLocal(s);notify('Quest Rewards: 🧭 Wayfinder’s Compass ×1 · Lucky Pennies +20');}next(end());});
 }
 export function compassTarget(def){return def?.id==='woodland'?def.props.find(p=>p.id==='camp-door'):null;}
-export function compassReaction(state,def,players){const p=compassTarget(def);return state.inventory.has(COMPASS)&&p&&players.some(v=>Math.hypot(v.x-p.x,v.y-p.y)<185)?p:null;}
+export function compassReaction(state,def,players){if(!state.inventory.has(COMPASS)||def?.id!=='woodland')return null;const targets=[compassTarget(def)];if(markerAvailable(state.quests.get('forgotten_camp_echoes').flags))targets.unshift(def.props.find(p=>p.id===CAMP_MARKER));return targets.find(p=>p&&players.some(v=>Math.hypot(v.x-p.x,v.y-p.y)<185))??null;}

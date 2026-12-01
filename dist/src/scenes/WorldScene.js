@@ -90,7 +90,7 @@ export class WorldScene extends Phaser.Scene {
   inputDiagnostics.update(input,this.players);
   this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);this.renderActionMarkers(time);
   const marker=compassReaction(gameState,this.def,this.players);
-  if(marker){this.peckMarker.lineStyle(3,0xacd092,.55+.25*Math.sin(time/180));this.peckMarker.strokeEllipse(marker.x,marker.y,Math.max(70,marker.w??70),45);const area=gameState.area('hazel-treehouse');if(!area.compassReacted){area.compassReacted=true;ui.say('The compass is reacting to an old trail marking.');saveLocal(gameState);}}
+  if(marker){this.peckMarker.lineStyle(3,0xacd092,.55+.25*Math.sin(time/180));this.peckMarker.strokeEllipse(marker.x,marker.y,Math.max(70,marker.w??70),45);const area=gameState.area('hazel-treehouse'),f=gameState.quests.get('forgotten_camp_echoes').flags;if(marker.id==='camp-ancient-trail-marker'){if(!f.camp_marker_compass_reacted&&!f.camp_marker_inscription_revealed){f.camp_marker_compass_reacted=true;ui.say('The compass is reacting to the ancient trail marker.');saveLocal(gameState);}}else if(!area.compassReacted){area.compassReacted=true;ui.say('The compass is reacting to an old trail marking.');saveLocal(gameState);}}
   this.cameraController.update(this.players,dt);
   if(ui.paused)return;
   if(this.puzzle){const was=this.puzzle.solved;this.puzzle.update(this.players);if(!was&&this.puzzle.solved){this.areaState.solved=true;ui.say('Both seals activated. The passage is now permanently open.');}}

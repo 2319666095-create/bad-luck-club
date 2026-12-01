@@ -77,6 +77,7 @@ export class GameUI {
  handleResult(result,player){
   if(result.campRecordBox){if(this.dialogue.active)return;result=inspectCamp(this.state,'camp-record-box',message=>this.notify(message));}
   if(result.campInspect){if(this.dialogue.active)return;result=inspectCamp(this.state,result.campInspect,message=>this.notify(message));}
+  if(result.markerRevealEffect){const p=this.def?.props.find(v=>v.id==='camp-ancient-trail-marker');if(p&&this.scene?.add){const light=this.scene.add.ellipse(p.x,p.y,58,26,0xcbd69a,.28).setDepth(p.y+1);this.scene.tweens.add({targets:light,alpha:0,scaleX:1.35,scaleY:1.35,duration:750,onComplete:()=>light.destroy()});}}
   if(result.hazelRoute!==undefined){this.route.join(result.hazelRoute,player.index);return;}
   if(result.hazelMail!==undefined){this.mail.join(result.hazelMail,player.index);return;}
   const notify=message=>this.notify(message);

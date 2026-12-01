@@ -11,6 +11,7 @@ export function statusValues(player,battleBird){return {hp:Math.max(0,Math.min(5
 export function promptLabel(target){
  const text=target?.prompt??'';
  if(/open record box/i.test(text))return 'Open Record Box';
+ if(text==='Clear Moss'||text==='Examine Base')return text;
  if(/hold|steady|pull/i.test(text))return 'Hold';
  if(/repair|install|mechanism|lift motor/i.test(text))return 'Repair';
  if(target?.source?.type==='pickup'||/collect/i.test(text))return 'Pick Up';
