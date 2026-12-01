@@ -41,7 +41,7 @@ function label(scene,x,y,text,size,color,depth,origin=.5){const visible=new URLS
 export class GreyboxRenderer {
  constructor(scene,def,geometry){scene.renderLayers=new RenderLayers();this.scene=scene;this.def=def;scene.chapterTerrain=drawChapterTerrain(scene);this.geometry=geometry;this.theme=THEMES[def.kind];this.occluders=scene.illustratedMap?.occluders??[];this.layoutSources=layoutSources(scene.mossLayout);captureLayer(scene,'Terrain / room shell',()=>this.drawGround());captureLayer(scene,'Legacy / fallback vegetation',()=>this.drawWalls());captureLayer(scene,'Authored props / furniture',()=>this.drawProps());this.occluders.push(...drawMossLayout(scene,scene.mossLayout));captureLayer(scene,'Portal structures',()=>this.drawPortals());this.plateGraphics=scene.add.graphics().setDepth(-800);this.gateGraphics=scene.add.graphics();scene.renderLayers.track('Puzzle state',this.plateGraphics);scene.renderLayers.track('Puzzle state',this.gateGraphics);}
  drawGround(){
-  if(this.def.id==='nib-shop')return;
+  if(this.def.id==='nib-shop'||this.def.id==='hazel-treehouse')return;
   const {scene,geometry,theme,def}=this;if(def.illustratedInterior){drawNpcRoom(scene,def,geometry);return;}if(isBurrow(def)){this.occluders.push(...drawInteriorRoom(scene,def,geometry));return;}if(scene.chapterTerrain)return;const g=scene.add.graphics().setDepth(-10000);g.fillStyle(theme.wall);g.fillRect(0,0,geometry.width,geometry.height);
   if(def.kind==='forest'){g.destroy();drawForestGround(scene,def,geometry);}
   else for(const cell of geometry.cells){const [x,y]=cell.split(',').map(Number);g.fillStyle(theme.floor);g.fillRect(x*TILE,y*TILE,TILE,TILE);}
@@ -64,7 +64,7 @@ export class GreyboxRenderer {
  }
  drawProps(){
   const {scene,def}=this;
-  if(def.id==='nib-shop')return;
+  if(def.id==='nib-shop'||def.id==='hazel-treehouse')return;
   if(scene.illustratedMap||def.battle)return;
   for(const p of def.props){
    if(p.paintedGround||this.layoutSources.has(p.id))continue;
@@ -123,7 +123,7 @@ export class GreyboxRenderer {
   }
  }
  drawPortals(){
-  if(this.def.id==='nib-shop')return;
+  if(this.def.id==='nib-shop'||this.def.id==='hazel-treehouse')return;
   if(this.def.tutorial)return;
   if(this.def.illustratedInterior){for(const p of this.def.portals)this.occluders.push(...drawNpcPortal(this.scene,p));return;}
   if(isBurrow(this.def)){for(const p of this.def.portals)this.occluders.push(...drawInteriorPortal(this.scene,p));return;}

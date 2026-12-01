@@ -11,6 +11,10 @@ const chapterScenes = new Set([
 
 export function preloadChapterTerrain(scene) {
  if (!chapterScenes.has(scene.def.id)) return;
+ if(scene.def.id==='hazel-treehouse'){
+  if(!scene.textures.exists('hazel-interior-approved'))scene.load.image('hazel-interior-approved','/levels/approved-chapter/hazel-treehouse-interior.png');
+  return;
+ }
  if(scene.def.id==='nib-shop'){
   if(!scene.textures.exists('nib-interior-approved'))scene.load.image('nib-interior-approved','/levels/approved-chapter/nib-shop-interior.png');
   return;
@@ -58,6 +62,13 @@ export function preloadChapterTerrain(scene) {
 }
 export function drawChapterTerrain(scene) {
  if (!scene.def || !chapterScenes.has(scene.def.id)) return false;
+ if(scene.def.id==='hazel-treehouse'){
+  const source=scene.textures.get('hazel-interior-approved').getSourceImage();
+  const height=1360*source.height/source.width;
+  const art=scene.add.image(0,(800-height)/2,'hazel-interior-approved').setOrigin(0,0).setDisplaySize(1360,height).setDepth(-10000);
+  scene.renderLayers.track('Hazel / approved interior',art);
+  return true;
+ }
  if(scene.def.id==='nib-shop'){
   const art=scene.add.image(0,10,'nib-interior-approved').setOrigin(0,0).setDisplaySize(1040,780).setDepth(-10000);
   scene.renderLayers.track('Nib / approved interior',art);

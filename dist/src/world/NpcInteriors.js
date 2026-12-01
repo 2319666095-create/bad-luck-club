@@ -11,6 +11,27 @@ export const NPC_INTERIORS=[
  {...base,id:'hazel-treehouse',name:'Hazel’s Treehouse · Western Woods',cols:12,rows:11,rooms:[[3,2,6,7],[2,3,8,5]],objective:'A courier’s treetop room. Inspect mail and maps; both birds gather at the ladder to leave.',entries:{forest:pair(480,550)},portals:[portal('hazel-exit',480,665,'woodland','hazel','Climb down to Western Woods')],
  props:[p('hazel-desk','postal',380,345,150,65,'Postal desk','Letters and delivery routes. Courier stories arrive in Phase 2C.'),p('hazel-board','noticeboard',620,230,100,45,'Route board','Pinned forest paths, undelivered notes and a red thread.'),p('hazel-parcels','parcels',685,490,100,70,'Parcel stack','Tied parcels waiting for their recipients.'),p('hazel-mail','mailrack',220,450,70,65,'Letter rack','Bundles sorted by branch and trail.'),p('hazel-stool','chair',330,445,50,55,'Courier chair','A cushion worn flat from sorting mail.')],objects:[npc('hazel-inside','squirrel',580,375,'Hazel')]}
 ];
+// Approved painting: 1672 x 941, fitted proportionally into the 1360 x 800 room.
+// Keep the existing interaction IDs and map collision aligned with the furniture.
+const hazelRoom=NPC_INTERIORS.find(d=>d.id==='hazel-treehouse');
+Object.assign(hazelRoom,{
+ cols:17,rows:10,rooms:[[4,2,9,6],[5,8,7,1]],
+ entries:{forest:pair(695,502)},
+ portals:[{...hazelRoom.portals[0],x:696,y:620,w:150,h:115}],
+ props:[
+  {...hazelRoom.props[0],x:586,y:296,w:218,h:125},
+  {...hazelRoom.props[1],x:879,y:150,w:116,h:36,solid:false},
+  {...hazelRoom.props[2],x:987,y:421,w:106,h:246},
+  {...hazelRoom.props[3],x:361,y:349,w:112,h:244},
+  {...hazelRoom.props[4],x:566,y:390,w:83,h:67},
+  p('hazel-plant-basket','frame',360,508,110,76,'',''),
+  p('hazel-stairs-left','frame',600,626,23,165,'',''),
+  p('hazel-stairs-right','frame',790,626,23,165,'',''),
+  p('hazel-wall-left','frame',360,625,80,30,'',''),
+  p('hazel-wall-right','frame',1000,625,80,30,'','')
+ ],
+ objects:[{...hazelRoom.objects[0],x:821,y:292}]
+});
 export function connectNpcInteriors(def){
  const details={
   'nib-home':{doorPortal:'nib-entry',label:'NIB’S SHOP',message:'Nib’s shop is open. Approach the doorway together.'},
