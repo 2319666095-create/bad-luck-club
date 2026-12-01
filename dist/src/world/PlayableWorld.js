@@ -1,4 +1,4 @@
-import {campEntry} from './ForgottenCamp.js';
+import {OVERWORLD_CAMP_PROPS} from './ForgottenCamp.js';
 import {woodlandForReview} from './Chapter2A.js';
 import {connectMoss} from './MossBurrow.js';
 import {connectNpcInteriors} from './NpcInteriors.js';
@@ -38,7 +38,7 @@ export function createWoodland() {
    const [w, h] = footprint[prop.id] ?? [prop.w, prop.h];
    const position = {...prop, w, h, x: anchor.x, y: anchor.y - h / 2};
    if (prop.id === 'puddle-water') return {...position, y: anchor.y, paintedGround: true};
-   if (prop.id === 'camp-door') return {...position, doorPortal: campEntry.id, label: 'Forgotten Camp', message: 'The trail continues beyond the tents.'};
+   if (prop.id === 'camp-door') return {...position, doorPortal:undefined, message:undefined, label:'Forgotten Camp'};
    if (prop.id === 'noticeboard') return {...position, message: 'West: Nib, Hazel, Moss and the camp. East: Bramble, Puddle and the Hollow. North: Northern Trail and the sealed gate.'};
    return position;
   });
@@ -51,7 +51,7 @@ export function createWoodland() {
  entries.developerCrossroads = pair(spawn.x, spawn.y);
  entries.developerMushroom = [{x: 2755, y: 4490}, {x: 2845, y: 4490}];
  return {
-  ...base, trails, props, entries, wildlife: [], foliage: [],
+  ...base, trails, props:[...props,...OVERWORLD_CAMP_PROPS], entries, wildlife: [], foliage: [],
   visualPaths: trails.map(route => route.points.map(([x, y]) => [x * 80, y * 80])),
   clearings: [
    ...base.clearings.slice(0, 2),
@@ -69,7 +69,7 @@ export function createWoodland() {
    ['NORTHERN TRAIL', 715, 365], ['UNLUCKY TREE ARENA', 685, 234],
    ['NORTHERN GATE', 706, 102],
   ].map(([title, x, y]) => ({title, ...onOverview(x, y)})),
-  portals: [...base.portals, campEntry].map(portal =>
+  portals: base.portals.filter(p=>p.id!=='camp-entry').map(portal =>
    portal.id==='nib-entry' ? {...portal, ...onOverview(418,754),w:400,h:280,interactive:true} : approvedDoors[portal.id] ? {...portal, ...approvedDoors[portal.id]} : portal),
   objects: [...base.objects.map(object => actorAnchors[object.id]
    ? {...object, ...onOverview(...actorAnchors[object.id])}

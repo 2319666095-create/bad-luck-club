@@ -22,6 +22,7 @@ import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRendere
 import { gameState, input, ui, inputDiagnostics } from '../runtime.js';
 import { hazelAccepted } from '../state/QuestSystem.js';
 import {compassReaction} from '../systems/HazelDelivery.js';
+import {discoverOverworldCamp} from '../world/ForgottenCamp.js';
 export class WorldScene extends Phaser.Scene {
  constructor(def){super(def.id);this.def=def;}
  init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];}
@@ -64,6 +65,7 @@ export class WorldScene extends Phaser.Scene {
   if(uiConsumed||this.transitioning){this.cardSystem?.close();this.renderCards?.();stopPlayers(this.players);inputDiagnostics.update(input,this.players);this.players.forEach(p=>{p.prompt.setVisible(false);p.render(time,false);});this.peckMarker.clear();this.cameraController.update(this.players,dt);return;}
   if(this.cardSystem)frame.players=this.cardSystem.process(frame.players);
   this.worldObjects.beginFrame(this.players);movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);
+  if(this.def.id==='woodland'&&discoverOverworldCamp(gameState,this.players)){ui.notify('Discovered: Forgotten Camp');saveLocal(gameState);}
   const candidateDoor=this.transitions.readyDoor(this.players);
   const hazelAccess=gameState.area('hazel-treehouse').accessGranted===true||hazelAccepted(gameState);
   const readyDoor=candidateDoor?.id==='hazel-entry'&&!hazelAccess?null:candidateDoor;

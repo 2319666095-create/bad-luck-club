@@ -28,10 +28,10 @@ export function preloadChapterTerrain(scene) {
  for(const texture of hd3GroundTextures[scene.def.id]??[]){
   if(!scene.textures.exists(texture))scene.load.image(texture,'/levels/hd3/'+texture+'.webp');
  }
- if(scene.def.id==='forgotten-camp'){
+ if(['forgotten-camp','woodland'].includes(scene.def.id)){
   if(!scene.textures.exists('west-tent'))scene.load.image('west-tent','/levels/west/tent.webp');
   for(const key of [...CAMP_PROPS.map(p=>p.art).filter(k=>k!=='camp-crates'),...CAMP_RESERVED_ART])if(!scene.textures.exists(key))scene.load.image(key,'/assets/props/camp/'+key+'.png');
-  return;
+  if(scene.def.id==='forgotten-camp')return;
  }
  if(scene.def.id==='woodland'){
   if(!scene.textures.exists('crossroads-hd1'))scene.load.image('crossroads-hd1','/levels/approved-chapter/crossroads-hd1.webp');

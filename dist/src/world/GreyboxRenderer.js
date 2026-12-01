@@ -67,13 +67,13 @@ export class GreyboxRenderer {
   if(def.id==='nib-shop'||def.id==='hazel-treehouse')return;
   if(scene.illustratedMap||def.battle)return;
   for(const p of def.props){
-   if(def.id==='forgotten-camp'&&p.kind==='camp-art'){
+   if(p.kind==='camp-art'){
     const key=p.art==='camp-crates'?'moss-room-ink':p.art,frame=p.art==='camp-crates'?'boxes':undefined;
     const anchor=p.y+p.h/2;
     const art=scene.add.image(p.x,anchor,key,frame).setOrigin(.5,1).setDepth(anchor);
     art.setScale(p.artWidth/art.width);
     shadow(scene,p.x,p.y,p.w,p.h*.72);
-    this.occluders.push({g:art,o:{...p,visualHeight:art.displayHeight}});
+    this.occluders.push({g:art,o:{...p,visualHeight:art.displayHeight},alphaFor:p.id==='camp-ancient-trail-marker'?()=>1:undefined});
     continue;
    }
    if(p.paintedGround||this.layoutSources.has(p.id))continue;

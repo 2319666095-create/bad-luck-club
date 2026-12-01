@@ -11,6 +11,17 @@ export const CAMP_PROPS=[
  {id:'camp-ancient-trail-marker',kind:'camp-art',x:765,y:470,w:54,h:34,art:'ancient_trail_marker',artWidth:82,inspect:{x:740,y:525}}
 ];
 export const CAMP_RESERVED_ART=['record_box_closed','record_box_open','expedition_journal'];
+export const OVERWORLD_CAMP_PROPS=CAMP_PROPS.map(p=>{
+ const positions={'camp-supply-crates':[960,3890],'camp-extinguished-campfire':[1205,3865],'camp-fallen-log':[950,4040],'camp-ancient-trail-marker':[1330,4010]};
+ const [x,y]=positions[p.id];
+ const shift=v=>({x:x+v.x-p.x,y:y+v.y-p.y});
+ return {...p,x,y,...(p.id==='camp-extinguished-campfire'?{artWidth:116}:{}),...(p.inspect?{inspect:shift(p.inspect)}:{}),...(p.stations?{stations:p.stations.map(shift),destination:{x:920,y:3980}}:{})};
+});
+export function discoverOverworldCamp(state,players){
+ if(state.visited.has('forgotten-camp'))return false;
+ if(!players.some(p=>Math.hypot(p.x-1168,p.y-4015)<240))return false;
+ const current=state.current;state.visit('forgotten-camp');state.current=current;return true;
+}
 export const FORGOTTEN_CAMP={
  id:'forgotten-camp',name:'Forgotten Camp',chapter:'01',kind:'forest',review:true,
  cols:16,rows:21,rooms:[],paths:[],clearings:[[8,5,3,2.6]],
