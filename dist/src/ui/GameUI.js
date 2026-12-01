@@ -69,8 +69,32 @@ export class GameUI {
   if(this.dialogue.active)this.renderDialogue();else {if(this.mode!=='shop')this.show(null);saveLocal(this.state);if(!hadNote&&this.state.inventory.has('archive_note'))this.notify('Collected: Archive Note');if(!wasCompleted&&this.state.quests.get(RECEIPT_QUEST).status==='completed')this.notify('Quest complete: A Damaged Receipt');}
  }
  cancelDialogue(owner){if(this.dialogue.cancel(owner))this.show(null);}
- handleResult(result,player){const notify=message=>this.notify(message);if(result.hazelGreeting){if(this.dialogue.active)return;const d=hazelDialogue(this.state,result.hazelGreeting,notify,definition=>this.startDialogue(definition,player.index));if(d)this.startDialogue(d,player.index);return;}if(result.nibGreeting||result.nibCounter){const location=this.def?.id==='nib-shop'?'inside':'outside';if(location==='outside'&&!this.state.area('nib-shop').shop?.route){const nib=this.def?.objects.find(o=>o.id==='nib');if(nib&&this.scene?.players&&!this.scene.players.every(p=>Math.hypot(p.x-nib.x,p.y-nib.y)<145)){this.say('Bring both travellers over to Nib.');return;}}result={dialogue:createNibGreeting(this.state,notify,t=>this.shop.open(t),d=>this.startDialogue(d,player.index),location)};saveLocal(this.state);}if(result.preview){this.show('preview');return;}if(result.notification)this.notify(result.notification);if(result.feedback){if(result.target?.source?.type==='npc'&&result.target.source.label==='Drizzle')this.startDialogue({name:'Drizzle',presentation:'important',lines:[result.feedback]},player.index);else this.say(result.feedback);}if(result.dialogue)this.startDialogue(result.dialogue,player.index);}
- toggleMap(value=!this.mapVisible){if(this.def?.battle)return;this.mapVisible=value;document.getElementById('map-panel').classList.remove('hidden');document.getElementById('map-panel').classList.toggle('compact-map',!value);document.getElementById('map-button').setAttribute('aria-pressed',String(value));if(!this.paused)document.getElementById('game').focus({preventScroll:true});}
+ handleResult(result,player){
+  const notify=message=>this.notify(message);
+  if(result.hazelDoorAttempt){
+   if(this.dialogue.active)return;
+   const area=this.state.area('hazel-treehouse');
+   if(area.lockedLadderDialogueSeen){this.say('Speak to Hazel before entering.');return;}
+   area.lockedLadderDialogueSeen=true;saveLocal(this.state);
+   this.startDialogue({name:'Hazel',presentation:'important',lines:[{speaker:'Hazel',text:'Excuse me. That happens to be my home.'},{speaker:'Pip',text:'Oh! Sorry!'},{speaker:'Hazel',text:'A conversation before climbing would be appreciated.'}],onComplete:()=>this.say('Speak to Hazel before entering.')},player.index);
+   return;
+  }
+  if(result.hazelGreeting){
+   if(this.dialogue.active)return;
+   const d=hazelDialogue(this.state,result.hazelGreeting,notify,definition=>this.startDialogue(definition,player.index),()=>{saveLocal(this.state);this.notify("Hazel's Treehouse unlocked.");});
+   if(d)this.startDialogue(d,player.index);
+   return;
+  }
+  if(result.nibGreeting||result.nibCounter){
+   const location=this.def?.id==='nib-shop'?'inside':'outside';
+   if(location==='outside'&&!this.state.area('nib-shop').shop?.route){const nib=this.def?.objects.find(o=>o.id==='nib');if(nib&&this.scene?.players&&!this.scene.players.every(p=>Math.hypot(p.x-nib.x,p.y-nib.y)<145)){this.say('Bring both travellers over to Nib.');return;}}
+   result={dialogue:createNibGreeting(this.state,notify,t=>this.shop.open(t),d=>this.startDialogue(d,player.index),location)};saveLocal(this.state);
+  }
+  if(result.preview){this.show('preview');return;}
+  if(result.notification)this.notify(result.notification);
+  if(result.feedback){if(result.target?.source?.type==='npc'&&result.target.source.label==='Drizzle')this.startDialogue({name:'Drizzle',presentation:'important',lines:[result.feedback]},player.index);else this.say(result.feedback);}
+  if(result.dialogue)this.startDialogue(result.dialogue,player.index);
+ } toggleMap(value=!this.mapVisible){if(this.def?.battle)return;this.mapVisible=value;document.getElementById('map-panel').classList.remove('hidden');document.getElementById('map-panel').classList.toggle('compact-map',!value);document.getElementById('map-button').setAttribute('aria-pressed',String(value));if(!this.paused)document.getElementById('game').focus({preventScroll:true});}
  async fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else this.say('Fullscreen is not available here. The game already fills the browser window.');}catch{this.say('Fullscreen was blocked by the browser. Open the game in a separate tab and try F again.');}document.getElementById('game').focus({preventScroll:true});}
  setArea(def){
   this.def=def;document.getElementById('map-region').hidden=true;document.body.classList.toggle('mushroom-battle',Boolean(def.battle));setText('area-name',def.name);setText('objective',def.objective);setText('map-title',def.name);

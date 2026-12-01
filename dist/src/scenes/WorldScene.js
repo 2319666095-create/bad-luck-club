@@ -20,6 +20,7 @@ import { WorldObjects } from '../systems/WorldObjects.js';
 import { buildGeometry } from '../world/geometry.js';
 import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRenderer.js';
 import { gameState, input, ui, inputDiagnostics } from '../runtime.js';
+import { hazelAccepted } from '../state/QuestSystem.js';
 export class WorldScene extends Phaser.Scene {
  constructor(def){super(def.id);this.def=def;}
  init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];}
@@ -62,7 +63,9 @@ export class WorldScene extends Phaser.Scene {
   if(uiConsumed||this.transitioning){this.cardSystem?.close();this.renderCards?.();stopPlayers(this.players);inputDiagnostics.update(input,this.players);this.players.forEach(p=>{p.prompt.setVisible(false);p.render(time,false);});this.peckMarker.clear();this.cameraController.update(this.players,dt);return;}
   if(this.cardSystem)frame.players=this.cardSystem.process(frame.players);
   this.worldObjects.beginFrame(this.players);movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);
-  const readyDoor=this.transitions.readyDoor(this.players);
+  const candidateDoor=this.transitions.readyDoor(this.players);
+  const hazelAccess=gameState.area('hazel-treehouse').accessGranted===true||hazelAccepted(gameState);
+  const readyDoor=candidateDoor?.id==='hazel-entry'&&!hazelAccess?null:candidateDoor;
   if(readyDoor&&frame.players.some(cmd=>cmd.interact)){const portal=this.transitions.request(readyDoor.id,this.players);if(portal){this.travel(portal);return;}}
   if(['woodland','nib-shop'].includes(this.def.id)){
    const shop=shopState(gameState),quest=gameState.quests.get(NIB_QUEST),nib=this.def.objects.find(o=>o.id==='nib');

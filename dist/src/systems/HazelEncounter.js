@@ -48,7 +48,7 @@ const indoor=[
 ];
 const reminder=[H("The letters are on the mail shelf."),H("The route board should help you make sense of their markings."),H("Compare your findings. There is no need to rush.")];
 
-export function hazelDialogue(state,location,notify=()=>{},next=()=>{}){
+export function hazelDialogue(state,location,notify=()=>{},next=()=>{},unlock=()=>{}){
  const area=state.area('hazel-treehouse'),q=state.quests.get(HAZEL_QUEST);
  if(location==='inside'){
   if(!hazelAccepted(state))return null;
@@ -59,7 +59,7 @@ export function hazelDialogue(state,location,notify=()=>{},next=()=>{}){
  const route=state.quests.records[HAZEL_LEAD]?.status==='active'||state.quests.records[HAZEL_LEAD]?.status==='completed'?'recommended':'independent';
  const finishEncounter=()=>{if(first){area.formalIntroSeen=true;area.introRoute=route;}meetHazel(state);};
  const choices=[
-  {label:'Of course!',onSelect(){finishEncounter();next(dialogue(accept,{onComplete(){if(state.quests.activate(HAZEL_QUEST))notify('New Quest: The Undelivered Letter');}}));}},
+  {label:'Of course!',onSelect(){finishEncounter();next(dialogue(accept,{onComplete(){const activated=state.quests.activate(HAZEL_QUEST);if(activated)notify('New Quest: The Undelivered Letter');state.area('hazel-treehouse').accessGranted=true;unlock();}}));}},
   {label:'Maybe later.',onSelect(){finishEncounter();next(dialogue([H("Very well. The letter has waited this long. A little longer won't hurt.")]));}}
  ];
  return dialogue(first?[...(route==='recommended'?recommended:independent),...offer]:[H("Back again?"),H("Have you decided to help me with that rather troublesome letter?")],{choices});

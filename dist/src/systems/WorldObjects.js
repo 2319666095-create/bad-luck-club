@@ -21,7 +21,10 @@ export class WorldObjects {
    if(p.dialogue)add(p,{interact:()=>({success:true,dialogue:dialogueFor(p.dialogue,this.state)})},{prompt:p.kind==='manager'?'Talk to Manager':'Read records'});
    else if(message)add(p,{interact:()=>({success:true,feedback:p.doorPortal?'Enter building: bring BOTH birds to the marked doorway.':`${p.label??'Object'}: ${message}${this.def.review&&['building','burrow','treehouse','shelter','workshop'].includes(p.kind)?' Entry unavailable: interiors are pending.':''}`})},{prompt:p.doorPortal?'Enter · both birds':p.id?.endsWith('-door')?'Branch entrance · pending':p.id?.includes('gate')?'Inspect gate · cooperate':this.def.review&&['building','burrow','treehouse','shelter'].includes(p.kind)?'Inspect building · entry pending':'Inspect'});
   }
-  for(const portal of this.def.portals??[])if(portal.interactive)add(portal,{interact:()=>({success:true,travel:portal.id})},{prompt:portal.label+' · both birds + interact',range:35});
+  for(const portal of this.def.portals??[])if(portal.interactive)add(portal,{interact:()=>{
+   if(portal.id==='hazel-entry'&&!hazelAccepted(this.state)&&this.state.area('hazel-treehouse').accessGranted!==true)return {success:true,hazelDoorAttempt:true};
+   return {success:true,travel:portal.id};
+  }},{prompt:portal.id==='hazel-entry'&&!hazelAccepted(this.state)&&this.state.area('hazel-treehouse').accessGranted!==true?'Inspect ladder':portal.label+' / both birds + interact',range:portal.id==='hazel-entry'?95:35});
   for(const o of this.def.objects){
    if(o.type==='quest-coin'){add(o,{interact:()=>{this.state.quests.flag('a_merchants_favor',o.id);const n=nibCoins(this.state).length;return {success:true,notification:n===3?'All 3 Lucky Clover Coins found! Return to Nib.':`Lucky Clover Coin found! (${n}/3)`};}},{exclusive:true,prompt:'Collect coin',range:100});continue;}
    if(o.type==='pickup')add(o,{interact:()=>{
