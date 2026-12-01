@@ -151,7 +151,7 @@ export class GreyboxRenderer {
  }
  updateObjects(world){
   if(!this.objectViews)this.objectViews=new Map(this.def.objects.filter(o=>objectOwner(this.def,o)==='world').map(o=>[o.id,{g:this.scene.add.graphics(),label:o.label&&!isBurrow(this.def)&&!this.def.illustratedInterior?label(this.scene,o.x,o.y-46,o.label,10,'#e3e8e6',8000):null}]));
-  for(const o of this.def.objects){const view=this.objectViews.get(o.id);if(!view)continue;this.scene.renderLayers.track('WorldObjects / interactables',view.g);const g=view.g,visible=world.visible(o);g.clear().setVisible(visible);view.label?.setVisible(visible&&new URLSearchParams(globalThis.location?.search??'').has('labels'));if(!visible)continue;g.setDepth(o.y+o.h/2);
+  for(const o of this.def.objects){const view=this.objectViews.get(o.id);if(!view)continue;this.scene.renderLayers.track('WorldObjects / interactables',view.g);const g=view.g,visible=world.visible(o);g.clear().setVisible(visible);view.label?.setVisible(visible&&new URLSearchParams(globalThis.location?.search??'').has('labels'));view.art?.setVisible(visible);view.shadow?.setVisible(visible);if(!visible)continue;g.setDepth(o.y+o.h/2);
    const x=o.x-o.w/2,y=o.y-o.h/2;
     if(o.id==='hazel'||o.id==='hazel-inside'){
      if(!view.art){

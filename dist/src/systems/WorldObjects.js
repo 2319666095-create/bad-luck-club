@@ -2,20 +2,21 @@ import {encounterState} from '../combat/MushroomEncounter.js';
 import { MUSHROOM_GATE_REASON, abilityFeedback } from './Onboarding.js';
 import { InteractionSystem } from './InteractionSystem.js';
 import { pushCrate, overlaps } from './physics.js';
-import { RECEIPT_QUEST, nibCoins, meetHazel } from '../state/QuestSystem.js';
+import { RECEIPT_QUEST, nibCoins, hazelAccepted, HAZEL_QUEST } from '../state/QuestSystem.js';
 import { ITEMS } from '../data/items.js';
 import { dialogueFor } from '../data/dialogues.js';
 export class WorldObjects {
  constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
  status(id){return this.state.object(this.def.id,id);}
  doorOpen(o){return (!o.key||this.status(o.id).unlocked)&&(!o.lever||this.status(o.lever).on);}
- visible(o){if(o.type==='quest-coin'){const q=this.state.quests.get('a_merchants_favor');return q.status==='active'&&!nibCoins(this.state).includes(o.id);}if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
- solids(){return [...this.geometry.solids.filter(s=>!(this.def.mushroomEncounter&&s.id==='mushroom-barrier'&&encounterState(this.state).completed)),...this.crates,...this.def.objects.filter(o=>(o.type==='breakable'&&!this.status(o.id).broken)||(o.type==='door'&&!this.doorOpen(o))),...(this.def.puzzle&&!this.state.area(this.def.id).solved?[this.def.puzzle.gate]:[])];}
+ visible(o){if(o.id==='hazel')return !hazelAccepted(this.state);if(o.id==='hazel-inside')return hazelAccepted(this.state);if(o.type==='quest-coin'){const q=this.state.quests.get('a_merchants_favor');return q.status==='active'&&!nibCoins(this.state).includes(o.id);}if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
+ solids(){return [...this.geometry.solids.filter(s=>!((s.id==='hazel'||s.id==='hazel-inside')&&!this.visible(s))&&!(this.def.mushroomEncounter&&s.id==='mushroom-barrier'&&encounterState(this.state).completed)),...this.crates,...this.def.objects.filter(o=>(o.type==='breakable'&&!this.status(o.id).broken)||(o.type==='door'&&!this.doorOpen(o))),...(this.def.puzzle&&!this.state.area(this.def.id).solved?[this.def.puzzle.gate]:[])];}
  register(){
   const shop=()=>({success:true,nibCounter:true});
   const add=(o,actions,extra={})=>this.registry.register({...o,source:o,range:85,available:()=>this.visible(o),actions,...extra});
   for(const p of this.def.props){
    if(p.id==='nib-counter'){add(p,{interact:shop},{prompt:'Shop'});continue;}
+   if(p.id==='hazel-mail'||p.id==='hazel-board'){add(p,{interact:()=>({success:true,feedback:this.state.quests.records[HAZEL_QUEST]?.flags?.indoorIntroSeen?(p.id==='hazel-mail'?'Several old letters are marked with unfamiliar symbols.':'A collection of forest routes and postal markings.'):!hazelAccepted(this.state)?'Hazel appears to be outside the treehouse.':p.message})},{prompt:'Inspect'});continue;}
    const message=p.message??(p.kind==='building'?'This building has no public entrance. The Exchange Branch and Old Archives welcome visitors.':null);
    if(p.dialogue)add(p,{interact:()=>({success:true,dialogue:dialogueFor(p.dialogue,this.state)})},{prompt:p.kind==='manager'?'Talk to Manager':'Read records'});
    else if(message)add(p,{interact:()=>({success:true,feedback:p.doorPortal?'Enter building: bring BOTH birds to the marked doorway.':`${p.label??'Object'}: ${message}${this.def.review&&['building','burrow','treehouse','shelter','workshop'].includes(p.kind)?' Entry unavailable: interiors are pending.':''}`})},{prompt:p.doorPortal?'Enter · both birds':p.id?.endsWith('-door')?'Branch entrance · pending':p.id?.includes('gate')?'Inspect gate · cooperate':this.def.review&&['building','burrow','treehouse','shelter'].includes(p.kind)?'Inspect building · entry pending':'Inspect'});
@@ -33,8 +34,7 @@ export class WorldObjects {
    if(o.id==='mushroom-barrier')add(o,{interact:()=>({success:false,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Locked gate · Developer Preview'});
    if(o.id==='mushroom'){add(o,{interact:()=>({success:true,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Talk · Developer Preview',range:110});continue;}
    if(o.id==='nib-inside'||o.id==='nib'){add(o,{interact:()=>({success:true,nibGreeting:true})},{prompt:'Talk to Nib',range:145});continue;}
-   if(o.id==='hazel-inside'){add(o,{interact:()=>({success:true,dialogue:{name:'Hazel',presentation:'important',lines:['Visitors? How unusual.','Mind the papers, please. Some of them are older than this treehouse.']}})},{prompt:'Talk to Hazel',range:90});continue;}
-   if(o.id==='hazel'){add(o,{interact:()=>({success:true,dialogue:{name:'Hazel',presentation:'important',lines:['Welcome. My treehouse is nearby.'],onComplete:()=>{meetHazel(this.state);}}})},{prompt:'Talk to Hazel',range:90});continue;}
+   if(o.id==='hazel-inside'||o.id==='hazel'){add(o,{interact:()=>({success:true,hazelGreeting:o.id==='hazel'?'outside':'inside'})},{exclusive:true,prompt:'Talk to Hazel',range:90});continue;}
    if(o.type==='npc')add(o,{interact:()=>({success:true,...(o.message?{feedback:o.message}:{dialogue:dialogueFor(o.dialogue,this.state)})})},{prompt:'Talk',range:90});
    if(o.type==='lever')add(o,{interact:(p,context)=>{
     const next=!this.status(o.id).on;
