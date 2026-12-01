@@ -1,5 +1,6 @@
 import {HAZEL_LEAD, HAZEL_QUEST, meetHazel, hazelAccepted} from '../state/QuestSystem.js';
 import {mailDiscovery} from './HazelMail.js';
+import {routeDiscovery} from './HazelRoute.js';
 
 const line=(speaker,text)=>({speaker,text});
 const H=text=>line('Hazel',text), P=text=>line('Pip',text), B=text=>line('Peb',text);
@@ -53,6 +54,7 @@ export function hazelDialogue(state,location,notify=()=>{},next=()=>{},unlock=()
  const area=state.area('hazel-treehouse'),q=state.quests.get(HAZEL_QUEST);
  if(location==='inside'){
   if(!hazelAccepted(state))return null;
+  if(q.flags.routeCompleted)return q.flags.routeDiscoverySeen?dialogue([H("We've made considerable progress."),H("I'd like to review our findings with you.")]):routeDiscovery(state);
   if(q.flags.mailCompleted)return q.flags.mailDiscoverySeen?dialogue([H("The triangle-marked letter is the interesting one."),H("Let's examine its route markings at the research desk.")]):mailDiscovery(state);
   return q.flags.indoorIntroSeen?dialogue(reminder):dialogue(indoor,{onComplete(){state.quests.flag(HAZEL_QUEST,'indoorIntroSeen');}});
  }

@@ -1,0 +1,29 @@
+import {HazelRoute,clues,edges,routeIntro,routeDiscovery} from '../systems/HazelRoute.js';
+import {HazelMailPanel} from './HazelMailPanel.js';
+import {saveLocal} from '../state/LocalSave.js';
+const compass=['N','E','S','W'],points=[[50,0],[100,50],[50,100],[0,50]];
+function tile(i,r,solved=false){return '<svg viewBox="0 0 100 100" aria-label="'+edges(i,r).map(d=>compass[d]).join(' to ')+'"><rect width="100" height="100" fill="#a4a56e"/><g fill="#657748"><circle cx="20" cy="20" r="10"/><circle cx="80" cy="80" r="12"/><circle cx="80" cy="20" r="8"/><circle cx="20" cy="80" r="9"/></g><path d="'+edges(i,r).map(d=>'M'+points[d].join(' ')+' L50 50').join(' ')+'" stroke="'+(solved?'#fff0a0':'#e2c08a')+'" stroke-width="15" stroke-linejoin="round" fill="none"/></svg>';}
+function board(r,selected,solved){return '<div class="route-map"><span class="route-north">N ↑</span><span class="route-west">W ←</span><span class="route-east">→ E</span><span class="route-south">↓ S</span><span class="route-end camp">Old Camp</span><span class="route-end home">Treehouse</span>'+[2,1,0].map(i=>'<div class="route-tile tile-'+i+(selected===i?' selected':'')+'">'+tile(i,r[i],solved)+'<b>'+clues[i].seal+' '+clues[i].symbol+'</b></div>').join('')+'</div>';}
+export class HazelRoutePanel extends HazelMailPanel{
+ constructor(ui){super(ui);this.model=new HazelRoute(ui.state);this.root.classList.add('hazel-route');}
+ join(role,owner){const m=this.model;if(m.flags.routeCompleted){if(m.active)return;m.stations[role]={owner,selected:0,ready:false,repeat:0,axis:0};this.inspect=true;this.render();return;}if(!m.join(role,owner)){this.ui.say('That station is occupied.');return;}this.render();if(m.both&&!m.flags.routeIntroSeen)this.ui.startDialogue(routeIntro(this.ui.state,m.stations.map(s=>s.owner)),owner);}
+ update(frame,time){const m=this.model;if(!m.active)return;if(!this.ui.paused){
+  for(const [role,s] of m.stations.entries()){if(!s)continue;const cmd=frame.players[s.owner];if(!cmd)continue;
+   frame.players[s.owner]={...cmd,x:0,y:0,navX:0,navY:0,interact:false,interactHeld:false,peck:false,special:false,cardFan:false,cardCancel:false,flutter:false,dodge:false,cancel:false};
+   if(this.inspect){if(cmd.cancel||cmd.interact)this.reset();continue;}
+   if(this.successAt){continue;}
+   if(cmd.cancel){if(s.ready)s.ready=false;else m.leave(s.owner);continue;}
+   const axis=cmd.navY||cmd.navX||cmd.y||cmd.x||0,dir=axis>.55?1:axis<-.55?-1:0;
+   if(dir&&(dir!==s.axis||time>=s.repeat)){m.select(role,dir);s.repeat=time+220;}s.axis=dir;
+   if(role===1&&cmd.peck&&m.rotate(s.owner))saveLocal(this.ui.state);
+   if(cmd.interact&&m.confirm(s.owner)==='complete'){saveLocal(this.ui.state);this.successAt=time+850;this.successOwner=s.owner;}
+  }
+  if(this.successAt&&time>=this.successAt){const owner=this.successOwner;this.reset();this.ui.startDialogue(routeDiscovery(this.ui.state),owner);}
+ }this.render();}
+ reset(){this.successAt=0;this.inspect=false;super.reset();}
+ render(){const m=this.model;this.root.classList.toggle('hidden',!m.active||this.ui.paused);if(!m.active)return;
+  if(this.inspect){const s=m.stations.find(Boolean);this.root.innerHTML='<header>The Impossible Route — reconstructed</header>'+board(m.rotations,null,true)+'<footer>Read-only record · ['+this.ui.input.icon(s.owner,'cancel')+'] Close</footer>';return;}
+  const html='<header>The Impossible Route <span>Reconstruct the old route</span></header><div class="mail-columns">'+m.stations.map((s,role)=>{const label=role?'Route Board':'Research Desk';if(!s)return '<section class="mail-station"><h3>'+label+'</h3><p>Waiting for your partner...</p></section>';const c=clues[s.selected??0],name=s.owner?'Peb':'Pip';return '<section class="mail-station '+(s.owner?'peb':'pip')+'"><h3>'+label+' — '+name+'</h3>'+(role?board(m.rotations,s.selected,m.flags.routeCompleted):'<div class="route-clue"><div class="route-letter">✉ △</div><b>Record '+((s.selected??0)+1)+' / 3 · '+c.name+' · '+c.seal+' '+c.symbol+'</b><p>'+c.text+'</p><svg viewBox="0 0 100 100" class="route-diagram"><text x="45" y="10">N</text><text x="87" y="54">E</text><text x="45" y="97">S</text><text x="2" y="54">W</text><path d="'+c.edges.map(d=>'M'+points[d].map(v=>v*.7+15).join(' ')+' L50 50').join(' ')+'" stroke="#877044" stroke-width="8" fill="none"/></svg></div>')+'<p>'+(s.ready?'✓ Ready — Waiting for partner.':'Move to browse · '+(role?'['+(s.owner?'Right Shift / X':'Q / X')+'] Rotate · ':'')+'['+this.ui.input.icon(s.owner,'confirm')+'] Confirm')+'</p><small>['+this.ui.input.icon(s.owner,'cancel')+'] '+(s.ready?'Cancel confirmation':'Leave station')+'</small></section>';}).join('')+'</div><footer>'+ (m.feedback||(!m.both?'Waiting for your partner...':'Compare the records and road edges.'))+'</footer>';
+  if(this.root.innerHTML!==html)this.root.innerHTML=html;
+ }
+}

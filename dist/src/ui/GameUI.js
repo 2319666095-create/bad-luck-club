@@ -6,6 +6,7 @@ import {createNibGreeting} from '../systems/NibCatalog.js';
 import {hazelDialogue} from '../systems/HazelEncounter.js';
 import {NibShopPanel} from './NibShopPanel.js';
 import {HazelMailPanel} from './HazelMailPanel.js';
+import {HazelRoutePanel} from './HazelRoutePanel.js';
 import {saveLocal} from '../state/LocalSave.js';
 import {bubblePosition,dialogueAnchor} from './DialogueLayout.js';
 import { MAIN_ROUTE, TILE } from '../world/maps.js';
@@ -18,6 +19,7 @@ export class GameUI {
   const click=(id,fn)=>document.getElementById(id).addEventListener('click',fn);
   this.shop=new NibShopPanel(this);
   this.mail=new HazelMailPanel(this);
+  this.route=new HazelRoutePanel(this);
   const tracker=document.createElement('aside');tracker.id='quest-tracker';tracker.innerHTML='<details open><summary>Quest Log <span id="quest-count">0</span></summary><div id="quest-list"></div></details>';document.getElementById('hud').append(tracker);tracker.querySelector('details').addEventListener('toggle',()=>{if(!this.paused)document.getElementById('game').focus({preventScroll:true});});
   click('pause-button',()=>this.togglePause());click('map-button',()=>this.toggleMap());click('close-map',()=>this.toggleMap(false));
   document.querySelector('.inputs').append(tracker);
@@ -72,6 +74,7 @@ export class GameUI {
  }
  cancelDialogue(owner){if(this.dialogue.cancel(owner))this.show(null);}
  handleResult(result,player){
+  if(result.hazelRoute!==undefined){this.route.join(result.hazelRoute,player.index);return;}
   if(result.hazelMail!==undefined){this.mail.join(result.hazelMail,player.index);return;}
   const notify=message=>this.notify(message);
   if(result.hazelDoorAttempt){
@@ -101,6 +104,7 @@ export class GameUI {
  async fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else this.say('Fullscreen is not available here. The game already fills the browser window.');}catch{this.say('Fullscreen was blocked by the browser. Open the game in a separate tab and try F again.');}document.getElementById('game').focus({preventScroll:true});}
  setArea(def){
   this.mail.reset();
+  this.route.reset();
   this.def=def;document.getElementById('map-region').hidden=true;document.body.classList.toggle('mushroom-battle',Boolean(def.battle));setText('area-name',def.name);setText('objective',def.objective);setText('map-title',def.name);
   document.getElementById('route').replaceChildren(...(def.review?[def.id,...(def.id==='woodland'&&this.state.visited.has('moss-ground')?['moss-ground']:[])]:MAIN_ROUTE).map(id=>{const e=document.createElement('span');e.className=`route-node ${this.state.visited.has(id)?'visited':''} ${id===def.id||(['branch','archives'].includes(def.id)&&id==='town')?'current':''}`;e.textContent={forest:'Forest',town:'Town',cave:'Cave',hq:'Headquarters',woodland:'Main Forest · Spatial Review',registration:'Registration · Spatial Review','moss-ground':'Moss’s Burrow · Ground Floor','moss-attic':'Moss’s Burrow · Attic','moss-basement':'Moss’s Burrow · Basement','drizzle-hut':'Drizzle’s Hut','nib-shop':'Nib’s Shop','hazel-treehouse':'Hazel’s Treehouse'}[id]??def.name;return e;}));
   document.getElementById('map-legend').replaceChildren(...def.portals.map((p,i)=>{const e=document.createElement('span');e.textContent=`${i+1}. ${p.label.replace(/[↑↓←→]/g,'').trim()}`;return e;}));
@@ -126,6 +130,7 @@ export class GameUI {
  update(frame,scene,time){
   this.scene=scene;
   if(this.mail.active){const was=this.paused;this.mail.update(frame,time);if(!was&&this.paused)return true;}
+  if(this.route.active){const was=this.paused;this.route.update(frame,time);if(!was&&this.paused)return true;}
   if(this.mode==='shop'){if(frame.pause||frame.players[0]?.cancel)this.shop.close();else this.navigateMenu({...frame,players:[frame.players[0]]},time);this.renderState();return true;}
   const wasPaused=this.paused,previousMode=this.mode,devices=JSON.stringify(this.input.devices);
   if(devices!==this.lastDevices){const initialized=Boolean(this.lastDevices);this.lastDevices=devices;document.getElementById('device-list').replaceChildren(...this.input.devices.map(d=>{const e=document.createElement('div');e.textContent=`P${d.player} — ${d.label}`;return e;}));frame.players.forEach((p,i)=>setText(`p${i+1}-input`,p.gamepad===null?(i?'Arrows · Enter interact':'WASD · E interact'):`Pad ${p.gamepad+1} · Stick / A / X`));if(initialized)this.say('Input devices updated. Press H to check assignments.',3500);}
