@@ -33,7 +33,8 @@ export class WorldObjects {
    if(o.id==='mushroom-barrier')add(o,{interact:()=>({success:false,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Locked gate · Developer Preview'});
    if(o.id==='mushroom'){add(o,{interact:()=>({success:true,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Talk · Developer Preview',range:110});continue;}
    if(o.id==='nib-inside'||o.id==='nib'){add(o,{interact:()=>({success:true,nibGreeting:true})},{prompt:'Talk to Nib',range:145});continue;}
-   if(o.id==='hazel'||o.id==='hazel-inside'){add(o,{interact:()=>({success:true,dialogue:{name:'Hazel',lines:[o.id==='hazel'?'Welcome. My treehouse is nearby.':'Welcome to my treehouse.'],onComplete:()=>{meetHazel(this.state);}}})},{prompt:'Talk to Hazel',range:90});continue;}
+   if(o.id==='hazel-inside'){add(o,{interact:()=>({success:true,dialogue:{name:'Hazel',presentation:'important',lines:['Visitors? How unusual.','Mind the papers, please. Some of them are older than this treehouse.']}})},{prompt:'Talk to Hazel',range:90});continue;}
+   if(o.id==='hazel'){add(o,{interact:()=>({success:true,dialogue:{name:'Hazel',lines:['Welcome. My treehouse is nearby.'],onComplete:()=>{meetHazel(this.state);}}})},{prompt:'Talk to Hazel',range:90});continue;}
    if(o.type==='npc')add(o,{interact:()=>({success:true,...(o.message?{feedback:o.message}:{dialogue:dialogueFor(o.dialogue,this.state)})})},{prompt:'Talk',range:90});
    if(o.type==='lever')add(o,{interact:(p,context)=>{
     const next=!this.status(o.id).on;
