@@ -66,14 +66,17 @@ export class GreyboxRenderer {
   const {scene,def}=this;
   if(def.id==='nib-shop'||def.id==='hazel-treehouse')return;
   if(scene.illustratedMap||def.battle)return;
+  this.campArtViews=new Map();
   for(const p of def.props){
    if(p.kind==='camp-art'){
     const key=p.art==='camp-crates'?'moss-room-ink':p.art,frame=p.art==='camp-crates'?'boxes':undefined;
     const anchor=p.y+p.h/2;
     const art=scene.add.image(p.x,anchor,key,frame).setOrigin(.5,1).setDepth(anchor);
     art.setScale(p.artWidth/art.width);
-    shadow(scene,p.x,p.y,p.w,p.h*.72);
-    this.occluders.push({g:art,o:{...p,visualHeight:art.displayHeight},alphaFor:p.id==='camp-ancient-trail-marker'?()=>1:undefined});
+    const contact=shadow(scene,p.x,p.y,p.w,p.h*.72);
+    const occluder={g:art,o:{...p,visualHeight:art.displayHeight},alphaFor:p.id==='camp-ancient-trail-marker'?()=>1:undefined};
+    this.occluders.push(occluder);this.campArtViews.set(p.id,{prop:p,art,contact,occluder,key,frame});
+    if(p.hiddenUntilDiscovered)art.setVisible(false);
     continue;
    }
    if(p.paintedGround||this.layoutSources.has(p.id))continue;
@@ -129,6 +132,13 @@ export class GreyboxRenderer {
    else if(p.kind==='machine'){g.lineStyle(4,0xaabac2);g.strokeCircle(p.x,p.y-48,60);g.lineStyle(2,0xaabac2);g.strokeCircle(p.x,p.y-48,37);label(scene,p.x,p.y+70,'FATE MACHINE',16,'#e0e8e9',p.y+p.h/2+1);}
    else if(p.kind==='manager')label(scene,p.x,p.y-72,'MANAGER',11,'#eef0ed',p.y+p.h/2+1);
    else if(['sign','notice'].includes(p.kind)){g.lineStyle(2,0xd9dfd6);g.lineBetween(p.x-9,p.y-height,p.x+9,p.y-height);g.lineBetween(p.x,p.y-height-7,p.x,p.y-height+7);}
+  }
+ }
+ updateCampArt(world){
+  for(const [id,v] of this.campArtViews??[]){const p=v.prop,visible=id!=='camp-record-box'||world.visible(p);v.art.setVisible(visible);v.contact.setVisible(visible);if(!visible)continue;
+   const key=id==='camp-record-box'&&world.state.quests.get('forgotten_camp_echoes').flags.camp_record_box_opened?'record_box_open':p.art==='camp-crates'?'moss-room-ink':p.art,frame=p.art==='camp-crates'?'boxes':undefined;
+   if(v.art.texture.key!==key)v.art.setTexture(key,frame);
+   const anchor=p.y+p.h/2;v.art.setPosition(p.x,anchor).setDepth(anchor);v.art.setScale(p.artWidth/v.art.width);v.contact.clear().fillStyle(0x172a22,.19).fillEllipse(p.x+12,p.y+5,p.w,p.h*.72);v.occluder.o={...p,visualHeight:v.art.displayHeight};
   }
  }
  drawPortals(){
@@ -209,6 +219,7 @@ export class GreyboxRenderer {
    else if(o.type==='door'){const open=world.doorOpen(o);g.fillStyle(open?0xb6c6b1:0x8f7f69,open ? .2 : 1);g.fillRect(x,y-15,o.w,open?4:o.h+15);g.lineStyle(2,open?0xc9dfba:0xd4ba85);g.strokeRect(x,y-15,o.w,o.h+15);view.label?.setPosition(o.x,o.y-49);}
    else{g.fillStyle(0x19252d,.18);g.fillRect(x+5,y+5,o.w,o.h);g.fillStyle(o.type==='breakable'?0x9e8c70:o.type==='npc'?0x899da9:0x606c72);g.fillRect(x,y-14,o.w,o.h);g.fillStyle(0x48575f);g.fillRect(x,y+o.h-14,o.w,14);g.lineStyle(2,0xc3c8c3);g.strokeRect(x+2,y-12,o.w-4,o.h-4);if(o.type==='breakable'){g.lineBetween(x+5,y-9,x+o.w-5,y+o.h-19);g.lineBetween(x+o.w-5,y-9,x+5,y+o.h-19);}}
   }
+  this.updateCampArt(world);
  }
 
 }

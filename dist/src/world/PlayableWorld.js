@@ -1,4 +1,4 @@
-import {OVERWORLD_CAMP_PROPS} from './ForgottenCamp.js';
+import {OVERWORLD_CAMP_PROPS,OVERWORLD_CAMP_RECORD_BOX} from './ForgottenCamp.js';
 import {woodlandForReview} from './Chapter2A.js';
 import {connectMoss} from './MossBurrow.js';
 import {connectNpcInteriors} from './NpcInteriors.js';
@@ -51,7 +51,7 @@ export function createWoodland() {
  entries.developerCrossroads = pair(spawn.x, spawn.y);
  entries.developerMushroom = [{x: 2755, y: 4490}, {x: 2845, y: 4490}];
  return {
-  ...base, trails, props:[...props,...OVERWORLD_CAMP_PROPS], entries, wildlife: [], foliage: [],
+  ...base, trails, props:[...props,...OVERWORLD_CAMP_PROPS,OVERWORLD_CAMP_RECORD_BOX], entries, wildlife: [], foliage: [],
   visualPaths: trails.map(route => route.points.map(([x, y]) => [x * 80, y * 80])),
   clearings: [
    ...base.clearings.slice(0, 2),
@@ -71,7 +71,7 @@ export function createWoodland() {
   ].map(([title, x, y]) => ({title, ...onOverview(x, y)})),
   portals: base.portals.filter(p=>p.id!=='camp-entry').map(portal =>
    portal.id==='nib-entry' ? {...portal, ...onOverview(418,754),w:400,h:280,interactive:true} : approvedDoors[portal.id] ? {...portal, ...approvedDoors[portal.id]} : portal),
-  objects: [...base.objects.map(object => actorAnchors[object.id]
+  objects: [...base.objects.filter(object=>object.id!=='survivor').map(object => actorAnchors[object.id]
    ? {...object, ...onOverview(...actorAnchors[object.id])}
    : object),...[[354,720],[333,663],[515,748]].map(([x,y],i)=>({id:'nib-lost-coin-'+(i+1),type:'quest-coin',...onOverview(x,y),w:28,h:28,label:'Lucky Clover Coin',solid:false}))],
  };

@@ -11,12 +11,14 @@ export const CAMP_PROPS=[
  {id:'camp-ancient-trail-marker',kind:'camp-art',x:765,y:470,w:54,h:34,art:'ancient_trail_marker',artWidth:82,inspect:{x:740,y:525}}
 ];
 export const CAMP_RESERVED_ART=['record_box_closed','record_box_open','expedition_journal'];
+export const CAMP_RECORD_BOX={id:'camp-record-box',kind:'camp-art',x:950,y:4040,w:52,h:34,art:'record_box_closed',artWidth:76,solid:false,hiddenUntilDiscovered:true};
 export const OVERWORLD_CAMP_PROPS=CAMP_PROPS.map(p=>{
  const positions={'camp-supply-crates':[960,3890],'camp-extinguished-campfire':[1205,3865],'camp-fallen-log':[950,4040],'camp-ancient-trail-marker':[1330,4010]};
  const [x,y]=positions[p.id];
  const shift=v=>({x:x+v.x-p.x,y:y+v.y-p.y});
  return {...p,x,y,...(p.id==='camp-extinguished-campfire'?{artWidth:116}:{}),...(p.inspect?{inspect:shift(p.inspect)}:{}),...(p.stations?{stations:p.stations.map(shift),destination:{x:920,y:3980}}:{})};
 });
+export const OVERWORLD_CAMP_RECORD_BOX={...CAMP_RECORD_BOX};
 export function discoverOverworldCamp(state,players){
  if(state.visited.has('forgotten-camp'))return false;
  if(!players.some(p=>Math.hypot(p.x-1168,p.y-4015)<240))return false;

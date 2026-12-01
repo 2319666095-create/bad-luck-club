@@ -7,7 +7,10 @@ const clues={
  'camp-supply-crates':{flag:'camp_crates_investigated',title:'Supplies for Two',lines:[B('Two cups. Two bedrolls. Two sets of supplies.'),P('There were two of them?'),B('Most likely.'),P('Just like us!'),B('Hopefully with a better sense of direction.')]},
  'camp-extinguished-campfire':{flag:'camp_campfire_investigated',title:'Trust the Markings',lines:[N('The maps are no longer reliable. Follow the old markings instead.'),P("What's wrong with their maps?"),B("Perhaps the maps weren't the problem."),P('Then what was?'),B("That's what worries me.")]}
 };
-export const campObjectIds=[...Object.keys(clues),'camp-fallen-log','camp-ancient-trail-marker'];
+const logIntro=[P("There it is! Something's stuck underneath!"),P("I'll move it!"),B('That log is bigger than you.'),P("Then it's a good thing there are two of us!"),B('Fine. Take the other end.')];
+const boxDiscovery=[P('We did it!'),B('And without breaking anything. Remarkable.'),P('Look! The box!')];
+const boxNote=[N('If the trail brings us back again, look for the stone bearing the old emblem. The answer may be there.'),N('The remaining pages are faded and difficult to read.'),P('An old emblem?'),B('There was a carving on that stone nearby.'),P("Maybe that's what they meant!"),B("Let's find out.")];
+export const campObjectIds=[...Object.keys(clues),'camp-fallen-log','camp-ancient-trail-marker','camp-record-box'];
 export function campNarrative(state,players,notify=()=>{},persist=()=>saveLocal(state)){
  if(players.length!==2)return null;
  const near=p=>Math.hypot(p.x-1168,p.y-4015)<300;
@@ -16,17 +19,62 @@ export function campNarrative(state,players,notify=()=>{},persist=()=>saveLocal(
  if(!f.camp_intro_seen){
   if(!players.every(p=>Math.hypot(p.x-1168,p.y-4015)<240))return null;
   const guided=['active','completed'].includes(state.quests.records[CAMP_LEAD]?.status);
-  return dialogue(guided?[P('Look! An old campsite!'),P('This must be the place Hazel was talking about!'),B('It certainly looks forgotten.'),B("Let's see if anyone left something behind.")]:[P("Hey! Someone's been camping here!"),B("A long time ago, judging by the state of that tent."),P('Maybe they left something interesting!'),B('Only one way to find out.')],()=>{if(f.camp_intro_seen)return;f.camp_intro_seen=true;state.quests.activate(CAMP_ECHOES);persist();notify('Exploration started: Echoes of the Forgotten');});
+  return dialogue(guided?[P('Look! An old campsite!'),P('This must be the place Hazel was talking about!'),B('It certainly looks forgotten.'),B("Let's see if anyone left something behind.")]:[P("Hey! Someone's been camping here!"),B('A long time ago, judging by the state of that tent.'),P('Maybe they left something interesting!'),B('Only one way to find out.')],()=>{if(f.camp_intro_seen)return;f.camp_intro_seen=true;state.quests.activate(CAMP_ECHOES);persist();notify('Exploration started: Echoes of the Forgotten');});
  }
  if(campClueCount(q)===3&&!f.camp_investigation_dialogue_seen)return dialogue([P("Wait! There's something underneath that log!"),B('It looks like an old wooden box.'),P("Maybe there's more inside!"),B("Let's take a closer look.")],()=>{f.camp_investigation_completed=true;f.camp_investigation_dialogue_seen=true;persist();});
+ if(f.camp_log_moved&&!f.camp_record_box_discovery_dialogue_seen)return dialogue(boxDiscovery,()=>{if(f.camp_record_box_discovery_dialogue_seen)return;f.camp_record_box_discovery_dialogue_seen=true;persist();});
+ if(f.camp_record_box_opened&&!f.camp_record_box_dialogue_seen)return dialogue(boxNote,()=>{if(f.camp_record_box_dialogue_seen)return;f.camp_record_box_dialogue_seen=true;persist();});
  return null;
 }
 export function inspectCamp(state,id,notify=()=>{},persist=()=>saveLocal(state)){
  const q=state.quests.get(CAMP_ECHOES),f=q.flags,c=clues[id];
- if(id==='camp-fallen-log')return {success:true,feedback:campClueCount(q)===3?'Something appears to be trapped underneath the log.':'A fallen tree trunk covered in moss.'};
+ if(id==='camp-fallen-log'){
+  if(campClueCount(q)!==3||!f.camp_investigation_dialogue_seen)return {success:true,feedback:campClueCount(q)===3?'Something appears to be trapped underneath the log.':'A fallen tree trunk covered in moss.'};
+  if(!f.camp_log_intro_seen)return {success:true,dialogue:dialogue(logIntro,()=>{if(f.camp_log_intro_seen)return;f.camp_log_intro_seen=true;persist();})};
+  if(!f.camp_log_moved)return {success:true,feedback:'Stand at either marked end of the log and interact. Both travellers are needed.'};
+  return {success:true,feedback:'The old log has been moved.'};
+ }
+ if(id==='camp-record-box'){
+  if(!f.camp_record_box_discovered)return {success:true,feedback:'There is nothing here yet.'};
+  if(!f.camp_record_box_opened){f.camp_record_box_opened=true;persist();notify('Record box opened');return {success:true};}
+  if(f.camp_record_box_dialogue_seen)return {success:true,dialogue:dialogue(boxNote.slice(0,2))};
+  return {success:true};
+ }
  if(id==='camp-ancient-trail-marker')return {success:true,feedback:'An old stone marker with a weathered carving.'};
  if(!c)return {success:false};
  if(q.status!=='active'||!f.camp_intro_seen)return {success:true,feedback:'Gather both travellers at the campsite first.'};
  if(f[c.flag])return {success:true,feedback:'Clue already recorded: '+c.title};
  return {success:true,dialogue:dialogue(c.lines,()=>{if(f[c.flag])return;f[c.flag]=true;if(campClueCount(q)===3)f.camp_investigation_completed=true;persist();notify('Clue Discovered: '+c.title);})};
+}
+
+// Camp-only co-op state. Readiness is deliberately transient; durable state lives in quest flags.
+export class CampLogCooperation{
+ constructor(scene,state,persist=()=>saveLocal(state)){
+  this.scene=scene;this.state=state;this.persist=persist;scene.ui??={notify:()=>{}};this.ready=[null,null];this.moving=false;this.elapsed=0;
+  this.log=scene.def.props.find(p=>p.id==='camp-fallen-log');this.stations=this.log?.stations??[];this.destination=this.log?.destination;
+  if(this.state.quests.get(CAMP_ECHOES).flags.camp_log_moved&&this.log&&this.destination){this.log.x=this.destination.x;this.log.y=this.destination.y;}
+ }
+ enabled(){const f=this.state.quests.get(CAMP_ECHOES).flags;return campClueCount(this.state.quests.get(CAMP_ECHOES))===3&&f.camp_investigation_dialogue_seen&&f.camp_log_intro_seen&&!f.camp_log_moved;}
+ confirm(player,station){
+  if(!this.enabled()||this.moving)return {success:false};
+  const index=player.index??0,point=this.stations[station];if(!point||Math.hypot(player.x-point.x,player.y-point.y)>65)return {success:false,feedback:'Stand at the marked end of the log first.'};
+  if(this.ready[index]===station)this.ready[index]=null;else this.ready[index]=station;
+  return {success:true};
+ }
+ status(){if(this.moving)return 'Working together to move the log...';const n=this.ready.filter(v=>v!==null).length;return n?'Waiting for your partner...':'';}
+ update(dt){
+  if(!this.log||!this.enabled()&&!this.moving)return false;
+  if(this.moving){
+   this.elapsed=Math.min(1.2,this.elapsed+dt);const t=this.elapsed/1.2;
+   this.log.x=this.startLog.x+(this.destination.x-this.startLog.x)*t;this.log.y=this.startLog.y+(this.destination.y-this.startLog.y)*t;
+   this.startPlayers.forEach((p,i)=>{this.scene.players[i].x=p.x+(this.destination.x-this.startLog.x)*t;this.scene.players[i].y=p.y+(this.destination.y-this.startLog.y)*t;});
+   if(t>=1){const f=this.state.quests.get(CAMP_ECHOES).flags;this.log.x=this.destination.x;this.log.y=this.destination.y;f.camp_log_moved=true;f.camp_record_box_discovered=true;this.moving=false;this.ready=[null,null];this.persist();this.scene.ui.notify('Record Box Discovered!');}
+   return true;
+  }
+  for(let i=0;i<2;i++)if(this.ready[i]!==null){const point=this.stations[this.ready[i]];if(!point||Math.hypot(this.scene.players[i].x-point.x,this.scene.players[i].y-point.y)>75)this.ready[i]=null;}
+  if(this.ready[0]!==null&&this.ready[1]!==null&&this.ready[0]!==this.ready[1]){
+   this.moving=true;this.elapsed=0;this.startLog={x:this.log.x,y:this.log.y};this.startPlayers=this.scene.players.map(p=>({x:p.x,y:p.y}));return true;
+  }
+  return false;
+ }
 }
