@@ -1,3 +1,4 @@
+@import url('./hazel-mail.css');
 /* Visual Pass 01A. Foundation tokens; approved portraits remain external assets. */
 @font-face{font-family:'Patrick Hand';src:url('/fonts/PatrickHand-Regular.ttf') format('truetype');font-display:swap;font-weight:400}
 @font-face{font-family:Kalam;src:url('/fonts/Kalam-Bold.ttf') format('truetype');font-display:swap;font-weight:700}

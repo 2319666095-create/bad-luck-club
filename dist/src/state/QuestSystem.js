@@ -13,7 +13,7 @@ export function questEntries(state){
  return Object.entries(state.quests.records).filter(([,q])=>q.status==='active'||q.status==='completed').map(([id,q])=>{
   let title=id.replaceAll('_',' '),detail='';
   if(id===HAZEL_LEAD){title='A Word from the Woods';detail='Visit Hazel at her treehouse.';}
-  if(id===HAZEL_QUEST){title='The Undelivered Letter';detail=q.flags.indoorIntroSeen?'Investigate the Mail Shelf and Route Board.':"Enter Hazel's Treehouse.";}
+  if(id===HAZEL_QUEST){title='The Undelivered Letter';detail=q.flags.mailDiscoverySeen?'Reconstruct the old route.':q.flags.mailCompleted?'Speak to Hazel about the triangle-marked letter.':q.flags.mailIntroSeen?'Match the letters with their destinations.':q.flags.indoorIntroSeen?'Investigate the Mail Shelf and Route Board.':"Enter Hazel's Treehouse.";}
   if(id==='a_merchants_favor'){title="A Merchant's Favor";const n=nibCoins(state).length;detail=n===3?'Return all three coins to Nib (3/3).':`Find Lucky Clover Coins in Western Woods (${n}/3).`;}
   if(id===RECEIPT_QUEST){title='A Damaged Receipt';detail=q.flags.verified?'Deliver the Archive Note to the records keeper.':'Take the Damaged Receipt to the Old Archives.';}
   if(id==='moss_broken_lift'){title="Moss's Broken Lift";const n=['rusty_wrench','spare_rope','wooden_peg'].filter(part=>state.moss?.installed?.[part]).length;detail=n===3?'Hold both workshop handles together.':`Find and install the lift parts (${n}/3 installed).`;}
