@@ -43,7 +43,7 @@ export class InputManager {
    return {...movement,navX:Number(buttons[15]??false)-Number(buttons[14]??false)||movement.x,navY:Number(buttons[13]??false)-Number(buttons[12]??false)||movement.y,
     sourceId,moveLabel:key?(cluster?'arrow keys':'WASD'):'left stick',connected:Boolean(key||pad),keyboardCluster:cluster,icons:key?.icons??{confirm:'A',cancel:'B',fan:'RB',inventory:'Y',special:'LB'},
     cardCancel:cancel,cardFan:pressed([key?.fan])||Boolean(edges[5]),interactHeld:Boolean(key&&this.held.has(key.confirm))||Boolean(buttons[0]),interact:pressed([key?.confirm])||Boolean(edges[0]),
-    peck:pressed(key?.peck??[])||Boolean(edges[2]),cancel,flutter:Boolean(edges[1]),dodge:pressed(key?.dodge??[])||Boolean(edges[1]),special:pressed(key?.special??[])||Boolean(edges[4]),
+    peck:pressed(key?.peck??[])||Boolean(edges[2]),routeRotate:pressed(cluster===1?['ShiftRight','ShiftLeft','Slash','KeyL']:key?.peck??[])||Boolean(edges[2]),cancel,flutter:Boolean(edges[1]),dodge:pressed(key?.dodge??[])||Boolean(edges[1]),special:pressed(key?.special??[])||Boolean(edges[4]),
     inventory:pressed([key?.inventory])||Boolean(edges[3])||Boolean(edges[8]),map:pressed([key?.map])||Boolean(edges[12]),pause:pressed(['Escape'])||Boolean(edges[9]),
     gamepad:pad?.index??null,device:key?key.label:pad?`Gamepad ${pad.index+1} · ${pad.id}`:`Gamepad ${this.assignments[i]+1} · disconnected`};
   });
