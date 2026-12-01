@@ -24,6 +24,7 @@ import { hazelAccepted } from '../state/QuestSystem.js';
 import {compassReaction} from '../systems/HazelDelivery.js';
 import {discoverOverworldCamp} from '../world/ForgottenCamp.js';
 import {campNarrative,CampLogCooperation} from '../systems/CampInvestigation.js';
+import {PersonalRainclouds} from '../world/PersonalRaincloud.js';
 export class WorldScene extends Phaser.Scene {
  constructor(def){super(def.id);this.def=def;}
  init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];}
@@ -42,6 +43,7 @@ export class WorldScene extends Phaser.Scene {
   this.cameraController=new CameraController(this,this.geometry,this.players);this.peckMarker=this.add.graphics().setDepth(8500);this.campMarker=this.add.graphics().setDepth(8100);ui.setArea(def);ui.setStatus('');
   if(!def.battle){const stump=def.props.find(p=>p.id==='old-spore-stump');this.cardSystem=new CardSystem(gameState,this.players,{targets:()=>stump?[{...stump,kind:'environment'}]:[],solids:()=>this.worldObjects.solids(),hit:()=>{this.stumpHitUntil=this.time.now+350;}});this.renderCards=attachCardPresentation(this,this.cardSystem);this.elementReady=[0,0];this.stumpReaction=this.add.graphics().setDepth(7800);}
   this.players.forEach(p=>p.render(0,false));this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);
+  this.personalRainclouds=new PersonalRainclouds(this,gameState,this.players);
   if(def.id==='woodland'){this.add.text(2800,3980,'DEVELOPER PREVIEW RETURN · BOTH BIRDS',{fontSize:'17px',color:'#f3df9b',backgroundColor:'#263529'}).setOrigin(.5).setDepth(8000).setVisible(Boolean(this.previewSession));}
   if(this.fadeArrival)this.cameras.main.fadeIn(250,0,0,0);
   document.getElementById('game').focus({preventScroll:true});
