@@ -75,6 +75,7 @@ export class GameUI {
  }
  cancelDialogue(owner){if(this.dialogue.cancel(owner))this.show(null);}
  handleResult(result,player){
+  if(result.campRecordBox){if(this.dialogue.active)return;result=inspectCamp(this.state,'camp-record-box',message=>this.notify(message));}
   if(result.campInspect){if(this.dialogue.active)return;result=inspectCamp(this.state,result.campInspect,message=>this.notify(message));}
   if(result.hazelRoute!==undefined){this.route.join(result.hazelRoute,player.index);return;}
   if(result.hazelMail!==undefined){this.mail.join(result.hazelMail,player.index);return;}

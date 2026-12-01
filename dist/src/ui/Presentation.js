@@ -10,6 +10,7 @@ export function dialogueMode(definition){
 export function statusValues(player,battleBird){return {hp:Math.max(0,Math.min(5,battleBird?.hp??player.hp??5)),fortune:Math.max(0,Math.min(15,battleBird?.misfortune??player.combatMisfortune??0))};}
 export function promptLabel(target){
  const text=target?.prompt??'';
+ if(/open record box/i.test(text))return 'Open Record Box';
  if(/hold|steady|pull/i.test(text))return 'Hold';
  if(/repair|install|mechanism|lift motor/i.test(text))return 'Repair';
  if(target?.source?.type==='pickup'||/collect/i.test(text))return 'Pick Up';

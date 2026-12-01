@@ -35,8 +35,10 @@ export function inspectCamp(state,id,notify=()=>{},persist=()=>saveLocal(state))
   return {success:true,feedback:'The old log has been moved.'};
  }
  if(id==='camp-record-box'){
-  if(!f.camp_record_box_discovered)return {success:true,feedback:'There is nothing here yet.'};
-  if(!f.camp_record_box_opened){f.camp_record_box_opened=true;persist();notify('Record box opened');return {success:true};}
+  if(!f.camp_record_box_discovered&&!f.camp_log_moved)return {success:true,feedback:'There is nothing here yet.'};
+  if(f.camp_log_moved)f.camp_record_box_discovered=true;
+  if(!f.camp_record_box_opened){f.camp_record_box_opened=true;persist();notify('Record box opened');}
+  if(!f.camp_record_box_dialogue_seen)return {success:true,dialogue:dialogue(boxNote,()=>{if(f.camp_record_box_dialogue_seen)return;f.camp_record_box_dialogue_seen=true;persist();})};
   if(f.camp_record_box_dialogue_seen)return {success:true,dialogue:dialogue(boxNote.slice(0,2))};
   return {success:true};
  }
