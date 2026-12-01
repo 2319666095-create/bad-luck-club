@@ -7,6 +7,7 @@ import { ITEMS } from '../data/items.js';
 import { dialogueFor } from '../data/dialogues.js';
 import {mailAvailable,mailFlags} from './HazelMail.js';
 import {routeAvailable} from './HazelRoute.js';
+import {campObjectIds} from './CampInvestigation.js';
 export class WorldObjects {
  constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
  status(id){return this.state.object(this.def.id,id);}
@@ -17,6 +18,7 @@ export class WorldObjects {
   const shop=()=>({success:true,nibCounter:true});
   const add=(o,actions,extra={})=>this.registry.register({...o,source:o,range:85,available:()=>this.visible(o),actions,...extra});
   for(const p of this.def.props){
+   if(this.def.id==='woodland'&&campObjectIds.includes(p.id)){add(p,{interact:()=>({success:true,campInspect:p.id})},{prompt:'Inspect',exclusive:true,range:95});continue;}
    if(p.id==='nib-counter'){add(p,{interact:shop},{prompt:'Shop'});continue;}
    if(p.id==='hazel-mail'||p.id==='hazel-board'){add(p,{interact:()=>p.id==='hazel-board'&&(routeAvailable(this.state)||mailFlags(this.state).routeCompleted)?{success:true,hazelRoute:1}:mailAvailable(this.state)?{success:true,hazelMail:p.id==='hazel-mail'?0:1}:{success:true,feedback:mailFlags(this.state).mailCompleted?'All three letters are sorted.':'Speak to Hazel first.'}},{prompt:'Inspect',exclusive:true});continue;}
    if(p.id==='hazel-desk'){add(p,{interact:()=>routeAvailable(this.state)||mailFlags(this.state).routeCompleted?{success:true,hazelRoute:0}:{success:true,feedback:'The old letter contains a sequence of unusual route markings.'}},{prompt:'Inspect',available:()=>Boolean(mailFlags(this.state).mailCompleted),exclusive:true});continue;}

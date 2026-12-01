@@ -7,6 +7,7 @@ import {hazelDialogue} from '../systems/HazelEncounter.js';
 import {NibShopPanel} from './NibShopPanel.js';
 import {HazelMailPanel} from './HazelMailPanel.js';
 import {HazelRoutePanel} from './HazelRoutePanel.js';
+import {inspectCamp} from '../systems/CampInvestigation.js';
 import {saveLocal} from '../state/LocalSave.js';
 import {bubblePosition,dialogueAnchor} from './DialogueLayout.js';
 import { MAIN_ROUTE, TILE } from '../world/maps.js';
@@ -74,6 +75,7 @@ export class GameUI {
  }
  cancelDialogue(owner){if(this.dialogue.cancel(owner))this.show(null);}
  handleResult(result,player){
+  if(result.campInspect){if(this.dialogue.active)return;result=inspectCamp(this.state,result.campInspect,message=>this.notify(message));}
   if(result.hazelRoute!==undefined){this.route.join(result.hazelRoute,player.index);return;}
   if(result.hazelMail!==undefined){this.mail.join(result.hazelMail,player.index);return;}
   const notify=message=>this.notify(message);
