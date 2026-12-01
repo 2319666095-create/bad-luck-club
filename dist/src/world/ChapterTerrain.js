@@ -1,4 +1,5 @@
 import {hd3GroundTextures} from './Hd3GroundTextures.js';
+import {CAMP_PROPS,CAMP_RESERVED_ART} from './ForgottenCamp.js';
 import {properties} from './MossLayout.js';
 import {drawMushroomArena} from '../combat/BattleArena.js';
 import {preloadClearingArt,drawIllustratedMap} from './IllustratedScenery.js';
@@ -29,6 +30,7 @@ export function preloadChapterTerrain(scene) {
  }
  if(scene.def.id==='forgotten-camp'){
   if(!scene.textures.exists('west-tent'))scene.load.image('west-tent','/levels/west/tent.webp');
+  for(const key of [...CAMP_PROPS.map(p=>p.art).filter(k=>k!=='camp-crates'),...CAMP_RESERVED_ART])if(!scene.textures.exists(key))scene.load.image(key,'/assets/props/camp/'+key+'.png');
   return;
  }
  if(scene.def.id==='woodland'){
