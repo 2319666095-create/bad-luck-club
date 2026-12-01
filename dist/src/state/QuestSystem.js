@@ -1,6 +1,7 @@
 export const RECEIPT_QUEST='damaged_receipt';
 export const HAZEL_LEAD='a_word_from_the_woods';
 export const HAZEL_QUEST='hazel_undelivered_letter';
+export const CAMP_LEAD='hazel_forgotten_camp_lead';
 export function hazelAccepted(state){return ['active','completed'].includes(state.quests.records[HAZEL_QUEST]?.status);}
 export function hazelMet(state){return state.areas['hazel-treehouse']?.metHazel===true||hazelAccepted(state);}
 export function meetHazel(state){state.area('hazel-treehouse').metHazel=true;return state.quests.complete(HAZEL_LEAD);}
@@ -13,6 +14,7 @@ export function questEntries(state){
  return Object.entries(state.quests.records).filter(([,q])=>q.status==='active'||q.status==='completed').map(([id,q])=>{
   let title=id.replaceAll('_',' '),detail='';
   if(id===HAZEL_LEAD){title='A Word from the Woods';detail='Visit Hazel at her treehouse.';}
+  if(id===CAMP_LEAD){title='Where the Trail Ends';detail='Investigate the old camp in the western woods.';}
   if(id===HAZEL_QUEST){title='The Undelivered Letter';detail=q.flags.routeDiscoverySeen?'Report your findings to Hazel.':q.flags.routeCompleted?'Speak to Hazel about the reconstructed route.':q.flags.mailDiscoverySeen?'Reconstruct the old route.':q.flags.mailCompleted?'Speak to Hazel about the triangle-marked letter.':q.flags.mailIntroSeen?'Match the letters with their destinations.':q.flags.indoorIntroSeen?'Investigate the Mail Shelf and Route Board.':"Enter Hazel's Treehouse.";}
   if(id==='a_merchants_favor'){title="A Merchant's Favor";const n=nibCoins(state).length;detail=n===3?'Return all three coins to Nib (3/3).':`Find Lucky Clover Coins in Western Woods (${n}/3).`;}
   if(id===RECEIPT_QUEST){title='A Damaged Receipt';detail=q.flags.verified?'Deliver the Archive Note to the records keeper.':'Take the Damaged Receipt to the Old Archives.';}

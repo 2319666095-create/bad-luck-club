@@ -21,6 +21,7 @@ import { buildGeometry } from '../world/geometry.js';
 import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRenderer.js';
 import { gameState, input, ui, inputDiagnostics } from '../runtime.js';
 import { hazelAccepted } from '../state/QuestSystem.js';
+import {compassReaction} from '../systems/HazelDelivery.js';
 export class WorldScene extends Phaser.Scene {
  constructor(def){super(def.id);this.def=def;}
  init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];}
@@ -80,7 +81,10 @@ export class WorldScene extends Phaser.Scene {
   }
   if(this.cardSystem){this.cardSystem.tick(dt);this.renderCards();const stumpGuide=this.def.props.find(p=>p.id==='old-spore-stump');if(stumpGuide&&[0,1].every(i=>equipped(gameState,i).length))this.players.forEach((p,i)=>{if(!gameState.cardGuide?.used?.[i]&&!this.cardSystem.fans[i].open&&Math.hypot(p.x-stumpGuide.x,p.y-stumpGuide.y)<250)p.prompt.setText(`Try your new card. [${input.icon(i,'fan')}]`).setVisible(true);});this.stumpReaction.clear();if(this.stumpHitUntil>time){const stump=this.def.props.find(p=>p.id==='old-spore-stump');this.stumpReaction.lineStyle(3,0xd7b7e5,(this.stumpHitUntil-time)/350);this.stumpReaction.strokeEllipse(stump.x,stump.y-30,90,48);}if(time>(this.saveAt??0)){this.saveAt=time+3000;this.saveSession();}}
   inputDiagnostics.update(input,this.players);
-  this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);this.renderActionMarkers(time);this.cameraController.update(this.players,dt);
+  this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);this.renderActionMarkers(time);
+  const marker=compassReaction(gameState,this.def,this.players);
+  if(marker){this.peckMarker.lineStyle(3,0xacd092,.55+.25*Math.sin(time/180));this.peckMarker.strokeEllipse(marker.x,marker.y,Math.max(70,marker.w??70),45);const area=gameState.area('hazel-treehouse');if(!area.compassReacted){area.compassReacted=true;ui.say('The compass is reacting to an old trail marking.');saveLocal(gameState);}}
+  this.cameraController.update(this.players,dt);
   if(ui.paused)return;
   if(this.puzzle){const was=this.puzzle.solved;this.puzzle.update(this.players);if(!was&&this.puzzle.solved){this.areaState.solved=true;ui.say('Both seals activated. The passage is now permanently open.');}}
   if(this.previewSession&&this.players.every(p=>p.y>3930&&p.y<4070&&Math.abs(p.x-2800)<220)){this.previewSession=false;ui.say('Developer Preview ended. Returning to Registration; normal progression unchanged.');this.travel({target:'registration',entry:'forest'});return;}

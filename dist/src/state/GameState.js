@@ -1,5 +1,5 @@
 import { SharedInventory } from './SharedInventory.js';
-import { QuestSystem } from './QuestSystem.js';
+import { QuestSystem,CAMP_LEAD } from './QuestSystem.js';
 export class GameState {
  constructor(){this.reset();}
  reset(){
@@ -10,7 +10,7 @@ export class GameState {
  area(id){return this.areas[id]??(this.areas[id]={solved:false,crates:{},objects:{}});}
  object(areaId,id){const area=this.area(areaId);area.objects??={};return area.objects[id]??(area.objects[id]={});}
  setMisfortune(index,value){if(!this.players[index]||!Number.isFinite(value))return false;this.players[index].misfortune=Math.max(0,Math.min(100,value));return true;}
- visit(id){this.current=id;this.visited.add(id);}
+ visit(id){this.current=id;this.visited.add(id);if(id==='forgotten-camp'&&this.quests.records[CAMP_LEAD]?.status==='active')this.quests.complete(CAMP_LEAD);}
  savePlayers(players){players.forEach((p,i)=>{if(p.facing)this.players[i].facing={...p.facing};this.players[i].distance=p.distance??this.players[i].distance;this.players[i].interactions=p.interactions??this.players[i].interactions;});}
 }
 export const gameState=new GameState();

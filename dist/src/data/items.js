@@ -1,4 +1,5 @@
 export const ITEMS={
+ wayfinders_compass:{name:"Wayfinder's Compass",protected:true,description:'An old compass that responds to forgotten trail markings rather than magnetic north.'},
  rusty_wrench:{name:"Rusty Wrench",protected:true,description:"A worn tool from Moss’s yard. Needed to secure the broken lift."},
  spare_rope:{name:"Spare Rope",protected:true,description:"A sound coil from Moss’s ground-floor storage. Needed for the lift."},
  wooden_peg:{name:"Wooden Peg",protected:true,description:"A sturdy peg beside the ground-floor crates. Needed to brace the lift."},
