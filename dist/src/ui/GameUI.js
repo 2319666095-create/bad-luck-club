@@ -8,7 +8,7 @@ import {saveLocal} from '../state/LocalSave.js';
 import {bubblePosition,dialogueAnchor} from './DialogueLayout.js';
 import { MAIN_ROUTE, TILE } from '../world/maps.js';
 import { DialogueSession } from '../systems/DialogueSession.js';
-import { receiptObjective, RECEIPT_QUEST, questEntries } from '../state/QuestSystem.js';
+import { receiptObjective, RECEIPT_QUEST, questEntries, HAZEL_LEAD } from '../state/QuestSystem.js';
 const setText=(id,text)=>{const el=document.getElementById(id);if(el&&el.textContent!==text)el.textContent=text;};
 export class GameUI {
  constructor(state,input){
@@ -138,6 +138,12 @@ export class GameUI {
   if(def.puzzle){rect(def.puzzle.gate,scene.puzzle.solved?'#b9d8b0':'#e8a879');for(const p of def.puzzle.plates){c.fillStyle='#e9cf83';c.fillRect(ox+p.x*scale-3,oy+p.y*scale-3,6,6);}}
   if(def.final)rect(def.final,'#b8d5bf');
   def.portals.forEach((p,i)=>{rect(p,'#c5e6d7');if(this.mapVisible){c.fillStyle=UI_THEME.ink;c.font='20px \"Patrick Hand\"';c.fillText(String(i+1),ox+p.x*scale+8,oy+p.y*scale-7);}});
+  const hazel=def.portals.find(p=>p.id==='hazel-entry');
+  if(hazel&&this.state.quests.records[HAZEL_LEAD]?.status==='active'){
+   const mx=ox+hazel.x*scale,my=oy+hazel.y*scale;
+   c.save();c.beginPath();c.moveTo(mx,my-12);c.lineTo(mx+9,my-2);c.lineTo(mx,my+8);c.lineTo(mx-9,my-2);c.closePath();c.fillStyle='#f6cf62';c.fill();c.strokeStyle='#513c29';c.lineWidth=2;c.stroke();
+   if(this.mapVisible){c.font='bold 16px Patrick Hand';c.textAlign='center';c.fillStyle='#513c29';c.fillText("Hazel's Treehouse",mx,my-17);}c.restore();
+  }
   if(isChapter&&this.mapVisible){
    c.textAlign='center';
    for(const label of CHAPTER_REGIONS){

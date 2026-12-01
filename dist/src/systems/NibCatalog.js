@@ -1,4 +1,4 @@
-import {nibCoins} from '../state/QuestSystem.js';
+import {nibCoins,HAZEL_LEAD,hazelMet} from '../state/QuestSystem.js';
 export const NIB_QUEST='a_merchants_favor';
 export const CATALOG=[
  {id:'hazelnut_mix',name:'Hazelnut Trail Mix',category:'Recovery',effect:'Restore 1 feather.',price:3,stock:5,cap:3,hp:1,icon:'🌰'},
@@ -20,7 +20,35 @@ export function questInvitation(state,notify,next=()=>{}){
  const outside=shopState(state).route==='outside';
  return dialogue([outside?'So, here’s the situation...':'Business has been a little... troublesome lately.','I took a tumble on the path. Three Lucky Clover Coins rolled out. I promised them to a regular. Could you find all three?','Think you two can help me out?'],{choices:[{label:outside?'Sure! We’ll help.':'Sure, what do you need?',onSelect(){if(state.quests.activate(NIB_QUEST)){notify('Quest started: A Merchant’s Favor');next(dialogue(['Fantastic! I knew I could count on you!','Come find me when you’re done. I’ll be right here!']));}}},{label:outside?'We’ll think about it.':'Maybe later.',onSelect(){next(dialogue(['No worries! I’ll be around if you change your mind.']));}}]});
 }
+function hazelTransition(state,notify,definition){
+ const shop=shopState(state);
+ if(shop.hazelTransitionSeen)return definition;
+ const lines=hazelMet(state)?[line('Nib',"Oh, you've already met Hazel? Excellent! Between her maps and my supplies, you're practically ready for anything!")]:[
+  line('Nib',"Oh! Before you two go, there's something you should know."),
+  line('Nib',"If you're planning to explore the forest, you should pay Hazel a visit."),
+  line('Pip',"Hazel? Who's that?"),
+  line('Nib',"An owl who lives in a treehouse nearby. She knows these woods better than anyone."),
+  line('Nib',"Although lately, even she's been having trouble making sense of the trails."),
+  line('Peb',"What's wrong with the trails?"),
+  line('Nib',"Beats me! I'm a merchant, not a cartographer."),
+  line('Nib',"I sell supplies. Hazel tells people where to take them. It's a wonderful arrangement!"),
+  line('Pip',"Let's go meet her!"),
+  line('Peb',"Getting a reliable map would be useful."),
+  line('Nib',"I'll mark her treehouse on your map. And don't forget to stop by again if you need supplies!")
+ ];
+ return {...definition,lines:[...definition.lines,...lines],cancelable:false,onComplete(choice){
+  shop.hazelTransitionSeen=true;
+  if(!hazelMet(state)&&state.quests.activate(HAZEL_LEAD))notify('Exploration lead: A Word from the Woods');
+  definition.onComplete?.(choice);
+ }};
+}
 export function createNibGreeting(state,notify,openShop=()=>{},next=()=>{},location='inside'){
+ const q=state.quests.get(NIB_QUEST),shop=shopState(state);
+ const follow=d=>next(state.quests.get(NIB_QUEST).status==='completed'?hazelTransition(state,notify,d):d);
+ const greeting=nibGreeting(state,notify,openShop,follow,location);
+ return q.status==='completed'&&!shop.hazelTransitionSeen?hazelTransition(state,notify,greeting):greeting;
+}
+function nibGreeting(state,notify,openShop=()=>{},next=()=>{},location='inside'){
  const q=state.quests.get(NIB_QUEST),shop=shopState(state);
  const offer=()=>next(questInvitation(state,notify,next));
  if(!shop.route)shop.route=location;
