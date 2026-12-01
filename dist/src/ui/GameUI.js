@@ -67,11 +67,12 @@ export class GameUI {
    view.style.left=position.left+'px';view.style.top=position.top+'px';}
  }
  advanceDialogue(owner){
+  const hadCampJournal=this.state.inventory.has('recovered_expedition_journal');
   const hadNote=this.state.inventory.has('archive_note'),wasCompleted=this.state.quests.get(RECEIPT_QUEST).status==='completed';
   const definition=this.dialogue.definition;
   if(!this.dialogue.advance(owner))return;
   if(definition!==this.dialogue.definition&&['Nib','Hazel'].includes(definition?.name))saveLocal(this.state);
-  if(this.dialogue.active)this.renderDialogue();else {if(this.mode!=='shop')this.show(null);saveLocal(this.state);if(!hadNote&&this.state.inventory.has('archive_note'))this.notify('Collected: Archive Note');if(!wasCompleted&&this.state.quests.get(RECEIPT_QUEST).status==='completed')this.notify('Quest complete: A Damaged Receipt');}
+  if(this.dialogue.active)this.renderDialogue();else {if(this.mode!=='shop')this.show(null);saveLocal(this.state);if(!hadCampJournal&&this.state.inventory.has('recovered_expedition_journal'))this.say('Quest Rewards: Recovered Expedition Journal ×1 | Lucky Pennies +20',6500);if(!hadNote&&this.state.inventory.has('archive_note'))this.notify('Collected: Archive Note');if(!wasCompleted&&this.state.quests.get(RECEIPT_QUEST).status==='completed')this.notify('Quest complete: A Damaged Receipt');}
  }
  cancelDialogue(owner){if(this.dialogue.cancel(owner))this.show(null);}
  handleResult(result,player){

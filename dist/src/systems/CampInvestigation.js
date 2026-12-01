@@ -12,6 +12,15 @@ const boxDiscovery=[P('We did it!'),B('And without breaking anything. Remarkable
 const boxNote=[N('If the trail brings us back again, look for the stone bearing the old emblem. The answer may be there.'),N('The remaining pages are faded and difficult to read.'),P('An old emblem?'),B('There was a carving on that stone nearby.'),P("Maybe that's what they meant!"),B("Let's find out.")];
 export const CAMP_MARKER='camp-ancient-trail-marker';
 export const CAMP_MARKER_BASE='camp-marker-base';
+export const CAMP_JOURNAL='recovered_expedition_journal';
+export const CAMP_REWARD=20;
+export const finalBoxAvailable=f=>Boolean(f.camp_record_box_opened&&f.camp_marker_inscription_revealed&&f.camp_marker_completion_dialogue_seen);
+const J=text=>({speaker:'Recovered Expedition Journal',text});
+const journalPages=[J('Author: Unknown\nDate: Unknown'),J('Entry I\nWe have passed the same tree three times today. Each time, we were certain we had taken a different path.'),J('Something about this forest is not right.'),J('Entry II\nMy companion insists that we stop relying on our maps. The old stone markings seem to remain unchanged, even when the paths do not.'),J('For now, we will follow them.'),J('Final Entry\nWe have decided to leave the camp behind.'),J('If anyone finds these records, remember this: the forest may change, but you do not have to face it alone.'),J('The remaining pages are blank.')];
+const finalIntro=[P("Let's see those records again!"),B('Wait. These words match the inscription on the stone.'),B('I think I can make sense of the rest now.'),P('What does it say?')];
+const finalStory=[P('They were just like us.'),P('Two travelers trying to find their way.'),B('And dealing with a forest that refused to make sense.'),P('Do you think they made it out?'),B("I don't know."),B('But they left us something useful.'),P('The journal?'),B('A reminder.'),B('Whatever happens, we should stick together.'),P('Even when I get us lost?'),B('Especially then.'),P('Good! Because I have absolutely no idea where we\'re going next.'),P('Oh! They left some pennies in here, too!'),B('Those might come in handy.'),P('More supplies!')];
+export function completeCamp(state,notify,persist){const q=state.quests.get(CAMP_ECHOES),f=q.flags;if(q.status!=='active'||!finalBoxAvailable(f)||!f.camp_journal_discovered||f.camp_reward_granted)return false;state.inventory.addUnique(CAMP_JOURNAL);state.luckyPennies+=CAMP_REWARD;f.camp_final_dialogue_seen=true;f.camp_reward_granted=true;state.quests.complete(CAMP_ECHOES);persist();notify('Exploration Completed: Echoes of the Forgotten');return true;}
+const finalDialogue=(state,notify,persist)=>dialogue([...finalIntro,...journalPages,...finalStory],()=>completeCamp(state,notify,persist));
 export const markerAvailable=f=>Boolean(f.camp_log_moved&&f.camp_record_box_opened&&f.camp_record_box_dialogue_seen);
 const markerIntro=[P('This must be the stone mentioned in the note!'),B('The emblem matches. But the carving is badly worn.'),P("Maybe there's something else on it?"),B("Let's examine the base.")];
 const markerBase=[P("There's something under all this moss!"),B("Careful. We don't want to damage whatever's underneath.")];
@@ -35,6 +44,7 @@ export function campNarrative(state,players,notify=()=>{},persist=()=>saveLocal(
  if(f.camp_log_moved&&!f.camp_record_box_discovery_dialogue_seen)return dialogue(boxDiscovery,()=>{if(f.camp_record_box_discovery_dialogue_seen)return;f.camp_record_box_discovery_dialogue_seen=true;persist();});
  if(f.camp_record_box_opened&&!f.camp_record_box_dialogue_seen)return dialogue(boxNote,()=>{if(f.camp_record_box_dialogue_seen)return;f.camp_record_box_dialogue_seen=true;persist();});
  if(f.camp_marker_inscription_revealed&&!f.camp_marker_completion_dialogue_seen)return inscriptionDialogue(f,persist);
+ if(q.status==='active'&&f.camp_journal_discovered&&!f.camp_final_dialogue_seen&&finalBoxAvailable(f))return finalDialogue(state,notify,persist);
  return null;
 }
 export function inspectCamp(state,id,notify=()=>{},persist=()=>saveLocal(state)){
@@ -46,6 +56,7 @@ export function inspectCamp(state,id,notify=()=>{},persist=()=>saveLocal(state))
   return {success:true,feedback:'The old log has been moved.'};
  }
  if(id==='camp-record-box'){
+  if(finalBoxAvailable(f)){if(q.status==='completed'||f.camp_reward_granted)return {success:true,dialogue:dialogue(journalPages)};if(q.status==='active'){if(!f.camp_journal_discovered){f.camp_journal_discovered=true;persist();}return {success:true,dialogue:finalDialogue(state,notify,persist)};}}
   if(!f.camp_record_box_discovered&&!f.camp_log_moved)return {success:true,feedback:'There is nothing here yet.'};
   if(f.camp_log_moved)f.camp_record_box_discovered=true;
   if(!f.camp_record_box_opened){f.camp_record_box_opened=true;persist();notify('Record box opened');}
@@ -63,8 +74,8 @@ export function inspectCamp(state,id,notify=()=>{},persist=()=>saveLocal(state))
   if(stage==='clear'){f.camp_marker_inscription_revealed=true;persist();notify('Hidden Inscription Discovered!');return {success:true,markerRevealEffect:true,dialogue:inscriptionDialogue(f,persist)};}
  }
  if(!c)return {success:false};
+ if(f[c.flag])return {success:true,dialogue:dialogue(c.lines)};
  if(q.status!=='active'||!f.camp_intro_seen)return {success:true,feedback:'Gather both travellers at the campsite first.'};
- if(f[c.flag])return {success:true,feedback:'Clue already recorded: '+c.title};
  return {success:true,dialogue:dialogue(c.lines,()=>{if(f[c.flag])return;f[c.flag]=true;if(campClueCount(q)===3)f.camp_investigation_completed=true;persist();notify('Clue Discovered: '+c.title);})};
 }
 

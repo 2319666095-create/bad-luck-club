@@ -10,6 +10,7 @@ export function dialogueMode(definition){
 export function statusValues(player,battleBird){return {hp:Math.max(0,Math.min(5,battleBird?.hp??player.hp??5)),fortune:Math.max(0,Math.min(15,battleBird?.misfortune??player.combatMisfortune??0))};}
 export function promptLabel(target){
  const text=target?.prompt??'';
+ if(text==='Read Expedition Journal')return text;
  if(/open record box/i.test(text))return 'Open Record Box';
  if(text==='Clear Moss'||text==='Examine Base')return text;
  if(/hold|steady|pull/i.test(text))return 'Hold';
@@ -23,11 +24,11 @@ export function promptLabel(target){
  return 'Inspect';
 }
 export function renderPortrait(element,speaker){
- const art=PORTRAITS[speaker];element.setAttribute('data-character',speaker??'');
+ const art=speaker==='Recovered Expedition Journal'?{url:'/assets/props/camp/expedition_journal.png'}:PORTRAITS[speaker];element.setAttribute('data-character',speaker??'');
  element.setAttribute('aria-label',art?`${speaker} illustrated portrait (provisional)`:`${speaker??'Character'} — approved portrait pending`);
  if(element.portraitSpeaker===speaker)return;element.portraitSpeaker=speaker;element.replaceChildren();element.textContent=art?'':speaker?.slice(0,1)??'';
  element.classList.toggle('has-art',Boolean(art));
- if(speaker==='Nib'||speaker==='Hazel'){element.style.backgroundImage='';element.style.backgroundSize='';element.style.backgroundPosition='';const img=document.createElement('img');img.src=art.url;img.alt=speaker;img.draggable=false;element.append(img);return;}
+ if(art&&!art.crop){element.style.backgroundImage='';element.style.backgroundSize='';element.style.backgroundPosition='';const img=document.createElement('img');img.src=art.url;img.alt=speaker;img.draggable=false;if(speaker==='Recovered Expedition Journal'){img.style.width='100%';img.style.height='100%';img.style.objectFit='contain';}element.append(img);return;}
  if(element.style){if(art){const [x,y,size]=art.crop;element.style.backgroundImage=`url("${art.url}")`;element.style.backgroundSize=`${1536/size*100}% ${1024/size*100}%`;element.style.backgroundPosition=`${x/(1536-size)*100}% ${y/(1024-size)*100}%`;}else{element.style.backgroundImage='';element.style.backgroundSize='';element.style.backgroundPosition='';}}
 
 }

@@ -7,7 +7,7 @@ import { ITEMS } from '../data/items.js';
 import { dialogueFor } from '../data/dialogues.js';
 import {mailAvailable,mailFlags} from './HazelMail.js';
 import {routeAvailable} from './HazelRoute.js';
-import {campObjectIds,CAMP_MARKER,CAMP_MARKER_BASE,markerStage} from './CampInvestigation.js';
+import {campObjectIds,CAMP_MARKER,CAMP_MARKER_BASE,markerStage,finalBoxAvailable} from './CampInvestigation.js';
 export class WorldObjects {
  constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
  status(id){return this.state.object(this.def.id,id);}
@@ -25,7 +25,7 @@ export class WorldObjects {
     this.registry.register({id:CAMP_MARKER_BASE,...point,w:24,h:20,source:p,range:70,exclusive:true,available:base,get prompt(){return stage()==='clear'?'Clear Moss':'Examine Base';},actions:{interact:()=>({success:true,campInspect:CAMP_MARKER_BASE})}});
     continue;
    }
-   if(this.def.id==='woodland'&&p.id==='camp-record-box'){add(p,{interact:()=>({success:true,campRecordBox:true})},{prompt:'Open Record Box',exclusive:true,priority:100,range:125});continue;}
+   if(this.def.id==='woodland'&&p.id==='camp-record-box'){const state=this.state;const target=add(p,{interact:()=>({success:true,campRecordBox:true})},{exclusive:true,priority:100,range:125});Object.defineProperty(target,'prompt',{get:()=>finalBoxAvailable(state.quests.get('forgotten_camp_echoes').flags)?'Read Expedition Journal':'Open Record Box'});continue;}
    if(this.def.id==='woodland'&&p.id==='camp-fallen-log'){add(p,{interact:()=>({success:true,campInspect:p.id})},{prompt:'Inspect',exclusive:true,range:95,available:()=>!this.state.quests.get('forgotten_camp_echoes').flags.camp_log_moved});continue;}
    if(this.def.id==='woodland'&&campObjectIds.includes(p.id)){add(p,{interact:()=>({success:true,campInspect:p.id})},{prompt:'Inspect',exclusive:true,range:95});continue;}
    if(p.id==='nib-counter'){add(p,{interact:shop},{prompt:'Shop'});continue;}
