@@ -68,3 +68,9 @@ body:has(#shop-view:not(.hidden)) #menu .menu-card{width:min(860px,94vw);max-hei
 @media(max-width:650px){.shop-columns{grid-template-columns:1fr}.shop-shelf{max-height:32vh;overflow:auto}}
 #dialogue-view.speech-bubble[data-speaker=Nib]{padding-left:92px;min-height:82px}
 #dialogue-view.speech-bubble[data-speaker=Nib] .dialogue-portrait.has-art{display:grid;place-items:center;position:absolute;left:12px;top:10px;bottom:10px;width:68px;height:auto;flex:none;padding:3px;box-sizing:border-box;background:transparent;border:0;overflow:hidden}
+/* Contextual reminder stays inside the existing quest tracker, without input controls. */
+#quest-tracker:has(.bad-luck-reminder:not([hidden])){max-height:min(380px,48vh)}
+.bad-luck-reminder[hidden]{display:none!important}
+.bad-luck-reminder{margin-top:7px;padding:8px;border:1px solid #9b849f;border-left:3px solid #806989;border-radius:5px 8px 4px 7px;background:#eee6dd;pointer-events:none;font:16px/1.18 var(--font-body);color:var(--ink)}
+.reminder-head{display:flex;align-items:center;gap:7px}.reminder-art{flex:none;width:48px;height:48px;object-fit:contain}.reminder-title{font:700 17px/1.15 var(--font-display);color:#755779}
+.bad-luck-reminder p{margin:5px 0 0;font-size:15px;line-height:1.2}.reminder-reassurance{border-top:1px solid #b9a9bc;padding-top:5px;color:#5d4964}

@@ -5,6 +5,7 @@ import {CARD_ART_URL,CARDS,equipped} from '../cards/CardData.js';
 import {createNibGreeting} from '../systems/NibCatalog.js';
 import {hazelDialogue} from '../systems/HazelEncounter.js';
 import {NibShopPanel} from './NibShopPanel.js';
+import {BadLuckReminder} from './BadLuckReminder.js';
 import {HazelMailPanel} from './HazelMailPanel.js';
 import {HazelRoutePanel} from './HazelRoutePanel.js';
 import {inspectCamp} from '../systems/CampInvestigation.js';
@@ -24,6 +25,7 @@ export class GameUI {
   const tracker=document.createElement('aside');tracker.id='quest-tracker';tracker.innerHTML='<details open><summary>Quest Log <span id="quest-count">0</span></summary><div id="quest-list"></div></details>';document.getElementById('hud').append(tracker);tracker.querySelector('details').addEventListener('toggle',()=>{if(!this.paused)document.getElementById('game').focus({preventScroll:true});});
   click('pause-button',()=>this.togglePause());click('map-button',()=>this.toggleMap());click('close-map',()=>this.toggleMap(false));
   document.querySelector('.inputs').append(tracker);
+  this.badLuckReminder=new BadLuckReminder(tracker);
   click('controls-button',()=>this.openPanel('controls'));click('inventory-button',()=>this.openPanel('inventory'));click('resume',()=>this.show(this.dialogue.active?'dialogue':null));
   click('close-controls',()=>this.backFromPanel());click('close-inventory',()=>this.backFromPanel());
   click('menu-controls',()=>this.openPanel('controls'));click('menu-inventory',()=>this.openPanel('inventory'));click('menu-map',()=>{this.toggleMap(true);this.show(this.dialogue.active?'dialogue':null);});
@@ -39,6 +41,7 @@ export class GameUI {
  get paused(){return this.mode!==null;}
  show(mode){
   if(!mode&&this.dialogue.active)mode='dialogue';this.mode=mode;this.menuDirection=0;this.menuRepeatAt=0;this.input.clear(true);this.input.captureDialogue=mode==='dialogue';this.input.captureUI=Boolean(mode);
+  this.badLuckReminder.render(this);
   document.getElementById('menu').classList.toggle('hidden',!mode);
   document.getElementById('menu').classList.toggle('dialogue-mode',mode==='dialogue');
   for(const name of ['pause','controls','end','inventory','dialogue','preview','shop'])document.getElementById(`${name}-view`).classList.toggle('hidden',name!==mode);
@@ -108,6 +111,7 @@ export class GameUI {
  } toggleMap(value=!this.mapVisible){if(this.def?.battle)return;this.mapVisible=value;document.getElementById('map-panel').classList.remove('hidden');document.getElementById('map-panel').classList.toggle('compact-map',!value);document.getElementById('map-button').setAttribute('aria-pressed',String(value));if(!this.paused)document.getElementById('game').focus({preventScroll:true});}
  async fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else this.say('Fullscreen is not available here. The game already fills the browser window.');}catch{this.say('Fullscreen was blocked by the browser. Open the game in a separate tab and try F again.');}document.getElementById('game').focus({preventScroll:true});}
  setArea(def){
+  this.badLuckReminder.clear();
   this.mail.reset();
   this.route.reset();
   this.def=def;document.getElementById('map-region').hidden=true;document.body.classList.toggle('mushroom-battle',Boolean(def.battle));setText('area-name',def.name);setText('objective',def.objective);setText('map-title',def.name);
@@ -118,6 +122,7 @@ export class GameUI {
  say(text,duration=6000){setText('toast',text);document.getElementById('toast').classList.remove('hidden');clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>document.getElementById('toast').classList.add('hidden'),duration);}
  notify(text){const el=document.getElementById('item-notification');el.classList.remove('hazel-reward');if(text.startsWith('Quest Rewards:')){el.classList.add('hazel-reward');el.replaceChildren();const icon=document.createElement('img');icon.src='/assets/wayfinders-compass.svg';icon.alt='Compass';const body=document.createElement('div');body.textContent="Quest Rewards | Wayfinder's Compass ×1 | Lucky Pennies +20";const desc=document.createElement('small');desc.textContent='An old compass that responds to forgotten trail markings.';body.append(desc);el.append(icon,body);}else setText('item-notification',text);el.classList.remove('hidden');clearTimeout(this.itemTimer);this.itemTimer=setTimeout(()=>el.classList.add('hidden'),text.startsWith('Quest Rewards:')?6500:4000);}
  renderState(){
+  this.badLuckReminder.render(this);
   const entries=questEntries(this.state),key=JSON.stringify(entries);
   if(key!==this.questTrackerKey){this.questTrackerKey=key;setText('quest-count',String(entries.filter(q=>q.status==='active').length));const list=document.getElementById('quest-list');list.replaceChildren();if(!entries.length){const empty=document.createElement('p');empty.textContent='No accepted quests yet.';list.append(empty);}for(const q of entries){const item=document.createElement('article');item.className=q.status;const title=document.createElement('strong');title.textContent=(q.status==='completed'?'✓ ':'◆ ')+q.title;const detail=document.createElement('p');detail.textContent=q.detail;item.append(title,detail);list.append(item);}}
   setText('session-save-mode',this.sessionMode==='developer'?'Developer Test — saves are isolated from Continue.':'Normal game — Continue uses this save.');
