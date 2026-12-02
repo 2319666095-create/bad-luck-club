@@ -2,7 +2,9 @@ import {CATALOG,shopState,buyReason,buyItem,questInvitation,isUnlimitedStock} fr
 import {saveLocal} from '../state/LocalSave.js';
 import {saveRouting,DEV_SAVE} from '../state/SaveRouting.js';
 import {clampCombatMisfortune} from '../state/CombatMisfortune.js';
+import {raincloudTutorialStatus,changeRaincloudTutorial} from '../systems/RaincloudTutorial.js';
 export const canUseDevShopControls=mode=>mode==='developer'&&saveRouting.enabled&&saveRouting.key===DEV_SAVE;
+export function testRaincloudTutorial(state,mode,action){return canUseDevShopControls(mode)&&changeRaincloudTutorial(state,action);}
 export function setDevShopMisfortune(state,mode,owner,action){
  if(!canUseDevShopControls(mode)||![0,1].includes(owner)||!['zero','half','near','max'].includes(action))return false;
  const player=state.players[owner],before=player.combatMisfortune;
@@ -27,6 +29,8 @@ export class NibShopPanel{
  if(canUseDevShopControls(this.ui.sessionMode)){
   el('h3','Developer Test — Bad Luck');const test=el('nav','');btn('Test: +20 LP','test-money',()=>{if(!canUseDevShopControls(this.ui.sessionMode))return;s.luckyPennies=Math.min(999,s.luckyPennies+20);saveLocal(s);this.render();},test);btn('Test: Pip 4/5, 14/15','test-pip',()=>{if(!canUseDevShopControls(this.ui.sessionMode))return;s.players[0].hp=4;s.players[0].combatMisfortune=clampCombatMisfortune(14);saveLocal(s);this.render();},test);
   for(const i of [0,1]){const name=i?'Peb':'Pip',row=el('nav','');el('b',`${name}: ${s.players[i].combatMisfortune}/15`,row);for(const [action,label] of [['zero','Set 0'],['half','+0.5'],['near','Set 14.5'],['max','Set 15']])btn(label,`test-${i}-${action}`,()=>{if(!setDevShopMisfortune(s,this.ui.sessionMode,i,action))return;this.ui.renderState();this.ui.scene?.personalRainclouds?.update(this.ui.scene.time?.now??0);this.render();},row);}
+  const tutorial=raincloudTutorialStatus(s),row=el('nav','');el('b',`Pip tutorial cloud: ${tutorial}`,row);
+  for(const [action,label,enabled] of [['start','Start tutorial cloud',tutorial==='available'],['complete','End tutorial cloud',tutorial==='active'],['skip','Skip tutorial',tutorial==='available'||tutorial==='active']])btn(label,`test-raincloud-${action}`,()=>{if(!testRaincloudTutorial(s,this.ui.sessionMode,action))return;this.ui.renderState();this.ui.scene?.personalRainclouds?.update(this.ui.scene.time?.now??0);this.render();},row,!enabled);
  }
  ([...root.querySelectorAll('button')].find(b=>b.dataset.key===old&&!b.disabled)||root.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
  }

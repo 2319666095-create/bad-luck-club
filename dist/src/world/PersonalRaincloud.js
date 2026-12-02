@@ -1,8 +1,9 @@
 import {clampCombatMisfortune} from '../state/CombatMisfortune.js';
+import {tutorialRaincloudActive} from '../systems/RaincloudTutorial.js';
 
 export const hasPersonalRaincloud=player=>player?.combatMisfortune>=15&&clampCombatMisfortune(player.combatMisfortune)===15;
 
-// A scene owns its graphics; the save owns only the committed luck value.
+// A scene owns its graphics; normal and tutorial activation share one view per bird.
 export class PersonalRainclouds {
  constructor(scene,state,players){
   this.scene=scene;this.state=state;this.players=players;this.views=new Map();this.disposed=false;
@@ -15,7 +16,8 @@ export class PersonalRainclouds {
   if(this.disposed)return;
   for(const bird of this.players){
    const i=bird.index;
-   if(!hasPersonalRaincloud(this.state.players[i])){this.remove(i);continue;}
+   const tutorial=i===0&&!this.scene.def?.battle&&tutorialRaincloudActive(this.state);
+   if(!hasPersonalRaincloud(this.state.players[i])&&!tutorial){this.remove(i);continue;}
    let g=this.views.get(i);
    if(!g){g=this.scene.add.graphics().setDepth(8050);this.views.set(i,g);}
    const sprite=bird.sprite,prompt=bird.prompt;
