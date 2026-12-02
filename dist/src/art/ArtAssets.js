@@ -11,6 +11,7 @@ export const WORKSHOP_FRAMES={bench:[0,0,512,512],shelf:[512,0,512,512],chair:[1
 export const LANDMARK_FRAMES=Object.fromEntries(['treehouse','shop','workshop','shelter','gate','ruin'].map((n,i)=>[n,[(i%3)*512+4,Math.floor(i/3)*512+4,504,504]]));
 export const ROOM_FRAMES=Object.fromEntries(['bookcase','tea','scale','boxes','window','lamp'].map((n,i)=>[n,[(i%3)*512+4,Math.floor(i/3)*512+4,504,504]]));
 export function preloadArt(scene){
+ for(const state of ['wilted','watering','restored'])if(!scene.textures.exists(`flower-${state}`))scene.load.image(`flower-${state}`,`/assets/props/flowers/flower_${state}.png`);
  if(!scene.textures.exists('nib-full-source'))scene.load.image('nib-full-source','/assets/characters/Nib/Nib_FullBody.png');
  if(!scene.textures.exists('hazel-full-source'))scene.load.image('hazel-full-source','/assets/characters/Hazel/Hazel_FullBody.png');
  if(!scene.textures.exists('forest-landmarks'))scene.load.image('forest-landmarks','/assets/environments/forest-landmarks.png');
