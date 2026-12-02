@@ -16,8 +16,7 @@ export class PersonalRainclouds {
   if(this.disposed)return;
   for(const bird of this.players){
    const i=bird.index;
-   const tutorial=i===0&&!this.scene.def?.battle&&tutorialRaincloudActive(this.state);
-   if(!hasPersonalRaincloud(this.state.players[i])&&!tutorial){this.remove(i);continue;}
+   if(!this.isActive(i)){this.remove(i);continue;}
    let g=this.views.get(i);
    if(!g){g=this.scene.add.graphics().setDepth(8050);this.views.set(i,g);}
    const sprite=bird.sprite,prompt=bird.prompt;
@@ -31,6 +30,7 @@ export class PersonalRainclouds {
    for(let j=0;j<5;j++){const phase=((time/42+j*5+i*3)%18);const x=-17+j*8;g.lineBetween(x,13+phase,x-2,17+phase);}
   }
  }
+ isActive(i){return hasPersonalRaincloud(this.state.players[i])||(i===0&&!this.scene.def?.battle&&tutorialRaincloudActive(this.state));}
  remove(i){const g=this.views.get(i);if(!g)return;g.destroy();this.views.delete(i);}
  destroy(){if(this.disposed)return;this.disposed=true;this.scene.events.off('postupdate',this.update);this.scene.events.off('shutdown',this.destroy);this.scene.events.off('destroy',this.destroy);for(const i of this.views.keys())this.remove(i);}
 }

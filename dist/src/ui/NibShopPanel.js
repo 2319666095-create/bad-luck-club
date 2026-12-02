@@ -31,6 +31,7 @@ export class NibShopPanel{
   for(const i of [0,1]){const name=i?'Peb':'Pip',row=el('nav','');el('b',`${name}: ${s.players[i].combatMisfortune}/15`,row);for(const [action,label] of [['zero','Set 0'],['half','+0.5'],['near','Set 14.5'],['max','Set 15']])btn(label,`test-${i}-${action}`,()=>{if(!setDevShopMisfortune(s,this.ui.sessionMode,i,action))return;this.ui.renderState();this.ui.scene?.personalRainclouds?.update(this.ui.scene.time?.now??0);this.render();},row);}
   const tutorial=raincloudTutorialStatus(s),row=el('nav','');el('b',`Pip tutorial cloud: ${tutorial}`,row);
   for(const [action,label,enabled] of [['start','Start tutorial cloud',tutorial==='available'],['complete','End tutorial cloud',tutorial==='active'],['skip','Skip tutorial',tutorial==='available'||tutorial==='active']])btn(label,`test-raincloud-${action}`,()=>{if(!testRaincloudTutorial(s,this.ui.sessionMode,action))return;this.ui.renderState();this.ui.scene?.personalRainclouds?.update(this.ui.scene.time?.now??0);this.render();},row,!enabled);
+  if(this.ui.scene?.raincloudTestFlower){const plant=el('nav','');el('b','Raincloud test flower',plant);btn('Reset Flower','test-flower-reset',()=>{if(!canUseDevShopControls(this.ui.sessionMode))return;this.ui.scene?.raincloudTestFlower?.reset();this.render();},plant);}
  }
  ([...root.querySelectorAll('button')].find(b=>b.dataset.key===old&&!b.disabled)||root.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
  }
