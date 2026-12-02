@@ -1,5 +1,6 @@
 import {clampCombatMisfortune} from '../state/CombatMisfortune.js';
 import {tutorialRaincloudActive} from '../systems/RaincloudTutorial.js';
+import {officialRaincloudTemporary} from '../systems/OfficialRaincloudTutorial.js';
 
 export const hasPersonalRaincloud=player=>player?.combatMisfortune>=15&&clampCombatMisfortune(player.combatMisfortune)===15;
 
@@ -30,7 +31,7 @@ export class PersonalRainclouds {
    for(let j=0;j<5;j++){const phase=((time/42+j*5+i*3)%18);const x=-17+j*8;g.lineBetween(x,13+phase,x-2,17+phase);}
   }
  }
- isActive(i){return hasPersonalRaincloud(this.state.players[i])||(i===0&&!this.scene.def?.battle&&tutorialRaincloudActive(this.state));}
+ isActive(i){return hasPersonalRaincloud(this.state.players[i])||(i===0&&!this.scene.def?.battle&&((this.scene.def?.id==='woodland'&&officialRaincloudTemporary(this.state,this.players))||(this.scene.ui?.sessionMode==='developer'&&this.scene.def?.id==='nib-shop'&&tutorialRaincloudActive(this.state))));}
  remove(i){const g=this.views.get(i);if(!g)return;g.destroy();this.views.delete(i);}
  destroy(){if(this.disposed)return;this.disposed=true;this.scene.events.off('postupdate',this.update);this.scene.events.off('shutdown',this.destroy);this.scene.events.off('destroy',this.destroy);for(const i of this.views.keys())this.remove(i);}
 }
