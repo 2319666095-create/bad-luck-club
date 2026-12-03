@@ -2,8 +2,8 @@ import {DEV_SAVE,saveRouting} from '../state/SaveRouting.js';
 import {bothNearRaincloud,RAINCLOUD_EXIT_RADIUS,officialRaincloudData} from '../systems/OfficialRaincloudTutorial.js';
 
 export const REMINDER_TITLE='A Little Bad Luck...';
-export const REMINDER_DEFAULT='Avoiding trouble is always a good thing, but sometimes a little bad luck can lead to unexpected discoveries!';
-export const REMINDER_REASSURANCE='Of course, solving things the usual way is just as valid, with no penalties or reduced rewards.';
+export const REMINDER_DEFAULT='Sometimes a little bad luck can lead to unexpected discoveries!';
+export const REMINDER_REASSURANCE='Optional · Same rewards either way.';
 export const REMINDER_PREVIEW_HINT='Not everything is revealed under perfect conditions. A little rain might tell a different story.';
 export const REMINDER_ART='/assets/portraits/raincloud-reminder.png';
 
@@ -33,7 +33,7 @@ export class BadLuckReminder {
   this.root=el('section','bad-luck-reminder');this.root.hidden=true;this.root.setAttribute('aria-label','Bad Luck Reminder');
   const title=el('strong','reminder-title',REMINDER_TITLE),image=el('img','reminder-art');image.src=REMINDER_ART;image.alt='Raincloud watering a yellow flower';image.draggable=false;
   this.hint=el('p','reminder-hint');const reassurance=el('p','reminder-reassurance',REMINDER_REASSURANCE);
-  const head=el('div','reminder-head');head.append(image,title);this.root.append(head,this.hint,reassurance);tracker.append(this.root);
+  const copy=el('div','reminder-copy');copy.append(title,this.hint,reassurance);this.root.append(image,copy);tracker.append(this.root);
  }
  clear(){this.preview=null;this.previewHint='default';this.root.hidden=true;}
  setPreview(action,context){

@@ -25,7 +25,7 @@ export class GameUI {
   const tracker=document.createElement('aside');tracker.id='quest-tracker';tracker.innerHTML='<details open><summary>Quest Log <span id="quest-count">0</span></summary><div id="quest-list"></div></details>';document.getElementById('hud').append(tracker);tracker.querySelector('details').addEventListener('toggle',()=>{if(!this.paused)document.getElementById('game').focus({preventScroll:true});});
   click('pause-button',()=>this.togglePause());click('map-button',()=>this.toggleMap());click('close-map',()=>this.toggleMap(false));
   document.querySelector('.inputs').append(tracker);
-  this.badLuckReminder=new BadLuckReminder(tracker);
+  this.badLuckReminder=new BadLuckReminder(tracker.parentElement);
   click('controls-button',()=>this.openPanel('controls'));click('inventory-button',()=>this.openPanel('inventory'));click('resume',()=>this.show(this.dialogue.active?'dialogue':null));
   click('close-controls',()=>this.backFromPanel());click('close-inventory',()=>this.backFromPanel());
   click('menu-controls',()=>this.openPanel('controls'));click('menu-inventory',()=>this.openPanel('inventory'));click('menu-map',()=>{this.toggleMap(true);this.show(this.dialogue.active?'dialogue':null);});

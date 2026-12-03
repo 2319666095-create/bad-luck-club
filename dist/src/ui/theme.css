@@ -68,9 +68,12 @@ body:has(#shop-view:not(.hidden)) #menu .menu-card{width:min(860px,94vw);max-hei
 @media(max-width:650px){.shop-columns{grid-template-columns:1fr}.shop-shelf{max-height:32vh;overflow:auto}}
 #dialogue-view.speech-bubble[data-speaker=Nib]{padding-left:92px;min-height:82px}
 #dialogue-view.speech-bubble[data-speaker=Nib] .dialogue-portrait.has-art{display:grid;place-items:center;position:absolute;left:12px;top:10px;bottom:10px;width:68px;height:auto;flex:none;padding:3px;box-sizing:border-box;background:transparent;border:0;overflow:hidden}
-/* Contextual reminder stays inside the existing quest tracker, without input controls. */
-#quest-tracker:has(.bad-luck-reminder:not([hidden])){max-height:min(380px,48vh)}
-.bad-luck-reminder[hidden]{display:none!important}
-.bad-luck-reminder{margin-top:7px;padding:8px;border:1px solid #9b849f;border-left:3px solid #806989;border-radius:5px 8px 4px 7px;background:#eee6dd;pointer-events:none;font:16px/1.18 var(--font-body);color:var(--ink)}
-.reminder-head{display:flex;align-items:center;gap:7px}.reminder-art{flex:none;width:48px;height:48px;object-fit:contain}.reminder-title{font:700 17px/1.15 var(--font-display);color:#755779}
-.bad-luck-reminder p{margin:5px 0 0;font-size:15px;line-height:1.2}.reminder-reassurance{border-top:1px solid #b9a9bc;padding-top:5px;color:#5d4964}
+/* One journal leaf, directly below the quest log; independent of its scroll box. */
+.bad-luck-reminder{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:8px;box-sizing:border-box;width:320px;max-width:min(46vw,calc(100vw - 36px));flex:none;padding:12px 16px 12px 10px;background:radial-gradient(ellipse at 18% 15%,#fff8e6a0,transparent 65%),repeating-linear-gradient(116deg,#b8a47b08 0 1px,transparent 1px 5px),var(--paper);border:1px solid #b7a58570;border-radius:5px 12px 7px 10px / 9px 5px 13px 5px;box-shadow:1px 3px 6px #302d2940,inset 0 0 12px #b3a37b26;pointer-events:none;font:16px/1.25 var(--font-body);color:var(--ink);opacity:1;transition:opacity 220ms ease,display 220ms allow-discrete}
+.bad-luck-reminder::after{content:'';position:absolute;right:8px;top:-2px;width:12px;height:26px;background:#8b7196;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);box-shadow:inset 2px 0 #d6c2db4d;pointer-events:none}
+.bad-luck-reminder[hidden]{display:none;opacity:0}
+@starting-style{.bad-luck-reminder:not([hidden]){opacity:0}}
+.reminder-art{display:block;width:100%;height:auto;max-height:112px;object-fit:contain;align-self:center}.reminder-copy{min-width:0;overflow-wrap:break-word}.reminder-title{display:block;padding-right:5px;font:700 17px/1.2 var(--font-display);color:#755779}
+.bad-luck-reminder p{margin:5px 0 0;font-size:16px;line-height:1.2}.bad-luck-reminder .reminder-reassurance{font-size:14px;font-style:italic;color:#654d70}
+@media(max-width:650px){.bad-luck-reminder{max-width:min(320px,calc(100vw - 20px));grid-template-columns:62px minmax(0,1fr);padding:10px 14px 10px 8px}}
+@media(prefers-reduced-motion:reduce){.bad-luck-reminder{transition:none}}
