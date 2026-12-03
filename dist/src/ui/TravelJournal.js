@@ -1,6 +1,7 @@
 import {mossState,MOSS_PARTS} from '../systems/MossRepair.js';
 import {TRAIL_MIX,NIB_QUEST} from '../systems/NibShop.js';
 import {CATALOG,itemChange,useItem} from '../systems/NibCatalog.js';
+import {DRIZZLE_QUEST,DRIZZLE_DESCRIPTION,questEntries} from '../state/QuestSystem.js';
 import {ITEMS} from '../data/items.js';
 import {fortuneMeter} from './FortuneMeter.js';
 import {CARDS,CARD_SLOTS,CARD_ART_URL,ensureCards,equipped,equipCard,unequipCard} from '../cards/CardData.js';
@@ -31,7 +32,7 @@ export class TravelJournal {
   const entries=s.inventory.entries();if(!entries.length)el('p','No key items collected.');for(const item of entries){const row=el('article');if(item.id==='wayfinders_compass'){row.classList.add('key-item-row');const icon=document.createElement('img');icon.src='/assets/wayfinders_compass.png';icon.alt="Wayfinder's Compass";icon.className='wayfinder-compass-icon';row.append(icon);}const details=el('div',null,row);el('h3',`${item.name} × ${item.count}`,details);el('p',item.description,details);}
  }else{
   const nib=s.quests.get(NIB_QUEST);if(nib.status==='active'){el('h3','A Merchant’s Favor');el('p','Find the missing Lucky Clover Coin around Nib’s shop.');}
-  const records=Object.entries(s.quests.records).filter(([id,q])=>id!=='moss_broken_lift'&&q.status!=='not_discovered');if(!records.length)el('p','No active quests.');for(const [id,q] of records)el('p',`${id.replaceAll('_',' ')} · ${q.status}`);const moss=mossState(s);el('h3',"Moss’s Broken Lift");el('p','Find three replacement parts and repair Moss’s old lift.');el('p',moss.repairQuest);for(const id of MOSS_PARTS)el('p',`${moss.installed[id]?'✓ Installed':s.inventory.has(id)?'✓ Acquired':'○ Find'} · ${ITEMS[id].name}`);if(moss.repairQuest==='ACTIVE'&&MOSS_PARTS.every(id=>moss.installed[id]))el('p','Hold the two workshop handles together.');el('p','Drizzle · Further stories to come.');
+  const records=Object.entries(s.quests.records).filter(([id,q])=>id!=='moss_broken_lift'&&q.status!=='not_discovered');if(!records.length)el('p','No active quests.');for(const [id,q] of records)if(id!==DRIZZLE_QUEST)el('p',`${id.replaceAll('_',' ')} · ${q.status}`);const moss=mossState(s);el('h3',"Moss’s Broken Lift");el('p','Find three replacement parts and repair Moss’s old lift.');el('p',moss.repairQuest);for(const id of MOSS_PARTS)el('p',`${moss.installed[id]?'✓ Installed':s.inventory.has(id)?'✓ Acquired':'○ Find'} · ${ITEMS[id].name}`);if(moss.repairQuest==='ACTIVE'&&MOSS_PARTS.every(id=>moss.installed[id]))el('p','Hold the two workshop handles together.');const drizzle=questEntries(s).find(q=>q.id===DRIZZLE_QUEST);if(drizzle){el('h3',drizzle.title);el('p',DRIZZLE_DESCRIPTION);el('p',drizzle.detail);}
  }
  }
 }

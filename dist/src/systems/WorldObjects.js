@@ -1,4 +1,5 @@
 import {encounterState} from '../combat/MushroomEncounter.js';
+import {drizzleInvited} from './DrizzleEncounter.js';
 import { MUSHROOM_GATE_REASON, abilityFeedback } from './Onboarding.js';
 import { InteractionSystem } from './InteractionSystem.js';
 import { pushCrate, overlaps } from './physics.js';
@@ -12,8 +13,8 @@ export class WorldObjects {
  constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
  status(id){return this.state.object(this.def.id,id);}
  doorOpen(o){return (!o.key||this.status(o.id).unlocked)&&(!o.lever||this.status(o.lever).on);}
- visible(o){if(o.id==='camp-record-box'){const f=this.state.quests.get('forgotten_camp_echoes').flags;return f.camp_record_box_discovered===true||f.camp_log_moved===true;}if(o.id==='hazel')return !hazelAccepted(this.state);if(o.id==='hazel-inside')return hazelAccepted(this.state);if(o.type==='quest-coin'){const q=this.state.quests.get('a_merchants_favor');return q.status==='active'&&!nibCoins(this.state).includes(o.id);}if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
- solids(){const campLog=this.def.id==='woodland'?this.def.props.find(p=>p.id==='camp-fallen-log'):null;return [...this.geometry.solids.filter(s=>!(campLog&&s.id==='camp-fallen-log')&&!(this.def.id==='woodland'&&s.id==='camp-record-box')&&!((s.id==='hazel'||s.id==='hazel-inside')&&!this.visible(s))&&!(this.def.mushroomEncounter&&s.id==='mushroom-barrier'&&encounterState(this.state).completed)),...(campLog?[{id:campLog.id,x:campLog.x,y:campLog.y,w:campLog.w,h:campLog.h}]:[]),...this.crates,...this.def.objects.filter(o=>(o.type==='breakable'&&!this.status(o.id).broken)||(o.type==='door'&&!this.doorOpen(o))),...(this.def.puzzle&&!this.state.area(this.def.id).solved?[this.def.puzzle.gate]:[])];}
+ visible(o){if(o.id==='drizzle')return !drizzleInvited(this.state);if(o.id==='drizzle-inside')return drizzleInvited(this.state);if(o.id==='camp-record-box'){const f=this.state.quests.get('forgotten_camp_echoes').flags;return f.camp_record_box_discovered===true||f.camp_log_moved===true;}if(o.id==='hazel')return !hazelAccepted(this.state);if(o.id==='hazel-inside')return hazelAccepted(this.state);if(o.type==='quest-coin'){const q=this.state.quests.get('a_merchants_favor');return q.status==='active'&&!nibCoins(this.state).includes(o.id);}if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
+ solids(){const campLog=this.def.id==='woodland'?this.def.props.find(p=>p.id==='camp-fallen-log'):null;return [...this.geometry.solids.filter(s=>!(campLog&&s.id==='camp-fallen-log')&&!(this.def.id==='woodland'&&s.id==='camp-record-box')&&!((s.id==='hazel'||s.id==='hazel-inside'||s.id==='drizzle'||s.id==='drizzle-inside')&&!this.visible(s))&&!(this.def.mushroomEncounter&&s.id==='mushroom-barrier'&&encounterState(this.state).completed)),...(campLog?[{id:campLog.id,x:campLog.x,y:campLog.y,w:campLog.w,h:campLog.h}]:[]),...this.crates,...this.def.objects.filter(o=>(o.type==='breakable'&&!this.status(o.id).broken)||(o.type==='door'&&!this.doorOpen(o))),...(this.def.puzzle&&!this.state.area(this.def.id).solved?[this.def.puzzle.gate]:[])];}
  register(){
   const shop=()=>({success:true,nibCounter:true});
   const add=(o,actions,extra={})=>this.registry.register({...o,source:o,range:85,available:()=>this.visible(o),actions,...extra});
@@ -41,6 +42,7 @@ export class WorldObjects {
    for(const [station,point] of (log?.stations??[]).entries()){const target={id:`camp-log-station-${station}`,x:point.x,y:point.y,w:44,h:38,range:75,priority:20,source:{id:`camp-log-station-${station}`},prompt:'Help move log',available:()=>Boolean(this.campCoop?.enabled()),actions:{interact:player=>this.campCoop?.confirm(player,station)??{success:false}}};this.registry.register(target);}
   }
   for(const portal of this.def.portals??[])if(portal.interactive)add(portal,{interact:()=>{
+   if(portal.id==='drizzle-entry'&&!drizzleInvited(this.state))return {success:true,feedback:'Speak to Drizzle before entering.'};
    if(portal.id==='hazel-entry'&&!hazelAccepted(this.state)&&this.state.area('hazel-treehouse').accessGranted!==true)return {success:true,hazelDoorAttempt:true};
    return {success:true,travel:portal.id};
   }},{prompt:portal.id==='hazel-entry'&&!hazelAccepted(this.state)&&this.state.area('hazel-treehouse').accessGranted!==true?'Inspect ladder':portal.label+' / both birds + interact',range:portal.id==='hazel-entry'?95:35});
@@ -55,6 +57,7 @@ export class WorldObjects {
    if(this.def.mushroomEncounter&&['mushroom','mushroom-barrier'].includes(o.id)){add(o,{interact:()=>({success:true,feedback:encounterState(this.state).completed?'YES! JUST GO!':o.id==='mushroom'?'Bring both birds closer. This mushroom is looking for an argument.':'Grumpy Mushroom guards this gate. Win the battle to pass.'})},{prompt:o.id==='mushroom'?'Talk to Grumpy Mushroom':'Mushroom Gate',range:110});continue;}
    if(o.id==='mushroom-barrier')add(o,{interact:()=>({success:false,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Locked gate · Developer Preview'});
    if(o.id==='mushroom'){add(o,{interact:()=>({success:true,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Talk · Developer Preview',range:110});continue;}
+   if(o.id==='drizzle'||o.id==='drizzle-inside'){add(o,{interact:()=>({success:true,drizzleGreeting:o.id==='drizzle'?'outside':'inside'})},{prompt:'Talk to Drizzle',range:90});continue;}
    if(o.id==='nib-inside'||o.id==='nib'){add(o,{interact:()=>({success:true,nibGreeting:true})},{prompt:'Talk to Nib',range:145});continue;}
    if(o.id==='hazel-inside'||o.id==='hazel'){add(o,{interact:()=>({success:true,hazelGreeting:o.id==='hazel'?'outside':'inside'})},{exclusive:true,prompt:'Talk to Hazel',range:90});continue;}
    if(o.type==='npc')add(o,{interact:()=>({success:true,...(o.message?{feedback:o.message}:{dialogue:dialogueFor(o.dialogue,this.state)})})},{prompt:'Talk',range:90});

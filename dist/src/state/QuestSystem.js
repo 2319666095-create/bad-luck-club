@@ -1,6 +1,10 @@
 export const RECEIPT_QUEST='damaged_receipt';
 export const HAZEL_LEAD='a_word_from_the_woods';
 export const HAZEL_QUEST='hazel_undelivered_letter';
+export const DRIZZLE_QUEST='drizzle_waterway';
+export const DRIZZLE_STAGES=Object.freeze({NOT_ACCEPTED:'not_accepted',INVESTIGATE:'investigate',FILL:'fill_basin',GATE:'operate_gate',RETURN:'return_to_drizzle',COMPLETED:'completed'});
+export const DRIZZLE_DESCRIPTION='Help Drizzle restore the natural water flow at Bramble Puddle.';
+export function drizzleQuestStage(state){const q=state.quests.records[DRIZZLE_QUEST];return q?.status==='completed'?DRIZZLE_STAGES.COMPLETED:q?.status==='active'?(q.flags.stage??DRIZZLE_STAGES.INVESTIGATE):DRIZZLE_STAGES.NOT_ACCEPTED;}
 export const CAMP_LEAD='hazel_forgotten_camp_lead';
 export const CAMP_ECHOES='forgotten_camp_echoes';
 export const campClueCount=q=>['camp_tent_investigated','camp_crates_investigated','camp_campfire_investigated'].filter(k=>q.flags[k]).length;
@@ -15,6 +19,7 @@ export function nibCoins(state){
 export function questEntries(state){
  return Object.entries(state.quests.records).filter(([,q])=>q.status==='active'||q.status==='completed').map(([id,q])=>{
   let title=id.replaceAll('_',' '),detail='';
+  if(id===DRIZZLE_QUEST){title='A Little Water Goes a Long Way';detail=({investigate:'Investigate the old waterway.',fill_basin:'Fill the stone basin.',operate_gate:'Operate the water gate together.',return_to_drizzle:'Return to Drizzle.'})[drizzleQuestStage(state)]??'Investigate the old waterway.';}
   if(id===HAZEL_LEAD){title='A Word from the Woods';detail='Visit Hazel at her treehouse.';}
   if(id===CAMP_LEAD){title='Where the Trail Ends';detail='Investigate the old camp in the western woods.';}
   if(id===CAMP_ECHOES){title='Echoes of the Forgotten';const f=q.flags;detail=!f.camp_investigation_dialogue_seen?`Investigate the abandoned campsite. (${campClueCount(q)}/3)`:!f.camp_log_intro_seen?'Investigate the fallen log.':!f.camp_log_moved?'Work together to move the fallen log.':!f.camp_record_box_opened||!f.camp_record_box_dialogue_seen?'Examine the old record box.':f.camp_marker_completion_dialogue_seen?'Return to the expedition record box.':f.camp_marker_base_discovered?'Clear the moss from the ancient trail marker.':f.camp_marker_inspected?'Examine the base of the ancient trail marker.':'Investigate the ancient trail marker.';}

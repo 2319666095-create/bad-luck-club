@@ -21,6 +21,7 @@ import { buildGeometry } from '../world/geometry.js';
 import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRenderer.js';
 import { gameState, input, ui, inputDiagnostics } from '../runtime.js';
 import { hazelAccepted } from '../state/QuestSystem.js';
+import {drizzleInvited,acceptDrizzleInvitation} from '../systems/DrizzleEncounter.js';
 import {compassReaction} from '../systems/HazelDelivery.js';
 import {discoverOverworldCamp} from '../world/ForgottenCamp.js';
 import {campNarrative,CampLogCooperation} from '../systems/CampInvestigation.js';
@@ -33,6 +34,7 @@ export class WorldScene extends Phaser.Scene {
  init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];}
  preload(){preloadChapterTerrain(this);preloadArt(this);}
  create(){
+  if(this.def.id==='drizzle-hut')acceptDrizzleInvitation(gameState);
   registerArt(this);
   const def=this.def;this.dialogueActors=def.id==='nib-shop'?{Nib:def.objects.find(o=>o.id==='nib-inside')}:{};this.mossLayout=['woodland','forgotten-camp'].includes(def.id)?this.cache.tilemap.get('ground-map-'+def.id)?.data:null;this.geometry=layoutGeometry(buildGeometry(def),this.mossLayout);this.areaState=gameState.area(def.id);gameState.visit(def.id);
   createPlaceholderBirds(this);this.renderer=new GreyboxRenderer(this,def,this.geometry);
@@ -65,6 +67,7 @@ export class WorldScene extends Phaser.Scene {
  }
  saveSession(){gameState.savePlayers(this.players);for(const c of this.crates)this.areaState.crates[c.id]={x:c.x,y:c.y};if(this.puzzle)this.areaState.solved=this.puzzle.solved;if(!this.def.battle){gameState.checkpoint={scene:this.def.id,entry:this.entry,positions:this.players.map(p=>({x:p.x,y:p.y}))};saveLocal(gameState);}}
  travel(portal){
+  if(portal.id==='drizzle-entry'&&!drizzleInvited(gameState))return;
   if(this.transitioning)return;this.transitioning=true;this.saveSession();stopPlayers(this.players);input.clear(true);
   this.cardSystem?.close();const fade=this.def.tutorial||portal.target==='registration',start=()=>this.scene.start(portal.target,{entry:portal.entry,forestPreview:this.previewSession,fadeArrival:fade});
   if(fade){this.cameras.main.once('camerafadeoutcomplete',start);this.cameras.main.fadeOut(250,0,0,0);}else start();
@@ -80,7 +83,7 @@ export class WorldScene extends Phaser.Scene {
   if(this.def.id==='woodland'){const story=campNarrative(gameState,this.players,message=>ui.notify(message));if(story&&ui.startDialogue(story,0)){stopPlayers(this.players);return;}}
   const candidateDoor=this.transitions.readyDoor(this.players);
   const hazelAccess=gameState.area('hazel-treehouse').accessGranted===true||hazelAccepted(gameState);
-  const readyDoor=candidateDoor?.id==='hazel-entry'&&!hazelAccess?null:candidateDoor;
+  const readyDoor=(candidateDoor?.id==='hazel-entry'&&!hazelAccess)||(candidateDoor?.id==='drizzle-entry'&&!drizzleInvited(gameState))?null:candidateDoor;
   if(readyDoor&&frame.players.some(cmd=>cmd.interact)){const portal=this.transitions.request(readyDoor.id,this.players);if(portal){this.travel(portal);return;}}
   if(['woodland','nib-shop'].includes(this.def.id)){
    const shop=shopState(gameState),quest=gameState.quests.get(NIB_QUEST),nib=this.def.objects.find(o=>o.id==='nib');
