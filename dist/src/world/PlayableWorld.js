@@ -50,6 +50,7 @@ export function createWoodland() {
  const spawn = onOverview(650, 702);
  entries.developerCrossroads = pair(spawn.x, spawn.y);
  entries.developerMushroom = [{x: 2755, y: 4490}, {x: 2845, y: 4490}];
+ entries.developerDrizzle = [{x: 5051, y: 1831}, {x: 5141, y: 1831}];
  return {
   ...base, trails, props:[...props,...OVERWORLD_CAMP_PROPS,OVERWORLD_CAMP_RECORD_BOX], entries, wildlife: [], foliage: [],
   visualPaths: trails.map(route => route.points.map(([x, y]) => [x * 80, y * 80])),
