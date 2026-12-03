@@ -6,7 +6,22 @@ globalThis.document={createElement:node};
 const tracker=node('aside'),registry=new ReminderRegistry(),reminder=new BadLuckReminder(tracker,registry);
 const state={quests:{records:{test:{status:'active',flags:{stage:true}}}},areas:{},players:[{combatMisfortune:0},{combatMisfortune:0}]};
 const ui={state,sessionMode:'normal',def:{id:'test-room'},scene:{players:[]},paused:false,dialogue:{active:false}};
-assert.equal(reminderRegistry.stages.size,0);
+assert.equal(reminderRegistry.stages.size,1);
+{
+ const hazel={status:'active',flags:{mailCompleted:true,mailDiscoverySeen:true}};
+ const productionState={quests:{records:{hazel_undelivered_letter:hazel}},players:[{combatMisfortune:0},{combatMisfortune:0}]};
+ const productionUI={...ui,state:productionState,def:{id:'hazel-treehouse'}};
+ const production=new BadLuckReminder(node('aside'));
+ assert.equal(production.render(productionUI),true);assert.equal(production.hint.textContent,REMINDER_PREVIEW_HINT);assert.equal(production.reassurance.textContent,'Of course, solving things the usual way is just as valid, with no penalties or reduced rewards.');
+ for(const values of [[15,0],[0,15],[15,15]]){productionState.players.forEach((p,i)=>p.combatMisfortune=values[i]);assert.equal(production.render(productionUI),true);}
+ for(const [flag,blocked] of [['mailCompleted',false],['mailDiscoverySeen',false],['routeCompleted',true],['watermarkRevealed',true]]){const old=hazel.flags[flag];hazel.flags[flag]=blocked;assert.equal(production.render(productionUI),false);hazel.flags[flag]=old;assert.equal(production.render(productionUI),true);}
+ hazel.status='completed';assert.equal(production.render(productionUI),false);hazel.status='active';
+ for(const scene of ['woodland','nib-shop','forgotten-camp']){productionUI.def.id=scene;assert.equal(production.render(productionUI),false);}productionUI.def.id='hazel-treehouse';assert.equal(production.render(productionUI),true);
+ for(const panel of ['route','mail']){productionUI[panel]={active:true};assert.equal(production.render(productionUI),false);productionUI[panel].active=false;assert.equal(production.render(productionUI),true);}
+ const restored=new BadLuckReminder(node('aside'));assert.equal(restored.render({...productionUI,state:JSON.parse(JSON.stringify(productionState))}),true);
+ hazel.flags.watermarkRevealed=true;assert.equal(restored.render({...productionUI,state:JSON.parse(JSON.stringify(productionState))}),false);
+ assert.equal(production.render({...productionUI,state:{quests:{records:{other:{status:'active',flags:{mailCompleted:true,mailDiscoverySeen:true}}}}}}),false);
+}
 const spec={id:'test-stage',questId:'test',sceneId:'test-room',isStageActive:f=>f.stage};
 assert.equal(registry.register(spec),false);assert.equal(registry.register({...spec,implemented:true}),true);assert.equal(registry.register({...spec,implemented:true}),false);
 const before=JSON.stringify(state);assert.equal(reminder.render(ui),true);assert.equal(reminder.hint.textContent,REMINDER_DEFAULT);assert.equal(JSON.stringify(state),before);
