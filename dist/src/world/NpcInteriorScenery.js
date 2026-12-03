@@ -16,6 +16,7 @@ function windowView(g,x,y,w=120,h=80,rain=false){
 }
 export function drawNpcRoom(scene,def,geometry){
  const hut=def.id==='drizzle-hut',shop=def.id==='nib-shop',floor=scene.add.graphics().setDepth(-10000);
+ if(hut){floor.destroy();return;}
  if(!scene.chapterTerrain){floor.fillStyle(hut?0x4e7377:shop?0x5e6860:0x4e7164);floor.fillRect(0,0,geometry.width,geometry.height);}
  const colors=hut?[0xbac8bb,0xc7cfc0,0xb2c5bb]:shop?[0xd5bb94,0xdcc8a6,0xcdbb9d]:[0xc7bd9c,0xd3c9a8,0xb9c4a6];
  for(const cell of geometry.cells){const [cx,cy]=cell.split(',').map(Number),x=cx*80,y=cy*80;
@@ -43,6 +44,15 @@ export function drawNpcRoom(scene,def,geometry){
  else{poly(rug,[[300,290],[463,294],[459,408],[304,403]],0xba8d78);line(rug,312,390,449,394,0xe1cbae,3);}
 }
 export function drawNpcProp(scene,p){
+ const artByKind={tea:'drizzle_tea_table',chair:'drizzle_chair',pantry:'drizzle_shelf',rainwear:'drizzle_coat_rack',crate:'drizzle_storage_chest'};
+ if(p.id?.startsWith('drizzle-')&&artByKind[p.kind]){
+  const sizes={tea:[150,132],chair:[100,118],pantry:[155,170],rainwear:[92,145],crate:[118,112]};
+  const [w,h]=sizes[p.kind],anchorY=p.y+p.h/2;
+  const art=scene.add.image(p.x,anchorY,artByKind[p.kind]).setOrigin(.5,1).setDisplaySize(w,h).setDepth(anchorY);
+  const sh=scene.add.graphics().setDepth(-600);sh.fillStyle(0x294b4c,.14).fillEllipse(p.x,anchorY-2,p.w+10,p.h*.52);
+  scene.renderLayers.track('Drizzle furniture',art);scene.renderLayers.track('Drizzle furniture shadows',sh);
+  return [{g:art,o:{...p,visualHeight:h}},{g:sh,o:{...p,visualHeight:0}}];
+ }
  if(['chair','crate'].includes(p.kind))return drawInteriorProp(scene,p);
  const g=scene.add.graphics().setDepth(p.y+p.h/2),x=p.x,y=p.y,l=x-p.w/2,b=y+p.h/2;
  const shadow=scene.add.graphics().setDepth(-600);shadow.fillStyle(0x294b4c,.17);shadow.fillEllipse(x+5,y+5,p.w+12,p.h*.8);

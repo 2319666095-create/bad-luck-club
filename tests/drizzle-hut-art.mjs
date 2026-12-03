@@ -24,7 +24,7 @@ const scene={def:d,textures:{exists:()=>true},add:{image(x,y,key){const a={x,y,k
 drawMossLayout(scene,{...map,layers:[{...layer,objects:[hut]}]});
 assert.equal(made.length,2);
 assert.deepEqual([made[0].x,made[0].y,made[0].key,made[0].size,made[0].origin,made[0].depth],[4880,1695,'drizzle-hut-creek',[320,186.33],[.5,1],1690]);
-assert.deepEqual([made[1].x,made[1].y,made[1].key,made[1].size,made[1].origin,made[1].depth],[5105,1720,'drizzle-hut-exterior',[288,240],[.5,1],1720]);
+assert.deepEqual([made[1].x,made[1].y,made[1].key,made[1].size,made[1].origin,made[1].depth],[5105,1720,'drizzle-hut-exterior',[360,300],[.5,1],1720]);
 const birds=[{x:5051,y:1831,...PLAYER_SIZE},{x:5141,y:1831,...PLAYER_SIZE}];
 assert(birds.every(b=>canOccupy(b,g.solids)));
 assert(canOccupy({x:5198,y:1745,...PLAYER_SIZE},g.solids),'Drizzle remains reachable from the north side');
