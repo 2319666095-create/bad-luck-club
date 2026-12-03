@@ -28,3 +28,10 @@
 .route-end img{display:block;width:68px;height:46px;object-fit:contain;pointer-events:none}
 .route-end b{font-weight:bold;text-shadow:0 1px 2px #fff3d7,0 0 3px #fff3d7}
 .route-tile>svg{overflow:hidden}
+.route-direction-diagram{position:relative;width:146px;height:140px;margin:4px auto 0;color:#695640;font-family:"Patrick Hand",cursive;font-size:13px;font-weight:bold;line-height:1}
+.route-direction-diagram svg{position:absolute;left:17px;top:14px;width:112px;height:112px;overflow:visible}
+.route-direction-diagram .diagram-direction{position:absolute;z-index:1;text-shadow:0 1px 2px #f8ebcf,0 0 3px #f8ebcf}
+.route-direction-diagram .north{left:50%;top:0;transform:translateX(-50%)}
+.route-direction-diagram .east{right:0;top:50%;transform:translateY(-50%)}
+.route-direction-diagram .south{left:50%;bottom:0;transform:translateX(-50%)}
+.route-direction-diagram .west{left:0;top:50%;transform:translateY(-50%)}
