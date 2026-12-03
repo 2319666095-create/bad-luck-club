@@ -25,8 +25,8 @@ export function drawMossLayout(scene,map){
   if(!layer.visible||layer.type==='tilelayer'||layerProps.runtimeRender===false)continue;
   captureLayer(scene,`Tiled / ${map.layers.some(l=>l.name==='Terrain')?'Moss':'Woodland'} / ${layer.name}`,()=>{
   if(scene.def?.id==='woodland'&&layer.name==='Western landmarks'&&scene.textures.exists('drizzle-hut-creek')){
-   // Creek sits just west of the hut; its lower edge stops before the shared entrance path.
-   scene.add.image(4840,1780,'drizzle-hut-creek').setOrigin(.5,1).setDisplaySize(320,186.33).setDepth(1690);
+   // Creek's upper-right pool now meets the wheel outlet while staying clear of the south door path.
+   scene.add.image(4880,1695,'drizzle-hut-creek').setOrigin(.5,1).setDisplaySize(320,186.33).setDepth(1690);
   }
   if(layer.type==='imagelayer'){
    const {texture,worldWidth,worldHeight}=layerProps;
