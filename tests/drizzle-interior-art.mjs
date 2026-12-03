@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {preloadChapterTerrain,drawChapterTerrain} from '../dist/src/world/ChapterTerrain.js';
-import {drawNpcProp} from '../dist/src/world/NpcInteriorScenery.js';
+import {drawNpcProp,drawNpcPortal} from '../dist/src/world/NpcInteriorScenery.js';
 import {NPC_INTERIORS} from '../dist/src/world/NpcInteriors.js';
+import {CameraController} from '../dist/src/systems/CameraController.js';
 
 const names=['drizzle_hut_interior','drizzle_tea_table','drizzle_chair','drizzle_shelf','drizzle_coat_rack','drizzle_storage_chest'];
 const requested=[];
@@ -14,7 +15,8 @@ const scene={def:{id:'drizzle-hut'},add:{image(x,y,key){const image={x,y,key,set
 assert.equal(drawChapterTerrain(scene),true);
 assert.deepEqual([images[0].x,images[0].y,images[0].key,images[0].origin,images[0].size,images[0].depth],[0,0,'drizzle_hut_interior',[0],[960,880],-10000]);
 
-const drawScene={add:{image(x,y,key){const image={x,y,key,setOrigin(...v){this.origin=v;return this},setDisplaySize(...v){this.size=v;return this},setDepth(v){this.depth=v;return this}};images.push(image);return image},graphics(){return {setDepth(){return this},fillStyle(){return this},fillEllipse(){return this}}}},renderLayers:{track(){}}};
+const shadows=[];
+const drawScene={add:{image(x,y,key){const image={x,y,key,setOrigin(...v){this.origin=v;return this},setDisplaySize(...v){this.size=v;return this},setDepth(v){this.depth=v;return this}};images.push(image);return image},graphics(){const g={setDepth(v){this.depth=v;return this},fillStyle(){return this},fillEllipse(...v){this.ellipse=v;return this}};shadows.push(g);return g}},renderLayers:{track(){}}};
 const interior=NPC_INTERIORS.find(s=>s.id==='drizzle-hut');
 assert.deepEqual(interior.props.map(p=>[p.id,p.x,p.y,p.w,p.h]),[
  ['drizzle-tea',340,360,100,65],['drizzle-chair',250,440,55,60],['drizzle-shelf',680,240,120,60],
@@ -34,7 +36,18 @@ for(const [id,key,size] of expected){
  assert.deepEqual(image.origin,[.5,1]);
  assert.equal(image.x,prop.x);
  assert.equal(image.y,prop.y+prop.h/2,'art is bottom-center anchored at the existing collision footprint');
+ const shadow=shadows.at(-1),anchorY=prop.y+prop.h/2;
+ assert.equal(shadow.depth,anchorY-1);
+ assert.equal(shadow.ellipse[1],anchorY-1);
+ assert.equal(shadow.ellipse[3],id==='drizzle-chair'?10:id==='drizzle-chest'?12:14);
 }
+assert.deepEqual(drawNpcPortal(drawScene,interior.portals[0]),[],'the approved background supplies the doorway; no old procedural door is drawn over it');
+
+const camera={setBounds(){},setZoom(v){this.zoom=v},centerOn(x,y){this.center=[x,y]},setScroll(){}};
+const cameraScene={def:{id:'drizzle-hut'},world:{width:960,height:880},scale:{width:1440,height:900,on(){}},cameras:{main:camera},events:{once(){}}};
+new CameraController(cameraScene,cameraScene.world,[{x:435,y:550},{x:525,y:550}]);
+assert.equal(camera.zoom,Math.min(1440/960,900/880),'the room camera fits the full interior like Nib and Hazel');
+assert.deepEqual(camera.center,[480,440]);
 
 const dimensions={drizzle_hut_interior:[960,880],drizzle_tea_table:[512,512],drizzle_chair:[256,256],drizzle_shelf:[512,512],drizzle_coat_rack:[256,256],drizzle_storage_chest:[256,256]};
 for(const [name,[width,height]] of Object.entries(dimensions)){

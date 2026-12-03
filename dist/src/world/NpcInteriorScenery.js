@@ -49,7 +49,8 @@ export function drawNpcProp(scene,p){
   const sizes={tea:[150,132],chair:[100,118],pantry:[155,170],rainwear:[92,145],crate:[118,112]};
   const [w,h]=sizes[p.kind],anchorY=p.y+p.h/2;
   const art=scene.add.image(p.x,anchorY,artByKind[p.kind]).setOrigin(.5,1).setDisplaySize(w,h).setDepth(anchorY);
-  const sh=scene.add.graphics().setDepth(-600);sh.fillStyle(0x294b4c,.14).fillEllipse(p.x,anchorY-2,p.w+10,p.h*.52);
+  const shadowWidth=Math.max(p.w+12,w*.78),shadowHeight=p.kind==='chair'?10:p.kind==='crate'?12:14;
+  const sh=scene.add.graphics().setDepth(anchorY-1);sh.fillStyle(0x294b4c,.22).fillEllipse(p.x,anchorY-1,shadowWidth,shadowHeight);
   scene.renderLayers.track('Drizzle furniture',art);scene.renderLayers.track('Drizzle furniture shadows',sh);
   return [{g:art,o:{...p,visualHeight:h}},{g:sh,o:{...p,visualHeight:0}}];
  }
@@ -104,6 +105,7 @@ export function drawNpcProp(scene,p){
  return [{g,o:{...p}}];
 }
 export function drawNpcPortal(scene,p){
+ if(p.id==='drizzle-exit')return [];
  if(p.id!=='hazel-exit')return [drawDoor(scene,{...p,y:p.y-10})];
  const floor=scene.add.graphics().setDepth(-650);poly(floor,[[p.x-63,p.y+24],[p.x+63,p.y+24],[p.x+60,p.y-37],[p.x-57,p.y-40]],0x3f6258);
  const g=scene.add.graphics().setDepth(p.y+43);ladder(g,p.x,p.y+30,98,80);for(const dx of [-66,66]){line(g,p.x+dx,p.y+24,p.x+dx,p.y-93,0xd8c89c,3);oval(g,p.x+dx,p.y-90,13,13,0x9c8e65);}
