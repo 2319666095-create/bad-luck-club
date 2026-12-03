@@ -12,7 +12,7 @@ assert.equal(reminderRegistry.stages.size,1);
  const productionState={quests:{records:{hazel_undelivered_letter:hazel}},players:[{combatMisfortune:0},{combatMisfortune:0}]};
  const productionUI={...ui,state:productionState,def:{id:'hazel-treehouse'}};
  const production=new BadLuckReminder(node('aside'));
- assert.equal(production.render(productionUI),true);assert.equal(production.hint.textContent,REMINDER_PREVIEW_HINT);assert.equal(production.reassurance.textContent,'Of course, solving things the usual way is just as valid, with no penalties or reduced rewards.');
+ assert.equal(production.render(productionUI),true);assert.equal(production.hint.textContent,REMINDER_PREVIEW_HINT);assert.equal(production.reassurance.textContent,REMINDER_REASSURANCE);
  for(const values of [[15,0],[0,15],[15,15]]){productionState.players.forEach((p,i)=>p.combatMisfortune=values[i]);assert.equal(production.render(productionUI),true);}
  for(const [flag,blocked] of [['mailCompleted',false],['mailDiscoverySeen',false],['routeCompleted',true],['watermarkRevealed',true]]){const old=hazel.flags[flag];hazel.flags[flag]=blocked;assert.equal(production.render(productionUI),false);hazel.flags[flag]=old;assert.equal(production.render(productionUI),true);}
  hazel.status='completed';assert.equal(production.render(productionUI),false);hazel.status='active';

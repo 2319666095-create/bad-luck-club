@@ -7,7 +7,6 @@ export const REMINDER_DEFAULT='Sometimes a little bad luck can lead to unexpecte
 export const REMINDER_REASSURANCE='【optional】Same rewards either way.';
 export const REMINDER_PREVIEW_HINT='Not everything is revealed under perfect conditions. A little rain might tell a different story.';
 export const REMINDER_ART='/assets/portraits/raincloud-reminder.png';
-export const HAZEL_REASSURANCE='Of course, solving things the usual way is just as valid, with no penalties or reduced rewards.';
 
 // Production reminders are registered only for implemented optional interactions.
 export class ReminderRegistry {
@@ -51,8 +50,6 @@ export class BadLuckReminder {
   const context={mode:ui.sessionMode,sceneId:ui.def?.id};
   const dev=canPreviewReminder(context);if(!dev)this.preview=null;
   const hint=dev&&this.preview?(this.preview==='contextual'?REMINDER_PREVIEW_HINT:REMINDER_DEFAULT):this.registry.resolve(ui.state,context.sceneId);
-  const reassurance=context.sceneId==='hazel-treehouse'&&hint===REMINDER_PREVIEW_HINT?HAZEL_REASSURANCE:REMINDER_REASSURANCE;
-  if(this.reassurance.textContent!==reassurance)this.reassurance.textContent=reassurance;
   this.root.hidden=!hint||reminderBlocked(ui);if(!this.root.hidden&&this.hint.textContent!==hint)this.hint.textContent=hint;
   return !this.root.hidden;
  }
