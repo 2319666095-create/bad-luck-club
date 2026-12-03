@@ -30,6 +30,6 @@ export class HazelRoutePanel extends HazelMailPanel{
   const key=source==='keyboard:1'?'L / Right Shift':source==='keyboard:0'?'Q / J':'X';
   // Compare authored markup, not browser-serialized SVG/HTML: serialization
   // expands self-closing SVG paths and would restart the reveal every frame.
-  let visible=html.replace(/\[(?:Right Shift|Q) \/ X\] Rotate/,'['+key+'] Rotate');if(hasWatermark)visible=visible.replace('<div class="mail-columns">','<div class="route-layout"><div class="route-player-panel"><div class="mail-columns">').replace('</div><footer>','</div></div>'+referenceMap()+'</div><footer>');this.setMarkup(visible);
+  let visible=html.replace(/\[(?:Right Shift|Q) \/ X\] Rotate/,'['+key+'] Rotate');if(hasWatermark)visible=visible.replace('<div class="mail-columns">','<div class="route-layout"><div class="route-player-panel"><div class="mail-columns route-player-columns">').replace('</div><footer>','</div></div>'+referenceMap()+'</div><footer>');this.setMarkup(visible);
  }
 }
