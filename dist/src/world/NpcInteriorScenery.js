@@ -16,26 +16,7 @@ function windowView(g,x,y,w=120,h=80,rain=false){
 }
 export function drawNpcRoom(scene,def,geometry){
  const hut=def.id==='drizzle-hut',shop=def.id==='nib-shop',floor=scene.add.graphics().setDepth(-10000);
- if(hut){
-  // Layout guide: floor edges coincide with the walkable rectangle.
-  floor.fillStyle(0x34423e).fillRect(0,0,1440,810);
-  floor.fillStyle(0x8f5d38).fillRect(100,20,1240,140);
-  floor.fillStyle(0xac794e).fillRect(160,160,1120,560);
-  for(let y=160;y<720;y+=40){
-   floor.fillStyle(y%80===0?0xb98758:0xb17c50).fillRect(160,y,1120,39);
-   line(floor,160,y,1280,y,0x805330,1,.55);
-   for(let x=160+(y%80===0?140:0);x<1280;x+=280)line(floor,x,y,x,y+39,0x805330,1,.4);
-  }
-  floor.fillStyle(0x68472f).fillRect(100,160,60,560).fillRect(1280,160,60,560);
-  floor.fillStyle(0x68472f).fillRect(100,720,520,60).fillRect(820,720,520,60);
-  floor.fillStyle(0xc49a63).fillRect(620,720,200,55);
-  floor.fillStyle(0xc9b78b).fillRoundedRect(505,400,430,210,24);
-  floor.fillStyle(0x659698).fillRoundedRect(515,410,410,190,20);
-  floor.fillStyle(0x4c7778).fillRoundedRect(660,680,120,40,6);
-  windowView(floor,720,140,170,105);
-  scene.renderLayers.track('Drizzle / temporary widescreen shell',floor);
-  return;
- }
+ if(hut){floor.destroy();return;}
  if(!scene.chapterTerrain){floor.fillStyle(hut?0x4e7377:shop?0x5e6860:0x4e7164);floor.fillRect(0,0,geometry.width,geometry.height);}
  const colors=hut?[0xbac8bb,0xc7cfc0,0xb2c5bb]:shop?[0xd5bb94,0xdcc8a6,0xcdbb9d]:[0xc7bd9c,0xd3c9a8,0xb9c4a6];
  for(const cell of geometry.cells){const [cx,cy]=cell.split(',').map(Number),x=cx*80,y=cy*80;
@@ -63,6 +44,7 @@ export function drawNpcRoom(scene,def,geometry){
  else{poly(rug,[[300,290],[463,294],[459,408],[304,403]],0xba8d78);line(rug,312,390,449,394,0xe1cbae,3);}
 }
 export function drawNpcProp(scene,p){
+ if(p.bakedArt)return [];
  const artByKind={tea:'drizzle_tea_table',chair:'drizzle_chair',pantry:'drizzle_shelf',rainwear:'drizzle_coat_rack',crate:'drizzle_storage_chest'};
  if(p.id?.startsWith('drizzle-')&&artByKind[p.kind]){
   // Square PNG canvases: uniform scale avoids distorting the painted furniture.

@@ -14,15 +14,16 @@ export const NPC_INTERIORS=[
 // Drizzle uses a standalone widescreen room, with the same 80-unit collision grid.
 const drizzleRoom=NPC_INTERIORS.find(d=>d.id==='drizzle-hut');
 Object.assign(drizzleRoom,{
- cols:18,rows:11,worldHeight:810,rooms:[[2,2,14,7]],
- entries:{forest:pair(720,590)},
- portals:[{...drizzleRoom.portals[0],x:720,y:680}],
- props:drizzleRoom.props.map((prop,i)=>({...prop,...[
-  {x:380,y:365,w:125,h:65},{x:245,y:470,w:70,h:55},
-  {x:1160,y:195,w:140,h:55},{x:235,y:205,w:72,h:48},
-  {x:1170,y:495,w:102,h:55}
+ cols:18,rows:11,worldHeight:810,rooms:[[2,3,14,6]],
+ floorBounds:{left:145,right:1295,top:265,bottom:750},
+ entries:{forest:pair(720,670)},
+ portals:[{...drizzleRoom.portals[0],x:720,y:720}],
+ props:drizzleRoom.props.map((prop,i)=>({...prop,decorative:true,...[
+  {x:300,y:410,w:125,h:60},{x:220,y:490,w:72,h:48},
+  {x:1157,y:267,w:174,h:44,bakedArt:true},{x:210,y:294,w:75,h:48},
+  {x:1195,y:530,w:104,h:48}
  ][i]})),
- objects:[{...drizzleRoom.objects[0],x:930,y:330}]
+ objects:[{...drizzleRoom.objects[0],x:925,y:355}]
 });
 // Approved painting: 1672 x 941, fitted proportionally into the 1360 x 800 room.
 // Keep the existing interaction IDs and map collision aligned with the furniture.

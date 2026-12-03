@@ -18,6 +18,7 @@ export class WorldObjects {
   const shop=()=>({success:true,nibCounter:true});
   const add=(o,actions,extra={})=>this.registry.register({...o,source:o,range:85,available:()=>this.visible(o),actions,...extra});
   for(const p of this.def.props){
+   if(this.def.id==='drizzle-hut'&&p.decorative)continue;
    if(this.def.id==='woodland'&&p.id===CAMP_MARKER){
     const stage=()=>markerStage(this.state),base=()=>['base','clear'].includes(stage());
     add(p,{interact:()=>({success:true,campInspect:CAMP_MARKER})},{prompt:'Inspect',exclusive:true,range:95,available:()=>!base()});

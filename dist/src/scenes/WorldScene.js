@@ -89,7 +89,7 @@ export class WorldScene extends Phaser.Scene {
    const inside=first&&this.def.id==='nib-shop';
    if(outside||inside){ui.handleResult({nibGreeting:true},this.players[0]);stopPlayers(this.players);return;}
   }
-  this.players.forEach((p,i)=>{p.render(time,p.moving);const target=this.worldObjects.target(p);p.prompt.setText(readyDoor?`[${input.icon(i,'confirm')}] Enter together`:target?`[${input.icon(i,'confirm')}] ${promptLabel(target)}`:'').setVisible(Boolean(readyDoor||target));});
+  this.players.forEach((p,i)=>{p.render(time,p.moving);const target=this.worldObjects.target(p);p.prompt.setText(readyDoor?`[${input.icon(i,'confirm')}] ${readyDoor.id==='drizzle-exit'?'Exit':'Enter together'}`:target?`[${input.icon(i,'confirm')}] ${promptLabel(target)}`:'').setVisible(Boolean(readyDoor||target));});
   for(let i=0;i<this.players.length;i++){
    const p=this.players[i],cmd=frame.players[i];if(cmd.special&&this.cardSystem){if(time>=this.elementReady[i]){this.elementReady[i]=time+4000;this.cardSystem.element(i,p.facing);}continue;}if(cmd.peck||cmd.interact||cmd.special){if(cmd.peck&&!this.def.review)p.peckFlashUntil=time+140;const result=this.worldObjects.act(p,cmd.special?'special':cmd.peck?'peck':'interact',time/1000);if(result.target)p.interactions++;if(result.travel){const portal=this.transitions.request(result.travel,this.players);if(portal){this.travel(portal);return;}ui.say(`Bring BOTH birds into the entrance, then [${input.icon(i,'confirm')}].`);}else ui.handleResult(result,p);if(ui.paused){stopPlayers(this.players);this.players.forEach(v=>v.prompt.setVisible(false));break;}}
   }

@@ -9,6 +9,7 @@ export function dialogueMode(definition){
 }
 export function statusValues(player,battleBird){return {hp:Math.max(0,Math.min(5,battleBird?.hp??player.hp??5)),fortune:Math.max(0,Math.min(15,battleBird?.misfortune??player.combatMisfortune??0))};}
 export function promptLabel(target){
+ if(target?.source?.id==='drizzle-exit')return 'Exit';
  const text=target?.prompt??'';
  if(text==='Read Expedition Journal')return text;
  if(/open record box/i.test(text))return 'Open Record Box';

@@ -23,5 +23,9 @@ export function buildGeometry(def) {
    if(!blocked&&start>=0){walls.push({x:(start+x)*TILE/2,y:(y+.5)*TILE,w:(x-start)*TILE,h:TILE});start=-1;}
   }
  }
+ if(def.floorBounds){
+  const {left,right,top,bottom}=def.floorBounds,w=def.cols*TILE,h=def.worldHeight??def.rows*TILE;
+  walls.splice(0,walls.length,{x:w/2,y:top/2,w,h:top},{x:w/2,y:(bottom+h)/2,w,h:h-bottom},{x:left/2,y:(top+bottom)/2,w:left,h:bottom-top},{x:(right+w)/2,y:(top+bottom)/2,w:w-right,h:bottom-top});
+ }
  return {cells,walls,width:def.cols*TILE,height:def.worldHeight??def.rows*TILE,solids:[...walls,...def.props.filter(p=>p.solid!==false).map(p=>({id:p.id,x:p.x,y:p.y,w:p.w,h:p.h})),...(def.objects??[]).filter(o=>o.solid).map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h}))]};
 }
