@@ -27,6 +27,7 @@ import {campNarrative,CampLogCooperation} from '../systems/CampInvestigation.js'
 import {PersonalRainclouds} from '../world/PersonalRaincloud.js';
 import {attachRaincloudTestFlower} from '../world/RaincloudTestFlower.js';
 import {attachOfficialRaincloud} from '../world/OfficialRaincloudScene.js';
+import {attachHazelWatermark} from '../world/HazelWatermark.js';
 export class WorldScene extends Phaser.Scene {
  constructor(def){super(def.id);this.def=def;}
  init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];}
@@ -48,6 +49,7 @@ export class WorldScene extends Phaser.Scene {
   this.personalRainclouds=new PersonalRainclouds(this,gameState,this.players);
   this.raincloudTestFlower=attachRaincloudTestFlower(this,ui);
   this.officialRaincloudTutorial=attachOfficialRaincloud(this,ui,gameState);
+  this.hazelWatermark=attachHazelWatermark(this,ui,gameState);
   if(def.id==='woodland'){this.add.text(2800,3980,'DEVELOPER PREVIEW RETURN · BOTH BIRDS',{fontSize:'17px',color:'#f3df9b',backgroundColor:'#263529'}).setOrigin(.5).setDepth(8000).setVisible(Boolean(this.previewSession));}
   if(this.fadeArrival)this.cameras.main.fadeIn(250,0,0,0);
   document.getElementById('game').focus({preventScroll:true});

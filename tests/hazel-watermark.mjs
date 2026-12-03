@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {GameState} from '../dist/src/state/GameState.js';
+import {HAZEL_QUEST} from '../dist/src/state/QuestSystem.js';
+import {saveLocal,loadLocal} from '../dist/src/state/LocalSave.js';
+import {attachHazelWatermark,watermarkAvailable,WATERMARK_POINT,WATERMARK_TEXT} from '../dist/src/world/HazelWatermark.js';
+import {hasPersonalRaincloud} from '../dist/src/world/PersonalRaincloud.js';
+import {HazelRoute,validRoute} from '../dist/src/systems/HazelRoute.js';
+import {HazelMail} from '../dist/src/systems/HazelMail.js';
+import {HazelRoutePanel} from '../dist/src/ui/HazelRoutePanel.js';
+import {grantHazelRewards,finishHazelDelivery} from '../dist/src/systems/HazelDelivery.js';
+
+function setup(flags={mailCompleted:true,mailDiscoverySeen:true}){
+ const state=new GameState();state.quests.activate(HAZEL_QUEST);Object.assign(state.quests.get(HAZEL_QUEST).flags,flags);
+ const data=new Map(),storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)};
+ const graphics={rects:0,setDepth(){return this},clear(){this.rects=0;return this},fillStyle(){return this},fillRect(){this.rects++;return this},destroy(){this.dead=true}};
+ const scene={def:{id:'hazel-treehouse'},events:new EventEmitter(),add:{graphics:()=>graphics},players:[0,1].map(index=>({index,x:720,y:296})),personalRainclouds:{isActive:i=>hasPersonalRaincloud(state.players[i])}};
+ let saves=0,renders=0;const ui={paused:false,dialogue:{active:false},route:{active:true,render(){renders++}}};
+ const attach=()=>attachHazelWatermark(scene,ui,state,()=>{saves++;return saveLocal(state,storage)});
+ const session=attach(),tick=n=>{for(let i=0;i<n;i++)scene.events.emit('postupdate',i*100,100)};
+ return {state,storage,scene,graphics,ui,session,tick,attach,counts:()=>[saves,renders]};
+}
+assert.deepEqual(WATERMARK_POINT,{x:695,y:296,radius:60,duration:3});
+for(const owners of [[0],[1],[0,1]]){
+ const t=setup();const f=t.state.quests.get(HAZEL_QUEST).flags;
+ t.tick(40);assert.equal(t.session.model.elapsed,0);assert.equal(t.graphics.rects,0);
+ owners.forEach(i=>t.state.players[i].combatMisfortune=15);
+ t.tick(20);assert.equal(t.graphics.rects,2);assert.ok(!f.watermarkRevealed);
+ t.scene.players.forEach(p=>p.x=756);t.tick(1);assert.equal(t.session.model.elapsed,0);assert.equal(t.graphics.rects,0);
+ t.scene.players.forEach(p=>p.x=720);
+ for(const blocker of ['paused','dialogue','transitioning']){t.tick(10);if(blocker==='dialogue')t.ui.dialogue.active=true;else if(blocker==='paused')t.ui.paused=true;else t.scene.transitioning=true;t.tick(40);assert.equal(t.session.model.elapsed,0);assert.equal(t.graphics.rects,0);t.ui.paused=false;t.ui.dialogue.active=false;t.scene.transitioning=false;}
+ t.tick(29);assert.ok(!f.watermarkRevealed);t.tick(1);assert.equal(f.watermarkRevealed,true);assert.equal(t.graphics.rects,0);assert.deepEqual(t.counts(),[1,1]);t.tick(50);assert.deepEqual(t.counts(),[1,1]);
+ assert.deepEqual(t.state.players.map(p=>p.combatMisfortune),[0,1].map(i=>owners.includes(i)?15:0));
+ const loaded=new GameState();assert.equal(loadLocal(loaded,t.storage),true);assert.equal(loaded.quests.get(HAZEL_QUEST).flags.watermarkRevealed,true);assert.equal(watermarkAvailable(loaded,'hazel-treehouse'),false);
+ t.scene.events.emit('shutdown');assert.equal(t.graphics.dead,true);assert.equal(t.scene.events.listenerCount('postupdate'),0);t.attach();t.tick(40);assert.deepEqual(t.counts(),[1,1]);
+}
+for(const flags of [{},{mailCompleted:true},{mailDiscoverySeen:true},{mailCompleted:true,mailDiscoverySeen:true,routeCompleted:true},{mailCompleted:true,mailDiscoverySeen:true,watermarkRevealed:true}]){const t=setup(flags);t.state.players[0].combatMisfortune=15;t.tick(40);assert.equal(t.counts()[0],0);}
+const dom=()=>({innerHTML:'',classList:{add(){},toggle(){} }});globalThis.document={createElement:dom,body:{append(){}}};
+for(const assisted of [false,true]){
+ const s=new GameState();s.quests.activate(HAZEL_QUEST);const f=s.quests.get(HAZEL_QUEST).flags;f.indoorIntroSeen=true;f.mailIntroSeen=true;
+ const m=new HazelMail(s);assert.ok(m.join(0,0));assert.ok(m.join(1,1));for(const [a,b] of [['a','crossing'],['b','tree'],['c','camp']]){m.stations[0].selected=a;m.stations[1].selected=b;assert.equal(m.confirm(0),null);assert.equal(m.confirm(1),a==='c'?'complete':'correct');}
+ f.mailDiscoverySeen=true;f.routeIntroSeen=true;if(assisted)f.watermarkRevealed=true;
+ const ui={state:s,paused:false,input:{icon:()=> 'E',routing:{sources:[]}},say(){},startDialogue(){}};const panel=new HazelRoutePanel(ui);panel.join(0,0);panel.join(1,1);assert.equal(panel.root.innerHTML.includes(WATERMARK_TEXT),assisted);panel.reset();panel.join(0,1);assert.equal(panel.root.innerHTML.includes(WATERMARK_TEXT),assisted);
+ assert.ok(validRoute([3,2,1]));assert.ok(validRoute([3,2,3]));const r=new HazelRoute(s);assert.ok(r.join(0,1));assert.ok(r.join(1,0));f.routeRotations=assisted?[3,2,3]:[3,2,1];assert.equal(r.confirm(1),null);assert.equal(r.confirm(0),'complete');f.routeDiscoverySeen=true;
+ panel.reset();panel.join(0,0);assert.equal(panel.root.innerHTML.includes(WATERMARK_TEXT),assisted);assert.ok(grantHazelRewards(s));assert.equal(grantHazelRewards(s),false);assert.ok(finishHazelDelivery(s));assert.equal(s.luckyPennies,20);assert.ok(s.inventory.has('wayfinders_compass'));
+}
+console.log('PASS Hazel watermark: eligibility, timing, interruption, open panel, persistence, lifecycle, mail/route/reward parity');

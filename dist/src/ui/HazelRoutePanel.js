@@ -1,6 +1,8 @@
 import {HazelRoute,clues,edges,routeIntro,routeDiscovery} from '../systems/HazelRoute.js';
 import {HazelMailPanel} from './HazelMailPanel.js';
 import {saveLocal} from '../state/LocalSave.js';
+import {WATERMARK_TEXT} from '../world/HazelWatermark.js';
+const watermark=flags=>flags.watermarkRevealed===true?'<div class="hazel-watermark"><small>Letter C · Triangle</small><p>'+WATERMARK_TEXT+'</p></div>':'';
 const compass=['N','E','S','W'],points=[[50,0],[100,50],[50,100],[0,50]];
 function tile(i,r,solved=false){return '<svg viewBox="0 0 100 100" aria-label="'+edges(i,r).map(d=>compass[d]).join(' to ')+'"><rect width="100" height="100" fill="#a4a56e"/><g fill="#657748"><circle cx="20" cy="20" r="10"/><circle cx="80" cy="80" r="12"/><circle cx="80" cy="20" r="8"/><circle cx="20" cy="80" r="9"/></g><path d="'+edges(i,r).map(d=>'M'+points[d].join(' ')+' L50 50').join(' ')+'" stroke="'+(solved?'#fff0a0':'#e2c08a')+'" stroke-width="15" stroke-linejoin="round" fill="none"/></svg>';}
 function board(r,selected,solved){return '<div class="route-map"><span class="route-north">N ↑</span><span class="route-west">W ←</span><span class="route-east">→ E</span><span class="route-south">↓ S</span><span class="route-end camp">Old Camp</span><span class="route-end home">Treehouse</span>'+[2,1,0].map(i=>'<div class="route-tile tile-'+i+(selected===i?' selected':'')+'">'+tile(i,r[i],solved)+'<b>'+clues[i].seal+' '+clues[i].symbol+'</b></div>').join('')+'</div>';}
@@ -22,11 +24,11 @@ export class HazelRoutePanel extends HazelMailPanel{
  }this.render();}
  reset(){this.successAt=0;this.inspect=false;super.reset();}
  render(){const m=this.model;this.root.classList.toggle('hidden',!m.active||this.ui.paused);if(!m.active)return;
-  if(this.inspect){const s=m.stations.find(Boolean);this.root.innerHTML='<header>The Impossible Route — reconstructed</header>'+board(m.rotations,null,true)+'<footer>Read-only record · ['+this.ui.input.icon(s.owner,'cancel')+'] Close</footer>';return;}
+  if(this.inspect){const s=m.stations.find(Boolean);const html='<header>The Impossible Route — reconstructed</header>'+board(m.rotations,null,true)+watermark(m.flags)+'<footer>Read-only record · ['+this.ui.input.icon(s.owner,'cancel')+'] Close</footer>';if(this.root.innerHTML!==html)this.root.innerHTML=html;return;}
   const html='<header>The Impossible Route <span>Reconstruct the old route</span></header><div class="mail-columns">'+m.stations.map((s,role)=>{const label=role?'Route Board':'Research Desk';if(!s)return '<section class="mail-station"><h3>'+label+'</h3><p>Waiting for your partner...</p></section>';const c=clues[s.selected??0],name=s.owner?'Peb':'Pip';return '<section class="mail-station '+(s.owner?'peb':'pip')+'"><h3>'+label+' — '+name+'</h3>'+(role?board(m.rotations,s.selected,m.flags.routeCompleted):'<div class="route-clue"><div class="route-letter">✉ △</div><b>Record '+((s.selected??0)+1)+' / 3 · '+c.name+' · '+c.seal+' '+c.symbol+'</b><p>'+c.text+'</p><svg viewBox="0 0 100 100" class="route-diagram"><text x="45" y="10">N</text><text x="87" y="54">E</text><text x="45" y="97">S</text><text x="2" y="54">W</text><path d="'+c.edges.map(d=>'M'+points[d].map(v=>v*.7+15).join(' ')+' L50 50').join(' ')+'" stroke="#877044" stroke-width="8" fill="none"/></svg></div>')+'<p>'+(s.ready?'✓ Ready — Waiting for partner.':'Move to browse · '+(role?'['+(s.owner?'Right Shift / X':'Q / X')+'] Rotate · ':'')+'['+this.ui.input.icon(s.owner,'confirm')+'] Confirm')+'</p><small>['+this.ui.input.icon(s.owner,'cancel')+'] '+(s.ready?'Cancel confirmation':'Leave station')+'</small></section>';}).join('')+'</div><footer>'+ (m.feedback||(!m.both?'Waiting for your partner...':'Compare the records and road edges.'))+'</footer>';
   const boardOwner=m.stations[1]?.owner,source=this.ui.input.routing.sources[boardOwner]??'';
   const key=source==='keyboard:1'?'L / Right Shift':source==='keyboard:0'?'Q / J':'X';
-  const visible=html.replace(/\[(?:Right Shift|Q) \/ X\] Rotate/,'['+key+'] Rotate');
+  const visible=html.replace(/\[(?:Right Shift|Q) \/ X\] Rotate/,'['+key+'] Rotate').replace('</svg></div><p>', '</svg>'+watermark(m.flags)+'</div><p>');
   if(this.root.innerHTML!==visible)this.root.innerHTML=visible;
  }
 }
