@@ -18,7 +18,8 @@ export function attachHazelWatermark(scene,ui,state,persist=()=>saveLocal(state)
   if(persist()===false){delete f.watermarkRevealed;model.reset();return;}
   fadeStartedAt=scene.time?.now??0;
   ui.notify?.('Hidden watermark discovered! Check the research desk.');
-  ui.route?.render();
+  if(ui.route?.revealWatermark)ui.route.revealWatermark();
+  else ui.route?.render();
  }});
  function update(time,delta){
   if(disposed)return;
