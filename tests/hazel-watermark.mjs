@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {EventEmitter} from 'node:events';
 import {GameState} from '../dist/src/state/GameState.js';
 import {HAZEL_QUEST} from '../dist/src/state/QuestSystem.js';
 import {saveLocal,loadLocal} from '../dist/src/state/LocalSave.js';
-import {attachHazelWatermark,watermarkAvailable,WATERMARK_POINT,WATERMARK_TEXT} from '../dist/src/world/HazelWatermark.js';
+import {attachHazelWatermark,watermarkAvailable,WATERMARK_POINT} from '../dist/src/world/HazelWatermark.js';
 import {hasPersonalRaincloud} from '../dist/src/world/PersonalRaincloud.js';
 import {HazelRoute,validRoute} from '../dist/src/systems/HazelRoute.js';
 import {HazelMail} from '../dist/src/systems/HazelMail.js';
@@ -40,8 +41,8 @@ for(const assisted of [false,true]){
  const s=new GameState();s.quests.activate(HAZEL_QUEST);const f=s.quests.get(HAZEL_QUEST).flags;f.indoorIntroSeen=true;f.mailIntroSeen=true;
  const m=new HazelMail(s);assert.ok(m.join(0,0));assert.ok(m.join(1,1));for(const [a,b] of [['a','crossing'],['b','tree'],['c','camp']]){m.stations[0].selected=a;m.stations[1].selected=b;assert.equal(m.confirm(0),null);assert.equal(m.confirm(1),a==='c'?'complete':'correct');}
  f.mailDiscoverySeen=true;f.routeIntroSeen=true;if(assisted)f.watermarkRevealed=true;
- const ui={state:s,paused:false,input:{icon:()=> 'E',routing:{sources:[]}},say(){},startDialogue(){}};const panel=new HazelRoutePanel(ui);panel.join(0,0);panel.join(1,1);assert.equal(panel.root.innerHTML.includes(WATERMARK_TEXT),assisted);panel.reset();panel.join(0,1);assert.equal(panel.root.innerHTML.includes(WATERMARK_TEXT),assisted);
+ const ui={state:s,paused:false,input:{icon:()=> 'E',routing:{sources:[]}},say(){},startDialogue(){}};const panel=new HazelRoutePanel(ui);const checkActive=(withBoard)=>{const markup=panel.root.innerHTML;assert.equal(markup.includes('route-reference'),assisted);if(!assisted){assert.ok(markup.includes('<div class="mail-columns">'));assert.ok(!markup.includes('route-layout'));return;}assert.ok(markup.includes('<div class="route-layout"><div class="route-player-panel">'));assert.ok(markup.includes('The Original Route'));assert.ok(markup.includes('Letter C &#183; Hidden Watermark'));assert.ok(!markup.includes('hazel-watermark'));assert.ok(markup.indexOf('route-player-panel')<markup.indexOf('route-reference'));if(withBoard)assert.ok(markup.includes('route-map'));const a=markup.indexOf('<aside class="route-reference"'),b=markup.indexOf('</aside>',a)+8,staticMap=markup.slice(a,b);assert.ok(staticMap.includes('M10 80H88H132H176H216M216 80H260V124V136V180H216H10'));f.routeRotations=[0,0,0];panel.render();const next=panel.root.innerHTML,a2=next.indexOf('<aside class="route-reference"'),b2=next.indexOf('</aside>',a2)+8;assert.equal(next.slice(a2,b2),staticMap);};panel.join(0,0);panel.join(1,1);checkActive(true);panel.reset();panel.join(0,1);checkActive(false);
  assert.ok(validRoute([3,2,1]));assert.ok(validRoute([3,2,3]));const r=new HazelRoute(s);assert.ok(r.join(0,1));assert.ok(r.join(1,0));f.routeRotations=assisted?[3,2,3]:[3,2,1];assert.equal(r.confirm(1),null);assert.equal(r.confirm(0),'complete');f.routeDiscoverySeen=true;
- panel.reset();panel.join(0,0);assert.equal(panel.root.innerHTML.includes(WATERMARK_TEXT),assisted);assert.ok(grantHazelRewards(s));assert.equal(grantHazelRewards(s),false);assert.ok(finishHazelDelivery(s));assert.equal(s.luckyPennies,20);assert.ok(s.inventory.has('wayfinders_compass'));
+ panel.reset();panel.join(0,0);assert.equal(panel.root.innerHTML.includes('route-reference'),assisted);if(assisted){assert.ok(panel.root.innerHTML.includes('route-layout review-layout'));assert.ok(panel.root.innerHTML.includes('Read-only record'));}else{assert.ok(!panel.root.innerHTML.includes('route-layout'));assert.ok(panel.root.innerHTML.includes('route-map'));}assert.ok(grantHazelRewards(s));assert.equal(grantHazelRewards(s),false);assert.ok(finishHazelDelivery(s));assert.equal(s.luckyPennies,20);assert.ok(s.inventory.has('wayfinders_compass'));
 }
-console.log('PASS Hazel watermark: eligibility, timing, interruption, open panel, persistence, lifecycle, mail/route/reward parity');
+const css=readFileSync(new URL('../dist/src/ui/hazel-mail.css',import.meta.url),'utf8');assert.ok(css.includes('.hazel-route.has-watermark{width:min(1180px,96vw)'));assert.ok(css.includes('@media(max-width:1050px)'));assert.ok(css.includes('@media(max-width:650px)'));console.log('PASS Hazel watermark: eligibility, timing, persistence, route layouts, static-map invariance, responsive breakpoints, lifecycle, puzzle/reward parity');
