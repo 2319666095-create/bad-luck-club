@@ -16,7 +16,26 @@ function windowView(g,x,y,w=120,h=80,rain=false){
 }
 export function drawNpcRoom(scene,def,geometry){
  const hut=def.id==='drizzle-hut',shop=def.id==='nib-shop',floor=scene.add.graphics().setDepth(-10000);
- if(hut){floor.destroy();return;}
+ if(hut){
+  // Layout guide: floor edges coincide with the walkable rectangle.
+  floor.fillStyle(0x34423e).fillRect(0,0,1440,810);
+  floor.fillStyle(0x8f5d38).fillRect(100,20,1240,140);
+  floor.fillStyle(0xac794e).fillRect(160,160,1120,560);
+  for(let y=160;y<720;y+=40){
+   floor.fillStyle(y%80===0?0xb98758:0xb17c50).fillRect(160,y,1120,39);
+   line(floor,160,y,1280,y,0x805330,1,.55);
+   for(let x=160+(y%80===0?140:0);x<1280;x+=280)line(floor,x,y,x,y+39,0x805330,1,.4);
+  }
+  floor.fillStyle(0x68472f).fillRect(100,160,60,560).fillRect(1280,160,60,560);
+  floor.fillStyle(0x68472f).fillRect(100,720,520,60).fillRect(820,720,520,60);
+  floor.fillStyle(0xc49a63).fillRect(620,720,200,55);
+  floor.fillStyle(0xc9b78b).fillRoundedRect(505,400,430,210,24);
+  floor.fillStyle(0x659698).fillRoundedRect(515,410,410,190,20);
+  floor.fillStyle(0x4c7778).fillRoundedRect(660,680,120,40,6);
+  windowView(floor,720,140,170,105);
+  scene.renderLayers.track('Drizzle / temporary widescreen shell',floor);
+  return;
+ }
  if(!scene.chapterTerrain){floor.fillStyle(hut?0x4e7377:shop?0x5e6860:0x4e7164);floor.fillRect(0,0,geometry.width,geometry.height);}
  const colors=hut?[0xbac8bb,0xc7cfc0,0xb2c5bb]:shop?[0xd5bb94,0xdcc8a6,0xcdbb9d]:[0xc7bd9c,0xd3c9a8,0xb9c4a6];
  for(const cell of geometry.cells){const [cx,cy]=cell.split(',').map(Number),x=cx*80,y=cy*80;
@@ -46,13 +65,15 @@ export function drawNpcRoom(scene,def,geometry){
 export function drawNpcProp(scene,p){
  const artByKind={tea:'drizzle_tea_table',chair:'drizzle_chair',pantry:'drizzle_shelf',rainwear:'drizzle_coat_rack',crate:'drizzle_storage_chest'};
  if(p.id?.startsWith('drizzle-')&&artByKind[p.kind]){
-  const sizes={tea:[150,132],chair:[100,118],pantry:[155,170],rainwear:[92,145],crate:[118,112]};
+  // Square PNG canvases: uniform scale avoids distorting the painted furniture.
+  const sizes={tea:[166,166],chair:[112,112],pantry:[160,160],rainwear:[152,152],crate:[145,145]};
   const [w,h]=sizes[p.kind],anchorY=p.y+p.h/2;
   const art=scene.add.image(p.x,anchorY,artByKind[p.kind]).setOrigin(.5,1).setDisplaySize(w,h).setDepth(anchorY);
-  const shadowWidth=Math.max(p.w+12,w*.78),shadowHeight=p.kind==='chair'?10:p.kind==='crate'?12:14;
-  const sh=scene.add.graphics().setDepth(anchorY-1);sh.fillStyle(0x294b4c,.22).fillEllipse(p.x,anchorY-1,shadowWidth,shadowHeight);
+  const contacts={tea:[[-34,-14,24],[2,-2,24],[31,-13,22]],chair:[[-26,-10,12],[-7,-2,14],[29,-13,12]],pantry:[[-58,-2,19],[54,-2,19]],rainwear:[[-28,-2,22],[22,-2,20]],crate:[[-36,-2,18],[42,-2,20]]};
+  const sh=scene.add.graphics().setDepth(anchorY-1);
+  for(const [dx,dy,width] of contacts[p.kind])sh.fillStyle(0x49301e,.28).fillEllipse(p.x+dx,anchorY+dy,width,7);
   scene.renderLayers.track('Drizzle furniture',art);scene.renderLayers.track('Drizzle furniture shadows',sh);
-  return [{g:art,o:{...p,visualHeight:h}},{g:sh,o:{...p,visualHeight:0}}];
+  return [{g:art,o:{...p,visualHeight:h}}];
  }
  if(['chair','crate'].includes(p.kind))return drawInteriorProp(scene,p);
  const g=scene.add.graphics().setDepth(p.y+p.h/2),x=p.x,y=p.y,l=x-p.w/2,b=y+p.h/2;

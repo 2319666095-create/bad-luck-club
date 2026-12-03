@@ -23,5 +23,5 @@ export function buildGeometry(def) {
    if(!blocked&&start>=0){walls.push({x:(start+x)*TILE/2,y:(y+.5)*TILE,w:(x-start)*TILE,h:TILE});start=-1;}
   }
  }
- return {cells,walls,width:def.cols*TILE,height:def.rows*TILE,solids:[...walls,...def.props.filter(p=>p.solid!==false).map(p=>({id:p.id,x:p.x,y:p.y,w:p.w,h:p.h})),...(def.objects??[]).filter(o=>o.solid).map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h}))]};
+ return {cells,walls,width:def.cols*TILE,height:def.worldHeight??def.rows*TILE,solids:[...walls,...def.props.filter(p=>p.solid!==false).map(p=>({id:p.id,x:p.x,y:p.y,w:p.w,h:p.h})),...(def.objects??[]).filter(o=>o.solid).map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h}))]};
 }

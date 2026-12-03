@@ -11,6 +11,19 @@ export const NPC_INTERIORS=[
  {...base,id:'hazel-treehouse',name:'Hazel’s Treehouse · Western Woods',cols:12,rows:11,rooms:[[3,2,6,7],[2,3,8,5]],objective:'A courier’s treetop room. Inspect mail and maps; both birds gather at the ladder to leave.',entries:{forest:pair(480,550)},portals:[portal('hazel-exit',480,665,'woodland','hazel','Climb down to Western Woods')],
  props:[p('hazel-desk','postal',380,345,150,65,'Postal desk','Letters and delivery routes. Courier stories arrive in Phase 2C.'),p('hazel-board','noticeboard',620,230,100,45,'Route board','Pinned forest paths, undelivered notes and a red thread.'),p('hazel-parcels','parcels',685,490,100,70,'Parcel stack','Tied parcels waiting for their recipients.'),p('hazel-mail','mailrack',220,450,70,65,'Letter rack','Bundles sorted by branch and trail.'),p('hazel-stool','chair',330,445,50,55,'Courier chair','A cushion worn flat from sorting mail.')],objects:[npc('hazel-inside','squirrel',580,375,'Hazel')]}
 ];
+// Drizzle uses a standalone widescreen room, with the same 80-unit collision grid.
+const drizzleRoom=NPC_INTERIORS.find(d=>d.id==='drizzle-hut');
+Object.assign(drizzleRoom,{
+ cols:18,rows:11,worldHeight:810,rooms:[[2,2,14,7]],
+ entries:{forest:pair(720,590)},
+ portals:[{...drizzleRoom.portals[0],x:720,y:680}],
+ props:drizzleRoom.props.map((prop,i)=>({...prop,...[
+  {x:380,y:365,w:125,h:65},{x:245,y:470,w:70,h:55},
+  {x:1160,y:195,w:140,h:55},{x:235,y:205,w:72,h:48},
+  {x:1170,y:495,w:102,h:55}
+ ][i]})),
+ objects:[{...drizzleRoom.objects[0],x:930,y:330}]
+});
 // Approved painting: 1672 x 941, fitted proportionally into the 1360 x 800 room.
 // Keep the existing interaction IDs and map collision aligned with the furniture.
 const hazelRoom=NPC_INTERIORS.find(d=>d.id==='hazel-treehouse');

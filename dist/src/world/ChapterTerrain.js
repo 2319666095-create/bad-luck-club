@@ -13,8 +13,9 @@ const chapterScenes = new Set([
 export function preloadChapterTerrain(scene) {
  if (!chapterScenes.has(scene.def.id)) return;
  if(scene.def.id==='drizzle-hut'){
-  const assets=['drizzle_hut_interior','drizzle_tea_table','drizzle_chair','drizzle_shelf','drizzle_coat_rack','drizzle_storage_chest'];
+  const assets=['drizzle_tea_table','drizzle_chair','drizzle_shelf','drizzle_coat_rack','drizzle_storage_chest'];
   for(const name of assets)if(!scene.textures.exists(name))scene.load.image(name,'/assets/environments/'+name+'.png');
+  return;
  }
  if(scene.def.id==='hazel-treehouse'){
   if(!scene.textures.exists('hazel-interior-approved'))scene.load.image('hazel-interior-approved','/levels/approved-chapter/hazel-treehouse-interior.png');
@@ -69,8 +70,7 @@ export function preloadChapterTerrain(scene) {
 export function drawChapterTerrain(scene) {
  if (!scene.def || !chapterScenes.has(scene.def.id)) return false;
  if(scene.def.id==='drizzle-hut'){
-  const art=scene.add.image(0,0,'drizzle_hut_interior').setOrigin(0).setDisplaySize(960,880).setDepth(-10000);
-  scene.renderLayers.track('Drizzle / approved interior',art);
+  // The standalone 1440×810 background will replace the temporary room shell.
   return true;
  }
  if(scene.def.id==='hazel-treehouse'){

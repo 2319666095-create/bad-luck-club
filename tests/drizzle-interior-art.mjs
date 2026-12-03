@@ -4,8 +4,11 @@ import {preloadChapterTerrain,drawChapterTerrain} from '../dist/src/world/Chapte
 import {drawNpcProp,drawNpcPortal} from '../dist/src/world/NpcInteriorScenery.js';
 import {NPC_INTERIORS} from '../dist/src/world/NpcInteriors.js';
 import {CameraController} from '../dist/src/systems/CameraController.js';
+import {buildGeometry} from '../dist/src/world/geometry.js';
+import {canOccupy,PLAYER_SIZE} from '../dist/src/systems/physics.js';
+import {TransitionSystem} from '../dist/src/systems/TransitionSystem.js';
 
-const names=['drizzle_hut_interior','drizzle_tea_table','drizzle_chair','drizzle_shelf','drizzle_coat_rack','drizzle_storage_chest'];
+const names=['drizzle_tea_table','drizzle_chair','drizzle_shelf','drizzle_coat_rack','drizzle_storage_chest'];
 const requested=[];
 preloadChapterTerrain({def:{id:'drizzle-hut'},textures:{exists:key=>key==='chapter-materials'},cache:{tilemap:{exists:()=>true}},load:{image:(...args)=>requested.push(args)}});
 assert.deepEqual(requested.map(([key])=>key),names);
@@ -13,19 +16,30 @@ assert.deepEqual(requested.map(([key])=>key),names);
 const images=[];
 const scene={def:{id:'drizzle-hut'},add:{image(x,y,key){const image={x,y,key,setOrigin(...v){this.origin=v;return this},setDisplaySize(...v){this.size=v;return this},setDepth(v){this.depth=v;return this}};images.push(image);return image}} ,renderLayers:{track(){}}};
 assert.equal(drawChapterTerrain(scene),true);
-assert.deepEqual([images[0].x,images[0].y,images[0].key,images[0].origin,images[0].size,images[0].depth],[0,0,'drizzle_hut_interior',[0],[960,880],-10000]);
+assert.equal(images.length,0,'portrait background is retired');
 
 const shadows=[];
 const drawScene={add:{image(x,y,key){const image={x,y,key,setOrigin(...v){this.origin=v;return this},setDisplaySize(...v){this.size=v;return this},setDepth(v){this.depth=v;return this}};images.push(image);return image},graphics(){const g={setDepth(v){this.depth=v;return this},fillStyle(){return this},fillEllipse(...v){this.ellipse=v;return this}};shadows.push(g);return g}},renderLayers:{track(){}}};
 const interior=NPC_INTERIORS.find(s=>s.id==='drizzle-hut');
+const geometry=buildGeometry(interior);
+assert.deepEqual([geometry.width,geometry.height],[1440,810]);
+const bird=(x,y)=>({x,y,...PLAYER_SIZE});
+for(const p of interior.props)assert(!canOccupy(bird(p.x,p.y),geometry.solids));
+for(const p of interior.entries.forest)assert(canOccupy(bird(p.x,p.y),geometry.solids));
+for(let y=240;y<=680;y+=20)assert(canOccupy(bird(720,y),geometry.solids));
+assert(canOccupy(bird(930,385),geometry.solids));
+const exitPair=[bird(675,680),bird(765,680)];
+assert(exitPair.every(p=>canOccupy(p,geometry.solids)));
+assert.equal(new TransitionSystem(interior.portals).request('drizzle-exit',[exitPair[0]]),null);
+assert.equal(new TransitionSystem(interior.portals).request('drizzle-exit',exitPair).target,'woodland');
 assert.deepEqual(interior.props.map(p=>[p.id,p.x,p.y,p.w,p.h]),[
- ['drizzle-tea',340,360,100,65],['drizzle-chair',250,440,55,60],['drizzle-shelf',680,240,120,60],
- ['drizzle-coat',235,245,65,48],['drizzle-chest',700,480,85,60]
+ ['drizzle-tea',380,365,125,65],['drizzle-chair',245,470,70,55],['drizzle-shelf',1160,195,140,55],
+ ['drizzle-coat',235,205,72,48],['drizzle-chest',1170,495,102,55]
 ]);
 const expected=[
- ['drizzle-tea','drizzle_tea_table',[150,132]],['drizzle-chair','drizzle_chair',[100,118]],
- ['drizzle-shelf','drizzle_shelf',[155,170]],['drizzle-coat','drizzle_coat_rack',[92,145]],
- ['drizzle-chest','drizzle_storage_chest',[118,112]]
+ ['drizzle-tea','drizzle_tea_table',[166,166]],['drizzle-chair','drizzle_chair',[112,112]],
+ ['drizzle-shelf','drizzle_shelf',[160,160]],['drizzle-coat','drizzle_coat_rack',[152,152]],
+ ['drizzle-chest','drizzle_storage_chest',[145,145]]
 ];
 for(const [id,key,size] of expected){
  const prop=interior.props.find(p=>p.id===id),before=images.length;
@@ -38,17 +52,21 @@ for(const [id,key,size] of expected){
  assert.equal(image.y,prop.y+prop.h/2,'art is bottom-center anchored at the existing collision footprint');
  const shadow=shadows.at(-1),anchorY=prop.y+prop.h/2;
  assert.equal(shadow.depth,anchorY-1);
- assert.equal(shadow.ellipse[1],anchorY-1);
- assert.equal(shadow.ellipse[3],id==='drizzle-chair'?10:id==='drizzle-chest'?12:14);
+ assert(shadow.ellipse[1]<=anchorY);
+ assert.equal(shadow.ellipse[3],7);
 }
 assert.deepEqual(drawNpcPortal(drawScene,interior.portals[0]),[],'the approved background supplies the doorway; no old procedural door is drawn over it');
 
 const camera={setBounds(...v){this.bounds=v},setZoom(v){this.zoom=v},centerOn(x,y){this.center=[x,y]},setScroll(){}};
-const cameraScene={def:{id:'drizzle-hut'},world:{width:960,height:880},scale:{width:1440,height:900,on(){}},cameras:{main:camera},events:{once(){}}};
-new CameraController(cameraScene,cameraScene.world,[{x:435,y:550},{x:525,y:550}]);
-assert.equal(camera.zoom,Math.min(1440/960,900/880),'the room camera fits the full interior like Nib and Hazel');
-assert.deepEqual(camera.center,[480,440]);
-assert.deepEqual(camera.bounds,[-224,0,1408,880],'wide viewports get balanced side margins instead of pinning the room left');
+const cameraScene={def:{id:'drizzle-hut'},world:{width:1440,height:810},scale:{width:1440,height:810,on(){}},cameras:{main:camera},events:{once(){}}};
+const controller=new CameraController(cameraScene,cameraScene.world,interior.entries.forest);
+for(const [w,h] of [[1920,1080],[1366,768],[1280,800],[1024,768]]){
+ Object.assign(cameraScene.scale,{width:w,height:h});controller.resize();
+ assert.equal(camera.zoom,Math.min(w/1440,h/810));
+ assert.deepEqual(camera.center,[720,405]);
+ controller.update([{x:170,y:200},{x:1250,y:700}],.016);
+ assert.equal(camera.zoom,Math.min(w/1440,h/810));
+}
 
 const dimensions={drizzle_hut_interior:[960,880],drizzle_tea_table:[512,512],drizzle_chair:[256,256],drizzle_shelf:[512,512],drizzle_coat_rack:[256,256],drizzle_storage_chest:[256,256]};
 for(const [name,[width,height]] of Object.entries(dimensions)){
@@ -58,7 +76,7 @@ for(const [name,[width,height]] of Object.entries(dimensions)){
  assert.equal(png.readUInt32BE(20),height,`${name} height`);
  assert.equal(png[25],6,`${name} is RGBA`);
 }
-assert.equal(interior.objects.find(o=>o.id==='drizzle-inside').x,565);
-assert.equal(interior.objects.find(o=>o.id==='drizzle-inside').y,375);
-assert.deepEqual(interior.portals.map(p=>[p.id,p.x,p.y]),[['drizzle-exit',480,665]]);
+assert.equal(interior.objects.find(o=>o.id==='drizzle-inside').x,930);
+assert.equal(interior.objects.find(o=>o.id==='drizzle-inside').y,330);
+assert.deepEqual(interior.portals.map(p=>[p.id,p.x,p.y]),[['drizzle-exit',720,680]]);
 console.log('PASS Drizzle Hut interior: six RGBA assets, loader, background render, furniture image mapping/sizes/anchors, original object and exit coordinates.');
