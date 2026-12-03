@@ -36,7 +36,7 @@ export function connectNpcInteriors(def){
  const details={
   'nib-home':{doorPortal:'nib-entry',label:'NIB’S SHOP',message:'Nib’s shop is open. Approach the doorway together.'},
   'hazel-home':{doorPortal:'hazel-entry',message:'Hazel’s treehouse is open. Meet at the ladder together.'},
-  'hollow-door':{kind:'otter-hut',w:160,h:100,doorPortal:'drizzle-entry',label:'DRIZZLE’S HUT · SOGGY HOLLOW',message:'Drizzle’s damp home. Bring your friend to the wooden door.'}
+  'hollow-door':{kind:'otter-hut',w:240,h:150,doorPortal:'drizzle-entry',label:'DRIZZLE’S HUT · SOGGY HOLLOW',message:'Drizzle’s damp home. Bring your friend to the wooden door.'}
  };
  return {...def,objective:'M: map · Visit Moss, Drizzle, Nib and Hazel. NPC stories and trading are pending.',
  entries:{...def.entries,nib:pair(1760,3535),hazel:pair(1920,2410),drizzle:pair(4800,1980)},

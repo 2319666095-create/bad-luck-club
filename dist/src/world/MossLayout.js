@@ -34,7 +34,7 @@ export function drawMossLayout(scene,map){
   for(const o of layer.objects){if(!o.visible)continue;const p=properties(o);
    if(o.gid){const hut=scene.def?.id==='woodland'&&p.sourceId==='hollow-door'&&scene.textures.exists('drizzle-hut-exterior');
     const [key,frame]=hut?['drizzle-hut-exterior']:textures.get(o.gid)??frames[o.gid-(map.tilesets?.find(t=>t.objectalignment==='bottom')?.firstgid??1)+1]??[];if(!key)continue;
-    const width=hut?192:o.width,height=hut?160:o.height;
+    const width=hut?288:o.width,height=hut?240:o.height;
     const animated=key==='west-river'&&scene.anims;
     const visual=animated?scene.add.sprite(o.x,o.y,key,0):scene.add.image(o.x,o.y,key,frame);
     if(animated){
