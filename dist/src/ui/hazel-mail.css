@@ -22,3 +22,9 @@
 @media(prefers-reduced-motion:reduce){.route-reference{scroll-behavior:auto}}
 @media(max-width:1050px){.route-reference .hazel-hidden-route-map{max-height:205px}}
 @media(max-width:650px){.route-reference .hazel-hidden-route-map{max-height:170px}}
+
+/* Phase 4A.3C.3A watercolor route tiles and illustrated endpoints. */
+.route-end{background:transparent;padding:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;font-size:12px;line-height:1.05;color:#594334}
+.route-end img{display:block;width:68px;height:46px;object-fit:contain;pointer-events:none}
+.route-end b{font-weight:bold;text-shadow:0 1px 2px #fff3d7,0 0 3px #fff3d7}
+.route-tile>svg{overflow:hidden}
