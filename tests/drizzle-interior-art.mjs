@@ -43,11 +43,12 @@ for(const [id,key,size] of expected){
 }
 assert.deepEqual(drawNpcPortal(drawScene,interior.portals[0]),[],'the approved background supplies the doorway; no old procedural door is drawn over it');
 
-const camera={setBounds(){},setZoom(v){this.zoom=v},centerOn(x,y){this.center=[x,y]},setScroll(){}};
+const camera={setBounds(...v){this.bounds=v},setZoom(v){this.zoom=v},centerOn(x,y){this.center=[x,y]},setScroll(){}};
 const cameraScene={def:{id:'drizzle-hut'},world:{width:960,height:880},scale:{width:1440,height:900,on(){}},cameras:{main:camera},events:{once(){}}};
 new CameraController(cameraScene,cameraScene.world,[{x:435,y:550},{x:525,y:550}]);
 assert.equal(camera.zoom,Math.min(1440/960,900/880),'the room camera fits the full interior like Nib and Hazel');
 assert.deepEqual(camera.center,[480,440]);
+assert.deepEqual(camera.bounds,[-224,0,1408,880],'wide viewports get balanced side margins instead of pinning the room left');
 
 const dimensions={drizzle_hut_interior:[960,880],drizzle_tea_table:[512,512],drizzle_chair:[256,256],drizzle_shelf:[512,512],drizzle_coat_rack:[256,256],drizzle_storage_chest:[256,256]};
 for(const [name,[width,height]] of Object.entries(dimensions)){
