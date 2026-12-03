@@ -14,7 +14,6 @@
 .route-reference p{margin:0 0 5px;color:#715d84;font-size:16px}
 .route-reference svg{display:block;width:100%;height:auto;max-height:260px;overflow:visible}
 .route-reference .hazel-hidden-route-map{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;margin:0 auto;pointer-events:none}
-.route-reference small{display:block;margin-top:3px;color:#685574;font-size:13px;font-style:italic}
 .route-review-board{display:flex;justify-content:center;min-width:0}
 .review-layout{grid-template-columns:minmax(278px,1fr) minmax(280px,.86fr)}
 .review-layout .route-map{flex:none}
