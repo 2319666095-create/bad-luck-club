@@ -14,6 +14,7 @@ export function preloadArt(scene){
  for(const state of ['wilted','watering','restored'])if(!scene.textures.exists(`flower-${state}`))scene.load.image(`flower-${state}`,`/assets/props/flowers/flower_${state}.png`);
  if(!scene.textures.exists('nib-full-source'))scene.load.image('nib-full-source','/assets/characters/Nib/Nib_FullBody.png');
  if(!scene.textures.exists('hazel-full-source'))scene.load.image('hazel-full-source','/assets/characters/Hazel/Hazel_FullBody.png');
+ if(!scene.textures.exists('drizzle-full-source'))scene.load.image('drizzle-full-source','/assets/characters/Drizzle/drizzle_fullbody.png');
  if(!scene.textures.exists('forest-landmarks'))scene.load.image('forest-landmarks','/assets/environments/forest-landmarks.png');
  if(!scene.textures.exists('moss-room-ink'))scene.load.image('moss-room-ink','/assets/props/moss-room-atlas.png');
  if(!scene.textures.exists('bird-walk'))scene.load.image('bird-walk','/assets/characters/walk-atlas.png');
@@ -23,6 +24,15 @@ export function preloadArt(scene){
  if(!scene.textures.exists('moss-patch'))scene.load.svg('moss-patch','/assets/environments/moss-patch.svg');
 }
 export function registerArt(scene){
+ // The prepared square canvas keeps Drizzle's foot contact aligned at origin y=1
+ // in both the woodland and hut scenes without stretching the watercolor art.
+ if(scene.textures.exists('drizzle-full-source')&&!scene.textures.exists('drizzle-world')){
+  const source=scene.textures.get('drizzle-full-source').getSourceImage();
+  const texture=scene.textures.createCanvas('drizzle-world',1024,1024),ctx=texture.getContext();
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,0,0,1024,1024);
+  texture.refresh();texture.setFilter(0);
+ }
  if(scene.textures.exists('hazel-full-source')&&!scene.textures.exists('hazel-world')){
   const source=scene.textures.get('hazel-full-source').getSourceImage();
   const texture=scene.textures.createCanvas('hazel-world',362,483),ctx=texture.getContext();

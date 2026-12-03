@@ -2,7 +2,7 @@
 export const UI_THEME = Object.freeze({ink:'#302d29',cream:'#f2ead7',forest:'#536b50',olive:'#92945a',rust:'#a85639',mist:'#6a808b',dialogueFont:'Patrick Hand',displayFont:'Kalam',promptSize:19,mapInterval:120});
 // Reference-conditioned provisional illustrated atlas. Original approved design sheets remain canonical.
 // Browser crops preserve the atlas; replace URLs/crops after art review.
-export const PORTRAITS = Object.freeze({Pip:{url:'/assets/characters/canonical-atlas.png',crop:[90,0,350]},Peb:{url:'/assets/characters/canonical-atlas.png',crop:[600,0,350]},Moss:{url:'/assets/characters/canonical-atlas.png',crop:[1024,512,512]},Nib:{url:'/assets/characters/Nib/Nib_DialoguePortrait.png'},Hazel:{url:'/assets/characters/Hazel/Hazel_DialoguePortrait.png'},'A Little Bad Luck...':{url:'/assets/portraits/raincloud-reminder.png'},Drizzle:null});
+export const PORTRAITS = Object.freeze({Pip:{url:'/assets/characters/canonical-atlas.png',crop:[90,0,350]},Peb:{url:'/assets/characters/canonical-atlas.png',crop:[600,0,350]},Moss:{url:'/assets/characters/canonical-atlas.png',crop:[1024,512,512]},Nib:{url:'/assets/characters/Nib/Nib_DialoguePortrait.png'},Hazel:{url:'/assets/characters/Hazel/Hazel_DialoguePortrait.png'},'A Little Bad Luck...':{url:'/assets/portraits/raincloud-reminder.png'},Drizzle:{url:'/assets/characters/Drizzle/drizzle_portrait.png'}});
 export function dialogueMode(definition){
  if(definition?.presentation==='important'||['Moss','Drizzle'].includes(definition?.name)||definition?.lines?.some(l=>['Moss','Drizzle'].includes(l?.speaker)))return 'important';
  return definition?.presentation==='bubble'?'bubble':'panel';
