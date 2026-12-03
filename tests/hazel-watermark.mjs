@@ -13,7 +13,7 @@ import {grantHazelRewards,finishHazelDelivery} from '../dist/src/systems/HazelDe
 function setup(flags={mailCompleted:true,mailDiscoverySeen:true}){
  const state=new GameState();state.quests.activate(HAZEL_QUEST);Object.assign(state.quests.get(HAZEL_QUEST).flags,flags);
  const data=new Map(),storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)};
- const graphics={rects:0,setDepth(){return this},clear(){this.rects=0;return this},fillStyle(){return this},fillRect(){this.rects++;return this},destroy(){this.dead=true}};
+ const graphics={fills:0,circles:0,segments:0,alpha:1,setDepth(){return this},clear(){this.fills=0;this.circles=0;this.segments=0;return this},fillStyle(){return this},lineStyle(){return this},fillCircle(){this.fills++;return this},strokeCircle(){this.circles++;return this},lineBetween(){this.segments++;return this},setAlpha(v){this.alpha=v;return this},destroy(){this.dead=true}};
  const scene={def:{id:'hazel-treehouse'},events:new EventEmitter(),add:{graphics:()=>graphics},players:[0,1].map(index=>({index,x:720,y:296})),personalRainclouds:{isActive:i=>hasPersonalRaincloud(state.players[i])}};
  let saves=0,renders=0;const ui={paused:false,dialogue:{active:false},route:{active:true,render(){renders++}}};
  const attach=()=>attachHazelWatermark(scene,ui,state,()=>{saves++;return saveLocal(state,storage)});
@@ -23,13 +23,13 @@ function setup(flags={mailCompleted:true,mailDiscoverySeen:true}){
 assert.deepEqual(WATERMARK_POINT,{x:695,y:296,radius:60,duration:3});
 for(const owners of [[0],[1],[0,1]]){
  const t=setup();const f=t.state.quests.get(HAZEL_QUEST).flags;
- t.tick(40);assert.equal(t.session.model.elapsed,0);assert.equal(t.graphics.rects,0);
+ t.tick(40);assert.equal(t.session.model.elapsed,0);assert.equal(t.graphics.circles,0);
  owners.forEach(i=>t.state.players[i].combatMisfortune=15);
- t.tick(20);assert.equal(t.graphics.rects,2);assert.ok(!f.watermarkRevealed);
- t.scene.players.forEach(p=>p.x=756);t.tick(1);assert.equal(t.session.model.elapsed,0);assert.equal(t.graphics.rects,0);
+ t.tick(20);assert.equal(t.graphics.circles,1);assert.ok(t.graphics.fills>0);assert.ok(t.graphics.segments>0);assert.ok(!f.watermarkRevealed);
+ t.scene.players.forEach(p=>p.x=756);t.tick(1);assert.equal(t.session.model.elapsed,0);assert.equal(t.graphics.circles,1);assert.equal(t.graphics.segments,0);
  t.scene.players.forEach(p=>p.x=720);
- for(const blocker of ['paused','dialogue','transitioning']){t.tick(10);if(blocker==='dialogue')t.ui.dialogue.active=true;else if(blocker==='paused')t.ui.paused=true;else t.scene.transitioning=true;t.tick(40);assert.equal(t.session.model.elapsed,0);assert.equal(t.graphics.rects,0);t.ui.paused=false;t.ui.dialogue.active=false;t.scene.transitioning=false;}
- t.tick(29);assert.ok(!f.watermarkRevealed);t.tick(1);assert.equal(f.watermarkRevealed,true);assert.equal(t.graphics.rects,0);assert.deepEqual(t.counts(),[1,1]);t.tick(50);assert.deepEqual(t.counts(),[1,1]);
+ for(const blocker of ['paused','dialogue','transitioning']){t.tick(10);if(blocker==='dialogue')t.ui.dialogue.active=true;else if(blocker==='paused')t.ui.paused=true;else t.scene.transitioning=true;t.tick(40);assert.equal(t.session.model.elapsed,0);assert.equal(t.graphics.circles,0);t.ui.paused=false;t.ui.dialogue.active=false;t.scene.transitioning=false;}
+ t.tick(29);assert.ok(!f.watermarkRevealed);t.tick(1);assert.equal(f.watermarkRevealed,true);assert.equal(t.graphics.segments,0);assert.deepEqual(t.counts(),[1,1]);t.tick(50);assert.deepEqual(t.counts(),[1,1]);assert.equal(t.graphics.circles,0);
  assert.deepEqual(t.state.players.map(p=>p.combatMisfortune),[0,1].map(i=>owners.includes(i)?15:0));
  const loaded=new GameState();assert.equal(loadLocal(loaded,t.storage),true);assert.equal(loaded.quests.get(HAZEL_QUEST).flags.watermarkRevealed,true);assert.equal(watermarkAvailable(loaded,'hazel-treehouse'),false);
  t.scene.events.emit('shutdown');assert.equal(t.graphics.dead,true);assert.equal(t.scene.events.listenerCount('postupdate'),0);t.attach();t.tick(40);assert.deepEqual(t.counts(),[1,1]);

@@ -10,25 +10,36 @@ export function watermarkAvailable(state,sceneId){
 }
 export function attachHazelWatermark(scene,ui,state,persist=()=>saveLocal(state)){
  if(scene.def.id!=='hazel-treehouse')return null;
- const graphics=scene.add.graphics().setDepth(8051);
- let disposed=false;
+ const graphics=scene.add.graphics().setDepth(WATERMARK_POINT.y-2);
+ let disposed=false,fadeStartedAt=null;
  const model=new RaincloudPlant({...WATERMARK_POINT,onRestored(){
   if(!watermarkAvailable(state,scene.def.id)){model.reset();return;}
   const f=state.quests.records[HAZEL_QUEST].flags;f.watermarkRevealed=true;
   if(persist()===false){delete f.watermarkRevealed;model.reset();return;}
+  fadeStartedAt=scene.time?.now??0;
   ui.notify?.('Hidden watermark discovered! Check the research desk.');
   ui.route?.render();
  }});
  function update(time,delta){
   if(disposed)return;
-  const enabled=watermarkAvailable(state,scene.def.id)&&!ui.paused&&!ui.dialogue?.active&&!scene.transitioning;
+  const stage=watermarkAvailable(state,scene.def.id),blocked=ui.paused||ui.dialogue?.active||scene.transitioning;
+  const hasCloud=scene.players.some(p=>scene.personalRainclouds?.isActive(p.index)===true);
+  const enabled=stage&&!blocked;
   if(!enabled)model.reset();
   else model.update(Math.min(.1,Math.max(0,delta/1000)),scene.players,i=>scene.personalRainclouds?.isActive(i)===true);
   graphics.clear();
-  if(enabled&&model.state==='watering'){
-   const {x,y}=WATERMARK_POINT;
-   graphics.fillStyle(0x3e3942,.9).fillRect(x-22,y-38,44,6);
-   graphics.fillStyle(0xa9cbdc).fillRect(x-21,y-37,42*model.progress,4);
+  let alpha=stage&&hasCloud&&!blocked?1:0;
+  if(fadeStartedAt!==null){alpha=Math.max(0,1-(time-fadeStartedAt)/250);if(alpha<=0)fadeStartedAt=null;}
+  if(alpha>0){
+   const {x,y,radius}=WATERMARK_POINT;graphics.setAlpha(alpha);
+   graphics.fillStyle(0x987ab4,.08).fillCircle(x,y,radius);
+   graphics.lineStyle(2,0xc5acd9,.58).strokeCircle(x,y,radius);
+   if(enabled&&model.state==='watering'){
+    const segments=48,count=Math.ceil(segments*model.progress),start=-Math.PI/2;
+    graphics.lineStyle(3,0xd8c4eb,.9);
+    for(let n=0;n<count;n++){const a=start+n*2*Math.PI/segments,b=start+(n+1)*2*Math.PI/segments;graphics.lineBetween(x+Math.cos(a)*radius,y+Math.sin(a)*radius,x+Math.cos(b)*radius,y+Math.sin(b)*radius);}
+   }
+   graphics.setAlpha(1);
   }
  }
  function destroy(){if(disposed)return;disposed=true;scene.events.off('postupdate',update);scene.events.off('shutdown',destroy);scene.events.off('destroy',destroy);graphics.destroy();}
