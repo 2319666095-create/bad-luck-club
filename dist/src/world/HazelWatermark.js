@@ -16,6 +16,7 @@ export function attachHazelWatermark(scene,ui,state,persist=()=>saveLocal(state)
   if(!watermarkAvailable(state,scene.def.id)){model.reset();return;}
   const f=state.quests.records[HAZEL_QUEST].flags;f.watermarkRevealed=true;
   if(persist()===false){delete f.watermarkRevealed;model.reset();return;}
+  ui.notify?.('Hidden watermark discovered! Check the research desk.');
   ui.route?.render();
  }});
  function update(time,delta){

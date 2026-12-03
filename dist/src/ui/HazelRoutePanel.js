@@ -22,13 +22,16 @@ export class HazelRoutePanel extends HazelMailPanel{
   }
   if(this.successAt&&time>=this.successAt){const owner=this.successOwner;this.reset();this.ui.startDialogue(routeDiscovery(this.ui.state),owner);}
  }this.render();}
- reset(){this.successAt=0;this.inspect=false;super.reset();}
+ reset(){this.successAt=0;this.inspect=false;this.renderedMarkup=null;super.reset();}
+ setMarkup(markup){if(this.renderedMarkup===markup)return;this.root.innerHTML=markup;this.renderedMarkup=markup;}
  render(){const m=this.model;this.root.classList.toggle('hidden',!m.active||this.ui.paused);if(!m.active)return;
-  if(this.inspect){const s=m.stations.find(Boolean);const html='<header>The Impossible Route — reconstructed</header>'+board(m.rotations,null,true)+watermark(m.flags)+'<footer>Read-only record · ['+this.ui.input.icon(s.owner,'cancel')+'] Close</footer>';if(this.root.innerHTML!==html)this.root.innerHTML=html;return;}
+  if(this.inspect){const s=m.stations.find(Boolean);const html='<header>The Impossible Route — reconstructed</header>'+board(m.rotations,null,true)+watermark(m.flags)+'<footer>Read-only record · ['+this.ui.input.icon(s.owner,'cancel')+'] Close</footer>';this.setMarkup(html);return;}
   const html='<header>The Impossible Route <span>Reconstruct the old route</span></header><div class="mail-columns">'+m.stations.map((s,role)=>{const label=role?'Route Board':'Research Desk';if(!s)return '<section class="mail-station"><h3>'+label+'</h3><p>Waiting for your partner...</p></section>';const c=clues[s.selected??0],name=s.owner?'Peb':'Pip';return '<section class="mail-station '+(s.owner?'peb':'pip')+'"><h3>'+label+' — '+name+'</h3>'+(role?board(m.rotations,s.selected,m.flags.routeCompleted):'<div class="route-clue"><div class="route-letter">✉ △</div><b>Record '+((s.selected??0)+1)+' / 3 · '+c.name+' · '+c.seal+' '+c.symbol+'</b><p>'+c.text+'</p><svg viewBox="0 0 100 100" class="route-diagram"><text x="45" y="10">N</text><text x="87" y="54">E</text><text x="45" y="97">S</text><text x="2" y="54">W</text><path d="'+c.edges.map(d=>'M'+points[d].map(v=>v*.7+15).join(' ')+' L50 50').join(' ')+'" stroke="#877044" stroke-width="8" fill="none"/></svg></div>')+'<p>'+(s.ready?'✓ Ready — Waiting for partner.':'Move to browse · '+(role?'['+(s.owner?'Right Shift / X':'Q / X')+'] Rotate · ':'')+'['+this.ui.input.icon(s.owner,'confirm')+'] Confirm')+'</p><small>['+this.ui.input.icon(s.owner,'cancel')+'] '+(s.ready?'Cancel confirmation':'Leave station')+'</small></section>';}).join('')+'</div><footer>'+ (m.feedback||(!m.both?'Waiting for your partner...':'Compare the records and road edges.'))+'</footer>';
   const boardOwner=m.stations[1]?.owner,source=this.ui.input.routing.sources[boardOwner]??'';
   const key=source==='keyboard:1'?'L / Right Shift':source==='keyboard:0'?'Q / J':'X';
-  const visible=html.replace(/\[(?:Right Shift|Q) \/ X\] Rotate/,'['+key+'] Rotate').replace('</svg></div><p>', '</svg>'+watermark(m.flags)+'</div><p>');
-  if(this.root.innerHTML!==visible)this.root.innerHTML=visible;
+  // Compare authored markup, not browser-serialized SVG/HTML: serialization
+  // expands self-closing SVG paths and would restart the reveal every frame.
+  const visible=html.replace(/\[(?:Right Shift|Q) \/ X\] Rotate/,'['+key+'] Rotate').replace('</div><footer>', '</div>'+watermark(m.flags)+'<footer>');
+  this.setMarkup(visible);
  }
 }
