@@ -32,18 +32,20 @@ export function drawMossLayout(scene,map){
   }
   if(layer.type!=='objectgroup')return;
   for(const o of layer.objects){if(!o.visible)continue;const p=properties(o);
-   if(o.gid){const [key,frame]=textures.get(o.gid)??frames[o.gid-(map.tilesets?.find(t=>t.objectalignment==='bottom')?.firstgid??1)+1]??[];if(!key)continue;
+   if(o.gid){const hut=scene.def?.id==='woodland'&&p.sourceId==='hollow-door'&&scene.textures.exists('drizzle-hut-exterior');
+    const [key,frame]=hut?['drizzle-hut-exterior']:textures.get(o.gid)??frames[o.gid-(map.tilesets?.find(t=>t.objectalignment==='bottom')?.firstgid??1)+1]??[];if(!key)continue;
+    const width=hut?192:o.width,height=hut?160:o.height;
     const animated=key==='west-river'&&scene.anims;
     const visual=animated?scene.add.sprite(o.x,o.y,key,0):scene.add.image(o.x,o.y,key,frame);
     if(animated){
      if(!scene.anims.exists('western-river-flow'))scene.anims.create({key:'western-river-flow',frames:scene.anims.generateFrameNumbers(key,{start:0,end:5}),frameRate:7,repeat:-1});
      visual.play('western-river-flow');
     }
-    const art=visual.setOrigin(.5,1).setDisplaySize(o.width,o.height).setDepth(p.depth??(p.background?-800:o.y)).setRotation((o.rotation??0)*Math.PI/180);
+    const art=visual.setOrigin(.5,1).setDisplaySize(width,height).setDepth(p.depth??(p.background?-800:o.y)).setRotation((o.rotation??0)*Math.PI/180);
     if(p.tint)art.setTint(parseInt(p.tint.slice(1),16));
     if(!p.background&&p.depth===undefined){
-     if(layerProps.contactShadow){const shadow=scene.add.graphics().setDepth(-610);shadow.fillStyle(0x172a22,.18);shadow.fillEllipse(o.x+8,o.y+3,o.width*.42,24);}
-     views.push({g:art,o:{x:o.x,y:o.y,w:o.width,h:0,visualHeight:o.height,occlusionPadding:textures.has(o.gid)?-12:undefined}});
+     if(layerProps.contactShadow){const shadow=scene.add.graphics().setDepth(-610);shadow.fillStyle(0x172a22,.18);shadow.fillEllipse(o.x+8,o.y+3,width*.42,24);}
+     views.push({g:art,o:{x:o.x,y:o.y,w:width,h:0,visualHeight:height,occlusionPadding:textures.has(o.gid)?-12:undefined}});
     }
    }
   }

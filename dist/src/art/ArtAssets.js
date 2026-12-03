@@ -15,6 +15,7 @@ export function preloadArt(scene){
  if(!scene.textures.exists('nib-full-source'))scene.load.image('nib-full-source','/assets/characters/Nib/Nib_FullBody.png');
  if(!scene.textures.exists('hazel-full-source'))scene.load.image('hazel-full-source','/assets/characters/Hazel/Hazel_FullBody.png');
  if(!scene.textures.exists('drizzle-full-source'))scene.load.image('drizzle-full-source','/assets/characters/Drizzle/drizzle_fullbody.png');
+ if(scene.def?.id==='woodland'&&!scene.textures.exists('drizzle-hut-exterior'))scene.load.image('drizzle-hut-exterior','/assets/environments/drizzle_hut_exterior.png');
  if(!scene.textures.exists('forest-landmarks'))scene.load.image('forest-landmarks','/assets/environments/forest-landmarks.png');
  if(!scene.textures.exists('moss-room-ink'))scene.load.image('moss-room-ink','/assets/props/moss-room-atlas.png');
  if(!scene.textures.exists('bird-walk'))scene.load.image('bird-walk','/assets/characters/walk-atlas.png');
