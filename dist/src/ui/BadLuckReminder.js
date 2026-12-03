@@ -3,7 +3,7 @@ import {bothNearRaincloud,RAINCLOUD_EXIT_RADIUS,officialRaincloudData} from '../
 
 export const REMINDER_TITLE='A Little Bad Luck...';
 export const REMINDER_DEFAULT='Sometimes a little bad luck can lead to unexpected discoveries!';
-export const REMINDER_REASSURANCE='【optional】Same rewards';
+export const REMINDER_REASSURANCE='【optional】Same rewards either way.';
 export const REMINDER_PREVIEW_HINT='Not everything is revealed under perfect conditions. A little rain might tell a different story.';
 export const REMINDER_ART='/assets/portraits/raincloud-reminder.png';
 
