@@ -29,6 +29,7 @@ import {PersonalRainclouds} from '../world/PersonalRaincloud.js';
 import {attachRaincloudTestFlower} from '../world/RaincloudTestFlower.js';
 import {attachOfficialRaincloud} from '../world/OfficialRaincloudScene.js';
 import {attachHazelWatermark} from '../world/HazelWatermark.js';
+import {attachChestArtPreview} from '../systems/ChestArtPreview.js';
 export class WorldScene extends Phaser.Scene {
  constructor(def){super(def.id);this.def=def;}
  init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];this.chestPreviewOnly=this.def.id==='drizzle-hut'&&this.entry==='developerChestPreview';this.chestPreviewOpen=false;}
@@ -48,7 +49,7 @@ export class WorldScene extends Phaser.Scene {
   this.cameraController=new CameraController(this,this.geometry,this.players);this.peckMarker=this.add.graphics().setDepth(8500);this.campMarker=this.add.graphics().setDepth(8100);ui.setArea(def);ui.setStatus('');
   if(!def.battle){const stump=def.props.find(p=>p.id==='old-spore-stump');this.cardSystem=new CardSystem(gameState,this.players,{targets:()=>stump?[{...stump,kind:'environment'}]:[],solids:()=>this.worldObjects.solids(),hit:()=>{this.stumpHitUntil=this.time.now+350;}});this.renderCards=attachCardPresentation(this,this.cardSystem);this.elementReady=[0,0];this.stumpReaction=this.add.graphics().setDepth(7800);}
   this.players.forEach(p=>p.render(0,false));this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);
-  if(this.chestPreviewOnly){const toggleChest=event=>{if(event.code!=='KeyO'||event.repeat)return;this.chestPreviewOpen=!this.chestPreviewOpen;const art=this.developerChestArt;if(!art)return;const prop=this.def.props.find(p=>p.id==='drizzle-chest'),anchorY=prop.y+prop.h/2;if(this.chestPreviewOpen)art.setTexture('drizzle_storage_chest_open').setOrigin(.48,.915).setDisplaySize(231,211).setPosition(prop.x,anchorY).setDepth(anchorY);else art.setTexture('drizzle_storage_chest').setOrigin(.5,1).setDisplaySize(189,189).setPosition(prop.x,anchorY).setDepth(anchorY);this.developerChestOccluder.o.visualHeight=this.chestPreviewOpen?211:189;ui.say(this.chestPreviewOpen?'Developer preview: OPEN chest (press O to close).':'Developer preview: CLOSED chest (press O to open).',4200);};window.addEventListener('keydown',toggleChest);this.events.once('shutdown',()=>window.removeEventListener('keydown',toggleChest));this.add.text(720,22,'DEVELOPER CHEST PREVIEW  •  O: toggle closed/open  •  normal saves untouched',{fontFamily:'Arial, sans-serif',fontSize:'18px',color:'#fff2ce',backgroundColor:'#263529',padding:{x:9,y:5}}).setOrigin(.5,0).setScrollFactor(0).setDepth(12000);ui.say('Developer chest preview: press O to compare closed and open artwork.',6000);}
+  if(this.chestPreviewOnly)attachChestArtPreview(this,ui);
   this.personalRainclouds=new PersonalRainclouds(this,gameState,this.players);
   this.raincloudTestFlower=attachRaincloudTestFlower(this,ui);
   this.officialRaincloudTutorial=attachOfficialRaincloud(this,ui,gameState);
