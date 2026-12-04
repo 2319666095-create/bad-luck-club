@@ -1,13 +1,19 @@
+// Shared presentation for the normal storage chest and the isolated developer preview.
+export function setChestArtOpen(scene,open){
+ const view=scene.drizzleChestView;
+ if(!view)return false;
+ const {prop,art,occluder}=view,anchorY=prop.y+prop.h/2;
+ if(open)art.setTexture('drizzle_storage_chest_open').setOrigin(.48,.915).setDisplaySize(231,211);
+ else art.setTexture('drizzle_storage_chest').setOrigin(.5,1).setDisplaySize(189,189);
+ art.setPosition(prop.x,anchorY).setDepth(anchorY);
+ occluder.o.visualHeight=open?211:189;
+ return true;
+}
 export function attachChestArtPreview(scene,ui){
  const toggleChest=event=>{
   if(event.code!=='KeyO'||event.repeat)return;
   scene.chestPreviewOpen=!scene.chestPreviewOpen;
-  const art=scene.developerChestArt;
-  if(!art)return;
-  const prop=scene.def.props.find(p=>p.id==='drizzle-chest'),anchorY=prop.y+prop.h/2;
-  if(scene.chestPreviewOpen)art.setTexture('drizzle_storage_chest_open').setOrigin(.48,.915).setDisplaySize(231,211).setPosition(prop.x,anchorY).setDepth(anchorY);
-  else art.setTexture('drizzle_storage_chest').setOrigin(.5,1).setDisplaySize(189,189).setPosition(prop.x,anchorY).setDepth(anchorY);
-  scene.developerChestOccluder.o.visualHeight=scene.chestPreviewOpen?211:189;
+  setChestArtOpen(scene,scene.chestPreviewOpen);
   ui.say(scene.chestPreviewOpen?'Developer preview: OPEN chest (press O to close).':'Developer preview: CLOSED chest (press O to open).',4200);
  };
  window.addEventListener('keydown',toggleChest);

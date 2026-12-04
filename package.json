@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/bad-luck-reminder.mjs tests/drizzle-art.mjs tests/drizzle-dev-shortcut.mjs tests/drizzle-hut-art.mjs tests/drizzle-interior-art.mjs tests/drizzle-quest.mjs tests/hazel-watermark.mjs tests/wayfinder-art.mjs"
+    "test": "node --test tests/bad-luck-reminder.mjs tests/drizzle-art.mjs tests/drizzle-dev-shortcut.mjs tests/drizzle-hut-art.mjs tests/drizzle-interior-art.mjs tests/drizzle-quest.mjs tests/hazel-watermark.mjs tests/wayfinder-art.mjs tests/drizzle-chest-interaction.mjs"
   },
   "engines": {
     "node": ">=22"
