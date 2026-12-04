@@ -36,7 +36,7 @@ export class MushroomForestScene extends WorldScene {
   }},owner);
  }
  update(time,delta){
-  super.update(time,delta);if(!this.encounter)return;
+  super.update(time,delta);if(this.waterwayLayoutOnly||!this.encounter)return;
   if(this.encounterStarted && ui.dialogue.active){
    const mushroom=this.dialogueActors.Mushroom;
    const partyY=(this.players[0].y+this.players[1].y)/2;
