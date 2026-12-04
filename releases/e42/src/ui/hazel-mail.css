@@ -1,0 +1,37 @@
+.hazel-mail{position:fixed;z-index:8;bottom:4%;left:50%;transform:translateX(-50%);width:min(900px,94vw);color:#4d3929;font-family:"Patrick Hand",cursive;background:#eee0bb;border:3px solid #75583c;border-radius:14px;box-shadow:0 5px 20px #201b1799;padding:12px;pointer-events:none}
+.hazel-mail.hidden{display:none}.hazel-mail header{font-size:23px;font-weight:bold;border-bottom:1px solid #a68c60;padding:0 8px 8px}.hazel-mail header span{float:right;font-size:18px}.mail-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mail-station{padding:8px;border-radius:8px;border:2px solid #a98d62;background:#f8ebcf}.mail-station.pip{border-color:#ad6a46}.mail-station.peb{border-color:#425c75}.mail-station h3{margin:0 0 8px;font-size:20px}.mail-cards{display:flex;gap:6px}.mail-card{flex:1;min-width:0;background:#dfc99d;border:2px solid #9a7952;border-radius:6px;padding:5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.mail-card.selected{outline:3px solid #8c8a42;background:#fff0c4;transform:translateY(-3px)}.mail-card.sorted{opacity:.65;background:#cad1a4}.mail-art{font-size:36px;line-height:1.15}.mail-seal{display:inline-grid;place-items:center;width:28px;height:28px;background:#7a8246;color:#fff4db;border-radius:50%;font-size:25px;line-height:1}.mail-seal.ring{background:#a46f34}.mail-seal.triangle{background:#92513a}.mail-station p{margin:8px 0 2px}.hazel-mail footer{text-align:center;font-size:18px;padding:8px 0 0}.mail-card small{font-size:12px}
+.mail-art svg{width:78px;height:50px;display:block}.mail-card.sorted{animation:mail-stamp .35s ease-out}.hazel-mail footer{min-height:24px}@keyframes mail-stamp{from{transform:scale(.94)}to{transform:scale(1)}}
+.route-map{display:grid;grid-template-columns:70px 90px 90px 28px;grid-template-rows:22px 90px 90px 22px;justify-content:center;align-items:center;gap:0;position:relative}.route-map .route-tile{position:relative;width:90px;height:90px;outline:1px solid #6c6546}.route-tile svg{display:block;width:100%;height:100%}.route-tile b{position:absolute;bottom:2px;left:3px;background:#eedbb0bb;padding:1px 4px;font-size:12px}.route-tile.selected{outline:3px solid #b67c36;z-index:1}.tile-0{grid-column:3;grid-row:3}.tile-1{grid-column:3;grid-row:2}.tile-2{grid-column:2;grid-row:2}.route-north{grid-column:3;grid-row:1;text-align:center}.route-south{grid-column:3;grid-row:4;text-align:center}.route-west{grid-column:1;grid-row:1}.route-east{grid-column:4;grid-row:1}.route-end{font-weight:bold;text-align:center;background:#d5b37d;padding:6px 0;border-radius:4px}.route-end.camp{grid-column:1;grid-row:2}.route-end.home{grid-column:2;grid-row:3}.route-clue{text-align:center;min-height:210px}.route-clue p{margin:6px}.route-letter{font-size:28px;color:#875133}.route-diagram{width:100px;height:100px}.route-diagram text{font-size:10px;fill:#4d3929}.hazel-route{bottom:2%}
+#item-notification.hazel-reward{display:flex;align-items:center;gap:12px;z-index:30;max-width:min(540px,90vw)}#item-notification.hazel-reward.hidden{display:none}#item-notification.hazel-reward img{width:52px;height:60px}#item-notification.hazel-reward small{display:block;font-size:14px;padding-top:4px}
+.hazel-watermark{color:#594567;text-align:center;font-style:italic;margin:6px 0 0;padding:5px 8px;border-top:1px dashed #b4a1b9;background:#e9dccc;animation:hazel-watermark-reveal .25s ease-out}.hazel-watermark p{margin:1px 0;font-size:17px}.hazel-watermark small{font-size:14px}@keyframes hazel-watermark-reveal{from{opacity:.65}to{opacity:1}}@media(prefers-reduced-motion:reduce){.hazel-watermark{animation:none}}
+/* Conditional Letter C reference map: the default route panel retains its original 900px layout. */
+.hazel-route.has-watermark{width:min(1180px,96vw);max-height:94vh;overflow-y:auto}
+.route-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,.86fr);gap:12px;align-items:center;margin-top:8px}
+.route-player-panel{min-width:0}
+.route-player-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.route-reference{min-width:0;padding:9px 8px;text-align:center;color:#4d3929;background:rgba(248,235,207,.58);border-left:1px solid #b39b79}
+.route-reference h3{margin:0;color:#69547b;font-size:21px}
+.route-reference p{margin:0 0 5px;color:#715d84;font-size:16px}
+.route-reference svg{display:block;width:100%;height:auto;max-height:260px;overflow:visible}
+.route-reference .hazel-hidden-route-map{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;margin:0 auto;pointer-events:none}
+.route-review-board{display:flex;justify-content:center;min-width:0}
+.review-layout{grid-template-columns:minmax(278px,1fr) minmax(280px,.86fr)}
+.review-layout .route-map{flex:none}
+@media(max-width:1050px){.hazel-route.has-watermark{width:min(900px,96vw)}.route-layout,.review-layout{grid-template-columns:minmax(0,1fr)}.route-reference{max-width:440px;width:100%;justify-self:center;border-left:0;border-top:1px solid #b39b79;padding-top:6px}.route-reference svg{max-height:205px}}
+@media(max-width:650px){.route-player-columns{grid-template-columns:minmax(0,1fr)}.hazel-route.has-watermark .mail-station{padding:6px}.route-reference svg{max-height:170px}}
+@media(prefers-reduced-motion:reduce){.route-reference{scroll-behavior:auto}}
+@media(max-width:1050px){.route-reference .hazel-hidden-route-map{max-height:205px}}
+@media(max-width:650px){.route-reference .hazel-hidden-route-map{max-height:170px}}
+
+/* Phase 4A.3C.3A watercolor route tiles and illustrated endpoints. */
+.route-end{background:transparent;padding:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;font-size:12px;line-height:1.05;color:#594334}
+.route-end img{display:block;width:68px;height:46px;object-fit:contain;pointer-events:none}
+.route-end b{font-weight:bold;text-shadow:0 1px 2px #fff3d7,0 0 3px #fff3d7}
+.route-tile>svg{overflow:hidden}
+.route-direction-diagram{position:relative;width:146px;height:140px;margin:4px auto 0;color:#695640;font-family:"Patrick Hand",cursive;font-size:13px;font-weight:bold;line-height:1}
+.route-direction-diagram svg{position:absolute;left:17px;top:14px;width:112px;height:112px;overflow:visible}
+.route-direction-diagram .diagram-direction{position:absolute;z-index:1;text-shadow:0 1px 2px #f8ebcf,0 0 3px #f8ebcf}
+.route-direction-diagram .north{left:50%;top:0;transform:translateX(-50%)}
+.route-direction-diagram .east{right:0;top:50%;transform:translateY(-50%)}
+.route-direction-diagram .south{left:50%;bottom:0;transform:translateX(-50%)}
+.route-direction-diagram .west{left:0;top:50%;transform:translateY(-50%)}
