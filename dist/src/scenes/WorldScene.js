@@ -1,4 +1,4 @@
-import {preloadChapterTerrain} from '../world/ChapterTerrain.js';
+import {preloadChapterTerrain} from '../world/ChapterTerrain.js?v=e34a-20261204-2';
 import {shopState,NIB_QUEST} from '../systems/NibCatalog.js';
 import {layoutGeometry} from '../world/MossLayout.js';
 import {preloadArt,registerArt} from '../art/ArtAssets.js';
@@ -18,7 +18,7 @@ import { TransitionSystem, playersInZone } from '../systems/TransitionSystem.js'
 import { movePlayers, stopPlayers } from '../systems/MovementController.js';
 import { WorldObjects } from '../systems/WorldObjects.js';
 import { buildGeometry } from '../world/geometry.js';
-import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRenderer.js';
+import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRenderer.js?v=e34a-20261204-2';
 import { gameState, input, ui, inputDiagnostics } from '../runtime.js';
 import { hazelAccepted } from '../state/QuestSystem.js';
 import {drizzleInvited,acceptDrizzleInvitation} from '../systems/DrizzleEncounter.js';
@@ -116,4 +116,6 @@ export class WorldScene extends Phaser.Scene {
   if(!status&&this.previewSession)status='DEVELOPER PREVIEW · no progression unlocks · M: forest map';
   if(!status&&this.campCoop?.status())status=this.campCoop.status();
   ui.setStatus(status);this.campMarker.clear();if(this.campCoop?.enabled())this.campCoop.stations.forEach((p,i)=>{const ready=this.campCoop.ready.includes(i);this.campMarker.lineStyle(3,ready?0xcbe3a0:0xe4d7a3,.8).strokeEllipse(p.x,p.y,32,18);this.campMarker.fillStyle(ready?0xcbe3a0:0xe4d7a3,.14).fillEllipse(p.x,p.y,32,18);});if(portal){this.travel(portal);return;}
-  if(this.def.final&&!gameState.completed){this.finalTime=playersInZone(this.players,this.def.final).every(Boolean)?this.finalTime+dt:0;if(this.finalTi
+  if(this.def.final&&!gameState.completed){this.finalTime=playersInZone(this.players,this.def.final).every(Boolean)?this.finalTime+dt:0;if(this.finalTime>.5){this.saveSession();gameState.completed=true;stopPlayers(this.players);ui.show('end');}}
+ }
+}
