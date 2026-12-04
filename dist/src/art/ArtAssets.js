@@ -26,13 +26,17 @@ export function preloadArt(scene){
  if(!scene.textures.exists('moss-patch'))scene.load.svg('moss-patch','/assets/environments/moss-patch.svg');
 }
 export function registerArt(scene){
- // The prepared square canvas keeps Drizzle's foot contact aligned at origin y=1
- // in both the woodland and hut scenes without stretching the watercolor art.
+ // Keep the approved PNG untouched, but prefilter one game-resolution texture.
+ // Rendering the 1024px source directly at 88-112 world units minified fine ink
+ // detail too aggressively. A single high-quality 512px reduction matches the
+ // character-frame density used for Pip and Peb and avoids repeated resizing.
  if(scene.textures.exists('drizzle-full-source')&&!scene.textures.exists('drizzle-world')){
   const source=scene.textures.get('drizzle-full-source').getSourceImage();
-  const texture=scene.textures.createCanvas('drizzle-world',1024,1024),ctx=texture.getContext();
+  const scale=Math.min(1,512/Math.max(source.width,source.height));
+  const width=Math.max(1,Math.round(source.width*scale)),height=Math.max(1,Math.round(source.height*scale));
+  const texture=scene.textures.createCanvas('drizzle-world',width,height),ctx=texture.getContext();
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(source,0,0,1024,1024);
+  ctx.drawImage(source,0,0,width,height);
   texture.refresh();texture.setFilter(0);
  }
  if(scene.textures.exists('hazel-full-source')&&!scene.textures.exists('hazel-world')){

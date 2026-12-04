@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { inflateSync } from 'node:zlib';
+import { registerArt } from '../dist/src/art/ArtAssets.js';
 
 const root = new URL('../dist/', import.meta.url);
 async function inspectPng(path, expectedSide) {
@@ -48,6 +49,14 @@ const [fullbody, portrait, artAssets, renderer, presentation, interiors] = await
 assert(artAssets.includes("'/assets/characters/Drizzle/drizzle_fullbody.png'"));
 assert(renderer.includes("o.id==='drizzle'||o.id==='drizzle-inside'"));
 assert(renderer.includes("'drizzle-world').setOrigin(.5,1)"));
+assert(renderer.includes("const size=this.def.id==='drizzle-hut'?112:88"),'approved exterior and interior display scales remain unchanged');
 assert(presentation.includes("Drizzle:{url:'/assets/characters/Drizzle/drizzle_portrait.png'}"));
 assert(interiors.includes("npc('drizzle-inside','otter'"));
-console.log(`Drizzle art verified: fullbody ${fullbody.width}x${fullbody.height} RGBA (${fullbody.transparent} transparent pixels); portrait ${portrait.width}x${portrait.height} RGBA (${portrait.transparent} transparent pixels); both instance render path and portrait mapping present.`);
+const source={width:1024,height:1024},draw=[];let canvasSize,filter;
+const context={imageSmoothingEnabled:false,imageSmoothingQuality:'low',drawImage(...args){draw.push(args)}};
+const texture={getContext:()=>context,refresh(){return this},setFilter(value){filter=value;return this}};
+registerArt({textures:{exists:key=>key==='drizzle-full-source',get:()=>({getSourceImage:()=>source}),createCanvas:(key,w,h)=>{canvasSize=[key,w,h];return texture}}});
+assert.deepEqual(canvasSize,['drizzle-world',512,512],'the original 1024px image gets one 512px runtime prefilter');
+assert.deepEqual(draw,[[source,0,0,512,512]],'prefilter samples the approved source directly once');
+assert.equal(context.imageSmoothingEnabled,true);assert.equal(context.imageSmoothingQuality,'high');assert.equal(filter,0);
+console.log(`Drizzle art verified: fullbody ${fullbody.width}x${fullbody.height} RGBA (${fullbody.transparent} transparent pixels); portrait ${portrait.width}x${portrait.height} RGBA (${portrait.transparent} transparent pixels); both instance render path, portrait mapping, and single-pass 512px prefilter verified.`);
