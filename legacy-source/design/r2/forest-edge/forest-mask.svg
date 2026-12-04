@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1120" viewBox="0 0 1120 1120">
+  <!-- Painted woodland extends into the blocked northwestern and eastern bays.
+       The centre and the northern passage remain transparent. -->
+  <defs>
+    <filter id="leaves" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence baseFrequency=".035 .07" numOctaves="2" seed="8" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="29" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+  </defs>
+  <g fill="white" filter="url(#leaves)">
+    <path d="M-40 -40 H455 C441 34 364 55 385 100 S339 149 354 181 Q331 198 354 218 Q320 255 328 281 Q304 303 289 302 Q298 329 255 342 Q268 371 236 384 Q248 421 218 437 Q233 459 258 480 Q258 496 281 508 Q270 539 226 544 Q192 566 170 562 Q134 599 148 623 Q158 653 125 678 Q155 711 118 730 Q143 752 137 786 Q166 812 142 837 Q141 861 178 876 Q218 889 223 903 Q257 919 274 924 Q265 955 335 971 Q336 992 388 994 Q414 1022 471 1003 Q540 1020 564 1006 Q640 1027 688 995 Q767 1004 811 949 Q835 944 850 895 Q880 882 892 850 Q923 821 940 840 Q954 815 967 791 Q948 762 972 727 Q961 704 974 672 Q958 650 972 614 Q958 585 925 592 Q918 568 879 548 Q858 522 829 534 Q817 503 848 482 Q881 472 886 441 Q899 398 860 385 Q874 352 826 343 Q815 320 785 308 Q779 276 744 264 Q759 244 737 225 Q757 200 744 163 Q770 139 738 118 Q756 79 714 61 Q713 41 667 23 L679 -40 H1160 V1160 H-40 Z"/>
+  </g>
+</svg>
