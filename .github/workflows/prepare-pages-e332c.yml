@@ -16,7 +16,7 @@ jobs:
           set -euo pipefail
           gh auth setup-git
           git clone --depth 1 --branch recovery/e3.3.2c https://github.com/2319666095-create/bad-luck-club.git "$RUNNER_TEMP/source"
-          test "$(git -C "$RUNNER_TEMP/source" rev-parse HEAD)" = cf15bd1e7779fa8c2423a09803fb8f3a52c00e71
+          test "$(git -C "$RUNNER_TEMP/source" rev-parse HEAD)" = 9ab1bd0ddcf7ad2c06217350aea17b04f8383864
           cp -a "$RUNNER_TEMP/source/dist/." "$RUNNER_TEMP/pages/"
           cd "$RUNNER_TEMP/pages"
           node --input-type=module <<'JS'
@@ -47,5 +47,5 @@ jobs:
           git config user.name "Bad Luck Club recovery"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "E3.3.2C.1 Drizzle position correction (cf15bd1)"
+          git commit -m "E3.3.2C.1 status verification (9ab1bd0)"
           git push origin HEAD:recovery/pages-e3.3.2c
