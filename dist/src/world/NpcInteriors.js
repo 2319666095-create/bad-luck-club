@@ -15,18 +15,25 @@ export const NPC_INTERIORS=[
 const drizzleRoom=NPC_INTERIORS.find(d=>d.id==='drizzle-hut');
 Object.assign(drizzleRoom,{
  cols:18,rows:11,worldHeight:810,rooms:[[2,3,14,6]],
- floorBounds:{left:145,right:1295,top:265,bottom:750},
+ floorBounds:{left:54,right:1386,top:244,bottom:780},
  entries:{forest:pair(720,670)},
- // Keep the paired exit zone on the southern threshold, well clear of the rug.
+ // The illustrated southern doorway spans the centered mat and threshold.
  portals:[{...drizzleRoom.portals[0],x:720,y:770,w:170,h:60}],
- props:drizzleRoom.props.map((prop,i)=>({...prop,decorative:true,...[
-  {x:365,y:445,w:128,h:76},{x:255,y:515,w:82,h:62},
-  {x:1157,y:267,w:174,h:44,bakedArt:true},{x:205,y:330,w:78,h:52},
-  {x:1210,y:470,w:136,h:78}
- ][i]})),
- objects:[{...drizzleRoom.objects[0],x:505,y:435,w:48,h:38}]
+ // The enhanced painting contains all fixed furniture. Keep its footprints
+ // as invisible solids; only the independent chest is drawn at runtime.
+ props:[
+  {...p('drizzle-tea','tea',390,449,150,54,'Tea table',''),decorative:true,bakedArt:true},
+  {...p('drizzle-chair','chair',284,519,96,48,'Chair',''),decorative:true,bakedArt:true},
+  {...p('drizzle-shelf','pantry',1155,278,150,42,'Storage shelf',''),decorative:true,bakedArt:true},
+  {...p('drizzle-coat','rainwear',238,360,68,38,'Coat rack',''),decorative:true,bakedArt:true},
+  {...p('drizzle-sideboard','frame',740,313,226,48,'Sideboard',''),decorative:true,bakedArt:true},
+  {...p('drizzle-sofa','frame',918,431,190,70,'Sofa',''),decorative:true,bakedArt:true},
+  {...p('drizzle-bench','frame',206,688,220,58,'Wooden bench',''),decorative:true,bakedArt:true},
+  p('drizzle-chest','crate',1195,526,118,68,'Raised storage','Dry supplies stacked above the last flood line.')
+ ],
+ objects:[{...drizzleRoom.objects[0],x:1055,y:414,w:48,h:38}]
 });
-// Approved painting: 1672 x 941, fitted proportionally into the 1360 x 800 room.
+// Approved painting: normalized proportionally to the fixed 1440 x 810 room.
 // Keep the existing interaction IDs and map collision aligned with the furniture.
 const hazelRoom=NPC_INTERIORS.find(d=>d.id==='hazel-treehouse');
 Object.assign(hazelRoom,{
