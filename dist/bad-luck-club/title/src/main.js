@@ -1,6 +1,6 @@
 import { createGameHost, development, destinations, hasValidSave } from './host.js';
 import { panel, closePanel, element, button } from './panels.js';
-import { playCinematic } from './cinematic.js';
+import { playCinematic, withGameFade } from './cinematic.js';
 import { instructions, credits } from './content.js';
 
 const defaults = Object.freeze({ master: 1, music: .38, enabled: false, subtitles: false, motion: true });
@@ -18,7 +18,7 @@ let musicAttempt = 0;
 const newButton = document.querySelector('[data-panel=new]');
 const opening = {
   title: 'Opening Cinematic',
-  src: new URL('../assets/BLC_Opening_Cinematic_APPROVED.mp4', import.meta.url).href,
+  src: new URL('../assets/BLC_Opening_Cinematic_WEB.mp4', import.meta.url).href,
 };
 
 
@@ -84,6 +84,7 @@ function availableSave() {
 function showMenu() {
   menuAvailable = true;
   stage.hidden = false;
+  stage.classList.remove('menu-departing');
   availableSave();
   newButton.focus();
   void syncMusic();
@@ -103,8 +104,17 @@ async function start(mode, { overwrite = false, destination } = {}) {
   actionPending = true;
   closePanel();
   menuAvailable = false;
-  stage.hidden = true;
-  void syncMusic();
+  if (mode !== 'fresh') { stage.hidden = true; void syncMusic(); }
+  else {
+    stage.classList.add('menu-departing');
+    const originalVolume = music.volume, fadeStart = performance.now();
+    const fadeMusic = now => {
+      music.volume = originalVolume * Math.max(0, 1 - (now - fadeStart) / 1000);
+      if (now - fadeStart < 1000) requestAnimationFrame(fadeMusic);
+      else { music.pause(); applyPreferences(); audioState(); }
+    };
+    requestAnimationFrame(fadeMusic);
+  }
   try {
     if (mode === 'fresh') {
       viewing = true;
@@ -114,7 +124,9 @@ async function start(mode, { overwrite = false, destination } = {}) {
         viewing = false;
       }
     }
-    await host.enter(mode, destination);
+    stage.hidden = true;
+    stage.classList.remove('menu-departing');
+    await withGameFade(() => host.enter(mode, destination));
   } catch {
     showMenu();
     const body = panel('Unable to start the game');
@@ -233,7 +245,7 @@ setInterval(() => {
   if (!viewing && pressed[12] && !previousButtons[12]) navigate(-1);
   if (!viewing && pressed[13] && !previousButtons[13]) navigate(1);
   if (!viewing && pressed[0] && !previousButtons[0]) document.activeElement?.click();
-  if (pressed[1] && !previousButtons[1]) {
+  if (!viewing && pressed[1] && !previousButtons[1]) {
     const filmSkip = document.querySelector('dialog.cinematic[open] [data-skip-film]');
     if (filmSkip) filmSkip.click();
     else closePanel();

@@ -9,3 +9,21 @@
 #developer-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
 dialog.cinematic { overflow: hidden; }
 .cinematic video { display: block; }
+/* INT.02B: the world and approved film remain untouched. */
+body { background: #000; }
+.menu-departing nav, .menu-departing #sound, .menu-departing .hint { opacity:0; transition:opacity .6s; pointer-events:none; }
+dialog.cinematic { outline:none; color:#d5c39a; }
+dialog.cinematic::backdrop { background:transparent; }
+.cinematic video { background:#000; opacity:0; transition:opacity .45s; pointer-events:none; }
+.cinematic.film-playing video { opacity:1; }
+.cinematic-enter { animation:film-arrive 1.2s both; }
+@keyframes film-arrive { from { opacity:0; clip-path:polygon(0 0,100% 0,100% 3%,84% 0,70% 2%,50% 0,35% 3%,15% 0,0 2%); } 65% { opacity:1; } to { opacity:1; clip-path:polygon(0 0,100% 0,100% 100%,84% 100%,70% 100%,50% 100%,35% 100%,15% 100%,0 100%); } }
+.cinematic.cinematic-exit video, .cinematic.cinematic-exit .film-skip { opacity:0; transition:opacity .4s; }
+.film-skip { position:absolute; bottom:max(3%,env(safe-area-inset-bottom)); right:max(3%,env(safe-area-inset-right)); display:flex; gap:.6rem; align-items:center; font:clamp(14px,1.25vw,19px) 'Patrick Hand', cursive; color:#d5c39a; opacity:.8; }
+.skip-ring { width:22px; height:22px; border-radius:50%; background:conic-gradient(#d5c39a var(--progress,0deg),#d5c39a24 0); mask:radial-gradient(transparent 55%,black 59%); opacity:.3; }
+.skip-ring.holding { opacity:1; }
+.film-recovery { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#080b0df2; font-family:'Patrick Hand',cursive; }
+.film-recovery[hidden], .film-skip[hidden] { display:none; }
+.game-entry-veil { position:fixed; inset:0; background:#000; z-index:2147483647; pointer-events:auto; }
+.game-session { background:#000; }
+@media (prefers-reduced-motion:reduce) { .cinematic-enter { clip-path:none; animation:none; } }
