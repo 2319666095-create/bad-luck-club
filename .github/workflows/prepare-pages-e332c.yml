@@ -17,7 +17,6 @@ jobs:
           gh auth setup-git
           git clone --depth 1 --branch recovery/e3.3.2c https://github.com/2319666095-create/bad-luck-club.git "$RUNNER_TEMP/source"
           test "$(git -C "$RUNNER_TEMP/source" rev-parse HEAD)" = cf15bd1e7779fa8c2423a09803fb8f3a52c00e71
-          mkdir "$RUNNER_TEMP/pages"
           cp -a "$RUNNER_TEMP/source/dist/." "$RUNNER_TEMP/pages/"
           cd "$RUNNER_TEMP/pages"
           node --input-type=module <<'JS'
