@@ -211,7 +211,7 @@ Play the receipt loop and all six maps in a real desktop browser, test two contr
 - Kept the independent storage chest at (1195,526), collision 118 x 68, 189 x 189 sprite with bottom-center anchor and contact shadow. Drizzle remains 112 x 112 at (1055,414), with the approved 48 x 38 physical footprint and 112-unit talk range. Southern paired exit remains centered at (720,770), 170 x 60; southern spawns remain (675,670) and (765,670).
 - Quest/save logic, dialogue, and Drizzle's 512px prefiltered rendering are unchanged. Original P2 remains byte-for-byte available as a separate asset.
 - Verification: all eight existing regression scripts pass, including the updated interior-art checks for asset dimensions, furniture suppression/solids, chest access, Drizzle approach, responsive camera, southern doorway prompt, quest/save migration, and unrelated Hazel/forest systems. `git diff --check` passes.
-- Publication is pending: the recovered v67 checkout has no configured remote, and the Sites Git host previously failed DNS resolution. Do not treat this local work as published until a new Site deployment succeeds. E3.4 has not started.
+- Published to GitHub Pages at `https://2319666095-create.github.io/bad-luck-club/` from source commit `cf15bd1e7779fa8c2423a09803fb8f3a52c00e71` (Pages deployment run `47296229065` succeeded). The original ChatGPT Site v67 remains unchanged. E3.4 has not started.
 
 ## E3.3.2C.1 - Drizzle Interior Position Correction (2026-12-04)
 
