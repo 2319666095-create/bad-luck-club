@@ -1,0 +1,11 @@
+.game-session {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #46514a;
+}
+#developer-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+dialog.cinematic { overflow: hidden; }
+.cinematic video { display: block; }

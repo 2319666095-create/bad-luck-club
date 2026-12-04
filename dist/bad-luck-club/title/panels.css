@@ -1,0 +1,33 @@
+dialog { max-height: 88vh; overflow: auto; }
+dialog h1:focus { outline: 0; }
+dialog h2 { color: #efd49a; font-size: 1.08rem; font-weight: normal; margin: 1.35rem 0 .4rem; }
+dialog details { border-bottom: 1px solid #ada57855; padding: .65rem 0; }
+dialog summary { cursor: pointer; }
+dialog p { margin: .35rem 0 .9rem; }
+.panel-button { border: 1px solid #b5a37690; padding: .3rem .85rem; margin: .28rem .45rem .28rem 0; }
+.panel-button:hover, .panel-button:focus-visible, button[aria-selected=true] { color: #ffdb8c; background: #f0c77416; }
+.panel-button:active { transform: translateY(1px); }
+.panel-button:disabled { opacity: .43; cursor: not-allowed; }
+#developer-test { position: absolute; bottom: 5.9%; left: 9.7%; color: #ddd0ad; font-size: .78cqw; padding: 0; min-height: 20px; }
+#developer-test:hover, #developer-test:focus-visible { color: #ffd47b; }
+dialog.cinematic { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; padding: 0; margin: 0; background: black; border: 0; }
+.cinematic video { width: 100%; height: 100%; object-fit: contain; }
+.cinematic-controls { position: absolute; top: 0; right: 0; max-width: 100%; padding: .45rem .85rem; background: #071a21de; }
+.cinematic-controls span { margin-right: .65rem; }
+body:has(dialog.cinematic[open]) dialog:not(.cinematic) { visibility: hidden; }
+dialog.wide { max-width: 930px; }
+#content input:not([type=checkbox]), #content select, #content textarea { color: #f6e6c2; background: #071f25; border: 1px solid #bfa97680; padding: .3rem; }
+#content input[type=range] { padding: 0; }
+#content label { align-items: center; }
+@media (max-width: 640px) { dialog { padding: 1.5rem; } #developer-test { font-size: max(.78cqw, 8px); } }
+.test-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .9rem; }
+.test-grid section { border-top: 1px solid #b5a37680; padding-bottom: .25rem; }
+.test-grid section button { display: block; width: 100%; text-align: left; }
+.sandbox-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 1rem; }
+.sandbox-form label { margin: .35rem 0; }
+.sandbox-form input:not([type=checkbox]), .sandbox-form select { width: 48%; min-width: 0; }
+.sandbox-preview { margin: 1rem 0; padding: 1rem; background: #071f25; width: min(100%, 35rem); max-height: 24rem; overflow: auto; border: 1px solid #b5a37680; }
+.sandbox-preview p { font-size: .83rem; margin: .25rem 0; overflow-wrap: anywhere; }
+dialog output { display: block; }
+@media (max-width: 680px) { .test-grid, .sandbox-form { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 480px) { .test-grid, .sandbox-form { grid-template-columns: 1fr; } }
