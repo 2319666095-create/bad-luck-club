@@ -10,7 +10,7 @@ import {mailAvailable,mailFlags} from './HazelMail.js';
 import {routeAvailable} from './HazelRoute.js';
 import {campObjectIds,CAMP_MARKER,CAMP_MARKER_BASE,markerStage,finalBoxAvailable} from './CampInvestigation.js';
 export class WorldObjects {
- constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
+ constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.chestOpen=false;this.register();}
  status(id){return this.state.object(this.def.id,id);}
  doorOpen(o){return (!o.key||this.status(o.id).unlocked)&&(!o.lever||this.status(o.lever).on);}
  visible(o){if(o.id==='drizzle')return !drizzleInvited(this.state);if(o.id==='drizzle-inside')return drizzleInvited(this.state);if(o.id==='camp-record-box'){const f=this.state.quests.get('forgotten_camp_echoes').flags;return f.camp_record_box_discovered===true||f.camp_log_moved===true;}if(o.id==='hazel')return !hazelAccepted(this.state);if(o.id==='hazel-inside')return hazelAccepted(this.state);if(o.type==='quest-coin'){const q=this.state.quests.get('a_merchants_favor');return q.status==='active'&&!nibCoins(this.state).includes(o.id);}if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
@@ -20,6 +20,10 @@ export class WorldObjects {
   const add=(o,actions,extra={})=>this.registry.register({...o,source:o,range:85,available:()=>this.visible(o),actions,...extra});
   for(const p of this.def.props){
    if(this.def.id==='drizzle-hut'&&p.decorative)continue;
+   if(this.def.id==='drizzle-hut'&&p.id==='drizzle-chest'){
+    const target=add(p,{interact:()=>{this.chestOpen=!this.chestOpen;return {success:true,chestOpen:this.chestOpen,feedback:this.chestOpen?'Storage chest opened.':'Storage chest closed.'};}},{exclusive:true,range:90});
+    Object.defineProperty(target,'prompt',{get:()=>this.chestOpen?'Close Chest':'Open Chest'});continue;
+   }
    if(this.def.id==='woodland'&&p.id===CAMP_MARKER){
     const stage=()=>markerStage(this.state),base=()=>['base','clear'].includes(stage());
     add(p,{interact:()=>({success:true,campInspect:CAMP_MARKER})},{prompt:'Inspect',exclusive:true,range:95,available:()=>!base()});

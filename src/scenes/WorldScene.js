@@ -2,7 +2,7 @@ import {preloadChapterTerrain} from '../world/ChapterTerrain.js?v=e34a-20261204-
 import {shopState,NIB_QUEST} from '../systems/NibCatalog.js';
 import {layoutGeometry} from '../world/MossLayout.js';
 import {preloadArt,registerArt} from '../art/ArtAssets.js';
-import {promptLabel} from '../ui/Presentation.js';
+import {promptLabel} from '../ui/Presentation.js?v=e333a-1';
 import {equipped} from '../cards/CardData.js';
 import {CardSystem} from '../cards/CardSystem.js';
 import {attachCardPresentation} from '../cards/CardPresentation.js';
@@ -16,9 +16,9 @@ import { CooperativeGate } from '../systems/CooperativeGate.js';
 import { CameraController } from '../systems/CameraController.js';
 import { TransitionSystem, playersInZone } from '../systems/TransitionSystem.js';
 import { movePlayers, stopPlayers } from '../systems/MovementController.js';
-import { WorldObjects } from '../systems/WorldObjects.js';
+import { WorldObjects } from '../systems/WorldObjects.js?v=e333a-1';
 import { buildGeometry } from '../world/geometry.js';
-import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRenderer.js?v=e34a-20261204-2';
+import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRenderer.js?v=e333a-1';
 import { gameState, input, ui, inputDiagnostics } from '../runtime.js';
 import { hazelAccepted } from '../state/QuestSystem.js';
 import {drizzleInvited,acceptDrizzleInvitation} from '../systems/DrizzleEncounter.js';
@@ -29,10 +29,10 @@ import {PersonalRainclouds} from '../world/PersonalRaincloud.js';
 import {attachRaincloudTestFlower} from '../world/RaincloudTestFlower.js';
 import {attachOfficialRaincloud} from '../world/OfficialRaincloudScene.js';
 import {attachHazelWatermark} from '../world/HazelWatermark.js';
-import {attachChestArtPreview} from '../systems/ChestArtPreview.js';
+import {attachChestArtPreview,setChestArtOpen} from '../systems/ChestArtPreview.js?v=e333a-1';
 export class WorldScene extends Phaser.Scene {
  constructor(def){super(def.id);this.def=def;}
- init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];this.chestPreviewOnly=this.def.id==='drizzle-hut'&&this.entry==='developerChestPreview';this.chestPreviewOpen=false;}
+ init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];this.chestPreviewOnly=this.def.id==='drizzle-hut'&&this.entry==='developerChestPreview';this.chestPreviewOpen=false;this.drizzleChestView=null;}
  preload(){preloadChapterTerrain(this);preloadArt(this);}
  create(){
   if(this.def.id==='drizzle-hut'&&!this.chestPreviewOnly)acceptDrizzleInvitation(gameState);
@@ -97,7 +97,7 @@ export class WorldScene extends Phaser.Scene {
   }
   this.players.forEach((p,i)=>{p.render(time,p.moving);const target=this.worldObjects.target(p);p.prompt.setText(readyDoor?`[${input.icon(i,'confirm')}] ${readyDoor.id==='drizzle-exit'?'Exit':'Enter together'}`:target?`[${input.icon(i,'confirm')}] ${promptLabel(target)}`:'').setVisible(Boolean(readyDoor||target));});
   for(let i=0;i<this.players.length;i++){
-   const p=this.players[i],cmd=frame.players[i];if(cmd.special&&this.cardSystem){if(time>=this.elementReady[i]){this.elementReady[i]=time+4000;this.cardSystem.element(i,p.facing);}continue;}if(cmd.peck||cmd.interact||cmd.special){if(cmd.peck&&!this.def.review)p.peckFlashUntil=time+140;const result=this.worldObjects.act(p,cmd.special?'special':cmd.peck?'peck':'interact',time/1000);if(result.target)p.interactions++;if(result.travel){const portal=this.transitions.request(result.travel,this.players);if(portal){this.travel(portal);return;}ui.say(`Bring BOTH birds into the entrance, then [${input.icon(i,'confirm')}].`);}else ui.handleResult(result,p);if(ui.paused){stopPlayers(this.players);this.players.forEach(v=>v.prompt.setVisible(false));break;}}
+   const p=this.players[i],cmd=frame.players[i];if(cmd.special&&this.cardSystem){if(time>=this.elementReady[i]){this.elementReady[i]=time+4000;this.cardSystem.element(i,p.facing);}continue;}if(cmd.peck||cmd.interact||cmd.special){if(cmd.peck&&!this.def.review)p.peckFlashUntil=time+140;const result=this.worldObjects.act(p,cmd.special?'special':cmd.peck?'peck':'interact',time/1000);if(result.target)p.interactions++;if(result.success&&result.chestOpen!==undefined)setChestArtOpen(this,result.chestOpen);if(result.travel){const portal=this.transitions.request(result.travel,this.players);if(portal){this.travel(portal);return;}ui.say(`Bring BOTH birds into the entrance, then [${input.icon(i,'confirm')}].`);}else ui.handleResult(result,p);if(ui.paused){stopPlayers(this.players);this.players.forEach(v=>v.prompt.setVisible(false));break;}}
   }
   if(this.cardSystem){this.cardSystem.tick(dt);this.renderCards();const stumpGuide=this.def.props.find(p=>p.id==='old-spore-stump');if(stumpGuide&&[0,1].every(i=>equipped(gameState,i).length))this.players.forEach((p,i)=>{if(!gameState.cardGuide?.used?.[i]&&!this.cardSystem.fans[i].open&&Math.hypot(p.x-stumpGuide.x,p.y-stumpGuide.y)<250)p.prompt.setText(`Try your new card. [${input.icon(i,'fan')}]`).setVisible(true);});this.stumpReaction.clear();if(this.stumpHitUntil>time){const stump=this.def.props.find(p=>p.id==='old-spore-stump');this.stumpReaction.lineStyle(3,0xd7b7e5,(this.stumpHitUntil-time)/350);this.stumpReaction.strokeEllipse(stump.x,stump.y-30,90,48);}if(time>(this.saveAt??0)){this.saveAt=time+3000;this.saveSession();}}
   if(this.campCoop?.update(dt)){stopPlayers(this.players);this.players.forEach(p=>p.render(time,false));this.renderer.updateObjects(this.worldObjects);this.cameraController.update(this.players,dt);ui.setStatus(this.campCoop.status());return;}

@@ -49,7 +49,7 @@ export function drawNpcProp(scene,p){
  if(p.id?.startsWith('drizzle-')&&artByKind[p.kind]){
   // Square PNG canvases: uniform scale avoids distorting the painted furniture.
   const sizes={tea:[208,208],chair:[140,140],pantry:[160,160],rainwear:[164,164],crate:[189,189]};
-  const anchorY=p.y+p.h/2,isPreviewChest=p.kind==='crate'&&scene.chestPreviewOnly;
+  const anchorY=p.y+p.h/2,isChest=p.id==='drizzle-chest',isPreviewChest=isChest&&scene.chestPreviewOnly;
   const open=Boolean(isPreviewChest&&scene.chestPreviewOpen);
   const [w,h]=open?[231,211]:sizes[p.kind];
   const origin=open?{x:.48,y:.915}:{x:.5,y:1};
@@ -62,7 +62,7 @@ export function drawNpcProp(scene,p){
   for(const [dx,width] of contacts[p.kind])sh.fillStyle(0x49301e,.25).fillEllipse(p.x+dx*shadowScale,anchorY-1,width*shadowScale,8*shadowScale);
   scene.renderLayers.track('Drizzle furniture',art);scene.renderLayers.track('Drizzle furniture shadows',sh);
   const occluder={g:art,o:{...p,visualHeight:h}};
-  if(isPreviewChest){scene.developerChestArt=art;scene.developerChestOccluder=occluder;}
+  if(isChest){scene.drizzleChestView={prop:p,art,occluder};if(isPreviewChest){scene.developerChestArt=art;scene.developerChestOccluder=occluder;}}
   return [occluder];
  }
  if(['chair','crate'].includes(p.kind))return drawInteriorProp(scene,p);
