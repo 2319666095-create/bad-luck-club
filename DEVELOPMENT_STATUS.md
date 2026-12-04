@@ -227,3 +227,10 @@ Play the receipt loop and all six maps in a real desktop browser, test two contr
 - Added the open texture to Drizzle Hut preload and added a Developer Test destination that toggles the chest with O. Normal gameplay defaults to the closed image. The preview bypasses interactions and save writes; existing normal save state and gameplay are unchanged. No chest rewards, permanent state, dialogue or gameplay interaction were added.
 - Verification: all eight regression scripts pass, including checks for the new RGBA asset/dimensions, closed default, open preview sizing and anchor, and no preview save writes. Four edited JavaScript modules pass `node --check`. Responsive camera, collision, Drizzle/quest/save, paired exit and unrelated forest/Hazel/Compass regressions pass.
 - Publication: pending GitHub Pages deployment verification. ChatGPT Site v67 remains unchanged.
+
+## E4.4 — Bramble Puddle environment integration
+
+- Implemented: approved waterway sprites, 30 RGBA production files, stable ground anchors, bridge deck/rail and separate wet surfaces, local collisions and three isolated visual states.
+- Validation: 11/11 automated regression files pass; 362 paired movement steps with max separation x440/y240. Asset hashes verified. Browser visual acceptance pending.
+- No quest progression, functional puzzles, rewards, Raincloud quest logic, map expansion, or Drizzle Hut changes. Await visual approval before E5.
+- Full manifest, coordinates, rendering and limitations: [E4.4 report](docs/E4.4.md).
