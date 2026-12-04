@@ -10,8 +10,17 @@ import {mailAvailable,mailFlags} from './HazelMail.js';
 import {routeAvailable} from './HazelRoute.js';
 import {campObjectIds,CAMP_MARKER,CAMP_MARKER_BASE,markerStage,finalBoxAvailable} from './CampInvestigation.js';
 export class WorldObjects {
- constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.chestOpen=false;this.register();}
+ constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
  status(id){return this.state.object(this.def.id,id);}
+ get chestData(){return this.def.id==='drizzle-hut'?this.state.areas?.['drizzle-hut']?.objects?.['drizzle-chest']:undefined;}
+ get chestOpen(){return this.chestData?.open===true;}
+ get chestClaimed(){return this.chestData?.claimed===true;}
+ interactDrizzleChest(){
+  const chest=this.status('drizzle-chest');
+  if(!this.chestOpen){chest.open=true;return {success:true,chestOpen:true,feedback:this.chestClaimed?'Storage chest opened. Supplies already collected.':'Storage chest opened. Interact again to collect the supplies.'};}
+  if(!this.chestClaimed){if(!this.state.inventory.has('drizzle_dry_supplies')&&!this.state.inventory.addUnique('drizzle_dry_supplies'))return {success:false,feedback:'Unable to collect supplies. Refresh the game and try again.'};const pennies=Math.min(5,Math.max(0,999-this.state.luckyPennies));this.state.luckyPennies+=pennies;chest.claimed=true;return {success:true,chestOpen:true,notification:`Collected: Dry Supplies ×1 | Lucky Pennies +${pennies}`,feedback:'Supplies collected. You can close the chest.'};}
+  chest.open=false;return {success:true,chestOpen:false,feedback:'Storage chest closed.'};
+ }
  doorOpen(o){return (!o.key||this.status(o.id).unlocked)&&(!o.lever||this.status(o.lever).on);}
  visible(o){if(o.id==='drizzle')return !drizzleInvited(this.state);if(o.id==='drizzle-inside')return drizzleInvited(this.state);if(o.id==='camp-record-box'){const f=this.state.quests.get('forgotten_camp_echoes').flags;return f.camp_record_box_discovered===true||f.camp_log_moved===true;}if(o.id==='hazel')return !hazelAccepted(this.state);if(o.id==='hazel-inside')return hazelAccepted(this.state);if(o.type==='quest-coin'){const q=this.state.quests.get('a_merchants_favor');return q.status==='active'&&!nibCoins(this.state).includes(o.id);}if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
  solids(){const campLog=this.def.id==='woodland'?this.def.props.find(p=>p.id==='camp-fallen-log'):null;return [...this.geometry.solids.filter(s=>!(campLog&&s.id==='camp-fallen-log')&&!(this.def.id==='woodland'&&s.id==='camp-record-box')&&!((s.id==='hazel'||s.id==='hazel-inside'||s.id==='drizzle'||s.id==='drizzle-inside')&&!this.visible(s))&&!(this.def.mushroomEncounter&&s.id==='mushroom-barrier'&&encounterState(this.state).completed)),...(campLog?[{id:campLog.id,x:campLog.x,y:campLog.y,w:campLog.w,h:campLog.h}]:[]),...this.crates,...this.def.objects.filter(o=>(o.type==='breakable'&&!this.status(o.id).broken)||(o.type==='door'&&!this.doorOpen(o))),...(this.def.puzzle&&!this.state.area(this.def.id).solved?[this.def.puzzle.gate]:[])];}
@@ -21,8 +30,8 @@ export class WorldObjects {
   for(const p of this.def.props){
    if(this.def.id==='drizzle-hut'&&p.decorative)continue;
    if(this.def.id==='drizzle-hut'&&p.id==='drizzle-chest'){
-    const target=add(p,{interact:()=>{this.chestOpen=!this.chestOpen;return {success:true,chestOpen:this.chestOpen,feedback:this.chestOpen?'Storage chest opened.':'Storage chest closed.'};}},{exclusive:true,range:90});
-    Object.defineProperty(target,'prompt',{get:()=>this.chestOpen?'Close Chest':'Open Chest'});continue;
+    const target=add(p,{interact:()=>this.interactDrizzleChest()},{exclusive:true,range:90});
+    Object.defineProperty(target,'prompt',{get:()=>!this.chestOpen?'Open Chest':this.chestClaimed?'Close Chest':'Collect Supplies'});continue;
    }
    if(this.def.id==='woodland'&&p.id===CAMP_MARKER){
     const stage=()=>markerStage(this.state),base=()=>['base','clear'].includes(stage());
