@@ -18,6 +18,14 @@ assert.equal(saveRouting.key,DEV_SAVE);
 assert(values.has(DEV_SAVE));
 assert(!values.has(NORMAL_SAVE),'developer shortcut must not write to the normal save');
 
+const chestDestination=TEST_DESTINATIONS.find(d=>d[2]==='developerChestPreview');
+assert.deepEqual(chestDestination,['Drizzle Hut - chest art preview','drizzle-hut','developerChestPreview']);
+values.clear();
+const previewStart=startSession(new GameState(),'developer',{storage,destination:chestDestination});
+assert.deepEqual(previewStart,{scene:'drizzle-hut',entry:'developerChestPreview',mode:'developer'});
+assert.equal(values.size,0,'art preview does not persist developer or normal save state');
+assert(!values.has(NORMAL_SAVE),'art preview leaves the normal save untouched');
+
 const world=createWoodland(),geometry=layoutGeometry(buildGeometry(world),JSON.parse((await import('node:fs')).readFileSync(new URL('../dist/levels/chapter/woodland.tmj',import.meta.url))));
 const birds=world.entries.developerDrizzle.map(p=>({...p,...PLAYER_SIZE}));
 assert.deepEqual(birds.map(({x,y})=>[x,y]),[[5051,1831],[5141,1831]]);

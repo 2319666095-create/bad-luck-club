@@ -11,7 +11,7 @@ import {Bird} from '../dist/src/entities/Bird.js';
 import {WorldObjects} from '../dist/src/systems/WorldObjects.js';
 import {GreyboxRenderer} from '../dist/src/world/GreyboxRenderer.js';
 
-const names=['drizzle_hut_interior_enhanced','drizzle_storage_chest'];
+const names=['drizzle_hut_interior_enhanced','drizzle_storage_chest','drizzle_storage_chest_open'];
 const requested=[];
 preloadChapterTerrain({def:{id:'drizzle-hut'},textures:{exists:key=>key==='chapter-materials'},cache:{tilemap:{exists:()=>true}},load:{image:(...args)=>requested.push(args)}});
 assert.deepEqual(requested.map(([key])=>key),names);
@@ -60,6 +60,15 @@ assert.equal(chestArt.y,chest.y+chest.h/2,'chest remains bottom-center anchored'
 const chestShadow=shadows.at(-1),chestAnchor=chest.y+chest.h/2;
 assert.equal(chestShadow.depth,chestAnchor-1);
 assert.equal(chestShadow.ellipse[1],chestAnchor-1);
+const previewImages=[];
+const previewScene={chestPreviewOnly:true,chestPreviewOpen:true,add:{image(x,y,key){const image={x,y,key,setOrigin(...v){this.origin=v;return this},setDisplaySize(...v){this.size=v;return this},setDepth(v){this.depth=v;return this}};previewImages.push(image);return image},graphics(){return {setDepth(v){this.depth=v;return this},fillStyle(){return this},fillEllipse(...v){this.ellipse=v;return this}}}},renderLayers:{track(){}}};
+const openOccluder=drawNpcProp(previewScene,chest)[0];
+assert.equal(previewScene.developerChestArt.key,'drizzle_storage_chest_open');
+assert.deepEqual(previewScene.developerChestArt.size,[231,211],'open art matches the closed chest base width while keeping its native proportions');
+assert.deepEqual(previewScene.developerChestArt.origin,[.48,.915],'visible bottom-center alpha anchor meets the existing ground point');
+assert.equal(previewScene.developerChestArt.x,chest.x);
+assert.equal(previewScene.developerChestArt.y,chestAnchor);
+assert.equal(openOccluder.o.visualHeight,211,'open-state occlusion height updates without changing the foot anchor');
 assert.deepEqual(drawNpcPortal(drawScene,interior.portals[0]),[],'the approved background supplies the doorway; no old procedural door is drawn over it');
 
 const camera={setBounds(...v){this.bounds=v},setZoom(v){this.zoom=v},centerOn(x,y){this.center=[x,y]},setScroll(){}};
@@ -73,7 +82,7 @@ for(const [w,h] of [[1920,1080],[1366,768],[1280,800],[1024,768]]){
  assert.equal(camera.zoom,Math.min(w/1440,h/810));
 }
 
-const dimensions={drizzle_hut_interior_enhanced:[1440,810],drizzle_hut_interior_p2_original:[1672,941],drizzle_hut_interior_enhanced_source:[1670,941],drizzle_storage_chest:[256,256]};
+const dimensions={drizzle_hut_interior_enhanced:[1440,810],drizzle_hut_interior_p2_original:[1672,941],drizzle_hut_interior_enhanced_source:[1670,941],drizzle_storage_chest:[256,256],drizzle_storage_chest_open:[512,468]};
 for(const [name,[width,height]] of Object.entries(dimensions)){
  const png=fs.readFileSync(new URL(`../dist/assets/environments/${name}.png`,import.meta.url));
  assert.deepEqual([...png.subarray(0,8)],[137,80,78,71,13,10,26,10]);
@@ -102,4 +111,3 @@ drizzleRenderer.updateObjects({visible:()=>true});
 assert.deepEqual(npcView.art.size,[112,112],'Drizzle is enlarged proportionally in the hut');
 assert.deepEqual(drawNpcProp({...drawScene,drizzleFinalBackground:true},interior.props.find(p=>p.bakedArt)),[]);
 console.log('PASS Drizzle Hut interior: enhanced background, P2 backup, static furniture suppression/collisions, independent chest, camera, and cooperative exit.');
-
