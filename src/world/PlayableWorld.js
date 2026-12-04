@@ -6,6 +6,7 @@ import {connectTutorial} from './RegistrationClearing.js';
 import {prepareMushroomForest} from '../combat/MushroomEncounter.js';
 import {approvedDoors, clearing, onOverview, woodlandAnchor, woodlandTrails} from './ApprovedWoodlandLayout.js';
 import {WATERWAY_LAYOUT_ENTRY,WATERWAY_LAYOUT_START} from './WaterwayLayoutPreview.js';
+import {WATERWAY_PREVIEW_ENTRIES,WATERWAY_PREVIEW_START} from './WaterwayEnvironment.js';
 
 const retiredProps = new Set(['pond-hut', 'rest-shelter', 'tuck-post-west', 'tuck-post-east']);
 const entryByDoor = {
@@ -53,6 +54,7 @@ export function createWoodland() {
  entries.developerMushroom = [{x: 2755, y: 4490}, {x: 2845, y: 4490}];
  entries.developerDrizzle = [{x: 5051, y: 1831}, {x: 5141, y: 1831}];
  entries[WATERWAY_LAYOUT_ENTRY]=WATERWAY_LAYOUT_START.map(p=>({...p}));
+ for(const entry of Object.keys(WATERWAY_PREVIEW_ENTRIES))entries[entry]=WATERWAY_PREVIEW_START.map(p=>({...p}));
  return {
   ...base, trails, props:[...props,...OVERWORLD_CAMP_PROPS,OVERWORLD_CAMP_RECORD_BOX], entries, wildlife: [], foliage: [],
   visualPaths: trails.map(route => route.points.map(([x, y]) => [x * 80, y * 80])),

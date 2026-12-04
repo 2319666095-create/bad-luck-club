@@ -31,15 +31,16 @@ import {attachOfficialRaincloud} from '../world/OfficialRaincloudScene.js';
 import {attachHazelWatermark} from '../world/HazelWatermark.js';
 import {attachChestArtPreview,setChestArtOpen,animateChestAction} from '../systems/ChestArtPreview.js?v=e333c-1';
 import {isWaterwayLayoutPreview,drawWaterwayLayoutPreview} from '../world/WaterwayLayoutPreview.js';
+import {isWaterwayVisualEntry,waterwayVisualState,addWaterwayGeometry,preloadWaterway,drawWaterway} from '../world/WaterwayEnvironment.js';
 export class WorldScene extends Phaser.Scene {
  constructor(def){super(def.id);this.def=def;}
- init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];this.waterwayLayoutOnly=isWaterwayLayoutPreview(ui.sessionMode,this.def.id,this.entry);this.chestPreviewOnly=this.def.id==='drizzle-hut'&&this.entry==='developerChestPreview';this.chestPreviewOpen=false;this.drizzleChestView=null;}
- preload(){preloadChapterTerrain(this);preloadArt(this);}
+ init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];this.waterwayMarkerPreview=isWaterwayLayoutPreview(ui.sessionMode,this.def.id,this.entry);this.waterwayEnvironmentPreview=ui.sessionMode==='developer'&&this.def.id==='woodland'&&isWaterwayVisualEntry(this.entry);this.waterwayLayoutOnly=this.waterwayMarkerPreview||this.waterwayEnvironmentPreview;this.waterwayState=waterwayVisualState(ui.sessionMode,this.entry);this.chestPreviewOnly=this.def.id==='drizzle-hut'&&this.entry==='developerChestPreview';this.chestPreviewOpen=false;this.drizzleChestView=null;}
+ preload(){preloadChapterTerrain(this);preloadArt(this);if(!this.waterwayMarkerPreview)preloadWaterway(this);}
  create(){
   if(this.def.id==='drizzle-hut'&&!this.chestPreviewOnly)acceptDrizzleInvitation(gameState);
   registerArt(this);
-  const def=this.def;this.dialogueActors=def.id==='nib-shop'?{Nib:def.objects.find(o=>o.id==='nib-inside')}:{};this.mossLayout=['woodland','forgotten-camp'].includes(def.id)?this.cache.tilemap.get('ground-map-'+def.id)?.data:null;this.geometry=layoutGeometry(buildGeometry(def),this.mossLayout);this.areaState=gameState.area(def.id);if(!this.chestPreviewOnly&&!this.waterwayLayoutOnly)gameState.visit(def.id);
-  createPlaceholderBirds(this);this.renderer=new GreyboxRenderer(this,def,this.geometry);
+  const def=this.def;this.dialogueActors=def.id==='nib-shop'?{Nib:def.objects.find(o=>o.id==='nib-inside')}:{};this.mossLayout=['woodland','forgotten-camp'].includes(def.id)?this.cache.tilemap.get('ground-map-'+def.id)?.data:null;this.geometry=layoutGeometry(buildGeometry(def),this.mossLayout);if(def.id==='woodland'&&!this.waterwayMarkerPreview)this.geometry=addWaterwayGeometry(this.geometry);this.areaState=gameState.area(def.id);if(!this.chestPreviewOnly&&!this.waterwayLayoutOnly)gameState.visit(def.id);
+  createPlaceholderBirds(this);this.renderer=new GreyboxRenderer(this,def,this.geometry);if(def.id==='woodland'&&!this.waterwayMarkerPreview)drawWaterway(this,this.waterwayState);
   const spawns=def.entries[this.entry]??Object.values(def.entries)[0];this.players=spawns.map((p,i)=>new Bird(this,p,i,gameState.players[i]));
   if(gameState.resumePending&&gameState.checkpoint?.scene===def.id){const positions=gameState.checkpoint.positions;if(Array.isArray(positions)&&positions.length===2&&positions.every((p,i)=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&canOccupy({...this.players[i],...p},this.geometry.solids)))this.players.forEach((p,i)=>Object.assign(p,positions[i]));gameState.resumePending=false;}
   this.puzzle=def.puzzle?new CooperativeGate(def.puzzle.plates):null;if(this.puzzle)this.puzzle.solved=this.areaState.solved;
@@ -52,7 +53,8 @@ export class WorldScene extends Phaser.Scene {
   if(!def.battle){const stump=def.props.find(p=>p.id==='old-spore-stump');this.cardSystem=new CardSystem(gameState,this.players,{targets:()=>stump?[{...stump,kind:'environment'}]:[],solids:()=>this.worldObjects.solids(),hit:()=>{this.stumpHitUntil=this.time.now+350;}});this.renderCards=attachCardPresentation(this,this.cardSystem);this.elementReady=[0,0];this.stumpReaction=this.add.graphics().setDepth(7800);}
   this.players.forEach(p=>p.render(0,false));this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);
   if(this.chestPreviewOnly)attachChestArtPreview(this,ui);
-  if(this.waterwayLayoutOnly){drawWaterwayLayoutPreview(this);ui.say('E4.2 layout only · ORANGE footprint · CYAN radius · GREEN approach · no interaction or save changes',10000);}
+  if(this.waterwayMarkerPreview){drawWaterwayLayoutPreview(this);ui.say('E4.2 layout only · ORANGE footprint · CYAN radius · GREEN approach · no interaction or save changes',10000);}
+  if(this.waterwayEnvironmentPreview)ui.say('E4.4 visual preview: '+this.waterwayState.toUpperCase()+' · walk only · no puzzle or save changes',10000);
   if(this.waterwayLayoutOnly){document.getElementById('game').focus({preventScroll:true});return;}
   this.personalRainclouds=new PersonalRainclouds(this,gameState,this.players);
   this.raincloudTestFlower=attachRaincloudTestFlower(this,ui);
@@ -82,7 +84,7 @@ export class WorldScene extends Phaser.Scene {
  update(time,delta){
   const dt=Math.min(delta/1000,.04),frame=input.poll();this.inputFrame=frame;const uiConsumed=ui.update(frame,this,time);
   if(uiConsumed||this.transitioning){this.cardSystem?.close();this.renderCards?.();stopPlayers(this.players);inputDiagnostics.update(input,this.players);this.players.forEach(p=>{p.prompt.setVisible(false);p.render(time,false);});this.peckMarker.clear();this.cameraController.update(this.players,dt);return;}
-  if(this.waterwayLayoutOnly){this.worldObjects.beginFrame(this.players);movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);this.players.forEach(p=>{p.render(time,p.moving);p.prompt.setVisible(false);});this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);this.cameraController.update(this.players,dt);ui.setStatus('E4.2 LAYOUT PREVIEW · walk only · no collisions added · no save changes');return;}
+  if(this.waterwayLayoutOnly){this.worldObjects.beginFrame(this.players);movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);this.players.forEach(p=>{p.render(time,p.moving);p.prompt.setVisible(false);});this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);this.cameraController.update(this.players,dt);ui.setStatus(this.waterwayEnvironmentPreview?'E4.4 WATERWAY · '+this.waterwayState.toUpperCase()+' · walk only · no save changes':'E4.2 LAYOUT PREVIEW · walk only · no collisions added · no save changes');return;}
   if(this.campCoop?.moving){this.campCoop.update(dt);stopPlayers(this.players);this.players.forEach(p=>p.render(time,false));this.renderer.updateObjects(this.worldObjects);this.cameraController.update(this.players,dt);ui.setStatus(this.campCoop.status());return;}
   if(this.cardSystem)frame.players=this.cardSystem.process(frame.players);
   this.worldObjects.beginFrame(this.players);movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);

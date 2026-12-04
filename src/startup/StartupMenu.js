@@ -1,4 +1,4 @@
-import {TEST_DESTINATIONS,canContinue,startSession} from './StartupSession.js?v=e42-1';
+import {TEST_DESTINATIONS,canContinue,startSession} from './StartupSession.js?v=e44-1';
 export function chooseStartup(state,input){return new Promise(resolve=>{
  const panel=document.createElement('section');panel.id='startup-menu';panel.setAttribute('aria-label','Development startup');document.body.append(panel);let done=false,repeat=0;
  const finish=(mode,destination)=>{const result=startSession(state,mode,{destination});if(!result)return;done=true;panel.remove();input.clear(true);resolve(result);};
