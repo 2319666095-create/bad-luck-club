@@ -1,0 +1,29 @@
+name: Recover E3.3.2C source history
+on:
+  push:
+    branches: ['recovery/import-e3.3.2c']
+    paths: ['.github/workflows/import-e332c.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify the uploaded recovery bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/2319666095-create/bad-luck-club/releases/assets/830647924 -H 'Accept: application/octet-stream' > "$RUNNER_TEMP/recovery.bundle"
+          echo "fb1523134a1fefc4afb4d7f8855753846293fc05e5a95f56edaa278ce92d225c  $RUNNER_TEMP/recovery.bundle" | sha256sum --check
+          git clone --bare "$RUNNER_TEMP/recovery.bundle" "$RUNNER_TEMP/recovered.git"
+          test "$(git -C "$RUNNER_TEMP/recovered.git" rev-parse refs/heads/main)" = 3129db2ce1e6a0d30fa60a3b809786ea58db5626
+          git -C "$RUNNER_TEMP/recovered.git" fsck --full
+      - name: Push recovered history to a new branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git -C "$RUNNER_TEMP/recovered.git" push https://github.com/2319666095-create/bad-luck-club.git refs/heads/main:refs/heads/recovery/e3.3.2c
+          git -C "$RUNNER_TEMP/recovered.git" ls-remote https://github.com/2319666095-create/bad-luck-club.git refs/heads/recovery/e3.3.2c
