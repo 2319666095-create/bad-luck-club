@@ -34,7 +34,7 @@ const bird=(x,y)=>({x,y,...PLAYER_SIZE});
 for(const p of interior.props)assert(!canOccupy(bird(p.x,p.y),geometry.solids));
 for(const p of interior.entries.forest)assert(canOccupy(bird(p.x,p.y),geometry.solids));
 for(let y=410;y<=720;y+=20)assert(canOccupy(bird(720,y),geometry.solids));
-assert(canOccupy(bird(1120,414),geometry.solids),'Drizzle remains approachable beside the sofa');
+assert(canOccupy(bird(1085,442),geometry.solids),'Drizzle remains approachable from the open floor west of his new position');
 assert(canOccupy(bird(1060,545),geometry.solids),'chest is approachable from the left');
 assert(canOccupy(bird(1310,545),geometry.solids),'chest is approachable from the right');
 const exitPair=[bird(675,730),bird(765,730)];
@@ -82,8 +82,9 @@ for(const [name,[width,height]] of Object.entries(dimensions)){
  assert.equal(png[25],6,`${name} is RGBA`);
 }
 const drizzle=interior.objects.find(o=>o.id==='drizzle-inside');
-assert.deepEqual([drizzle.x,drizzle.y,drizzle.w,drizzle.h],[1055,414,48,38]);
-assert(canOccupy(bird(1120,414),geometry.solids),'conversation approach beside the sofa stays clear');
+assert.deepEqual([drizzle.x,drizzle.y,drizzle.w,drizzle.h],[1148,442,48,38]);
+assert(canOccupy(bird(1085,442),geometry.solids),'Drizzle is approachable from the open floor west of his new position');
+assert(canOccupy(bird(1085,485),geometry.solids),'Drizzle remains approachable between the sofa and chest');
 assert.deepEqual(interior.portals.map(p=>[p.id,p.x,p.y,p.w,p.h]),[['drizzle-exit',720,770,170,60]]);
 const interactionWorld=new WorldObjects(interior,{area(){return {}},object(){return {}},quests:{get(){return {flags:{}}}},inventory:new Set()},geometry,[]);
 assert.equal(interactionWorld.registry.objects.find(o=>o.id==='drizzle-inside').range,112,'scaled Drizzle keeps a proportionate interaction range');
@@ -101,3 +102,4 @@ drizzleRenderer.updateObjects({visible:()=>true});
 assert.deepEqual(npcView.art.size,[112,112],'Drizzle is enlarged proportionally in the hut');
 assert.deepEqual(drawNpcProp({...drawScene,drizzleFinalBackground:true},interior.props.find(p=>p.bakedArt)),[]);
 console.log('PASS Drizzle Hut interior: enhanced background, P2 backup, static furniture suppression/collisions, independent chest, camera, and cooperative exit.');
+
