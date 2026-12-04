@@ -39,10 +39,14 @@ jobs:
           if(changed<8 || !existsSync('assets/environments/drizzle_hut_interior_enhanced.png')) throw Error('Incomplete Pages adaptation');
           console.log('Adapted files:',changed);
           JS
-          touch .nojekyll
-          git init -b recovery/pages-e3.3.2c
+          gh auth setup-git
+          git clone --depth 1 --branch recovery/pages-e3.3.2c https://github.com/2319666095-create/bad-luck-club.git "$RUNNER_TEMP/pages"
+          find "$RUNNER_TEMP/pages" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$RUNNER_TEMP/source/dist/." "$RUNNER_TEMP/pages/"
+          touch "$RUNNER_TEMP/pages/.nojekyll"
+          cd "$RUNNER_TEMP/pages"
           git config user.name "Bad Luck Club recovery"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
-          git commit -m "Static Pages preview from E3.3.2C.1 (cf15bd1)"
-          git push https://github.com/2319666095-create/bad-luck-club.git HEAD:refs/heads/recovery/pages-e3.3.2c
+          git add -A
+          git commit -m "E3.3.2C.1 Drizzle position correction (cf15bd1)"
+          git push origin HEAD:recovery/pages-e3.3.2c
