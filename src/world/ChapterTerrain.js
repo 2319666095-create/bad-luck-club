@@ -13,7 +13,7 @@ const chapterScenes = new Set([
 export function preloadChapterTerrain(scene) {
  if (!chapterScenes.has(scene.def.id)) return;
  if(scene.def.id==='drizzle-hut'){
-  const assets=['drizzle_hut_interior_enhanced','drizzle_storage_chest'];
+  const assets=['drizzle_hut_interior_enhanced','drizzle_storage_chest','drizzle_storage_chest_open'];
   for(const name of assets)if(!scene.textures.exists(name))scene.load.image(name,'/bad-luck-club/assets/environments/'+name+'.png');
   return;
  }

@@ -31,12 +31,12 @@ import {attachOfficialRaincloud} from '../world/OfficialRaincloudScene.js';
 import {attachHazelWatermark} from '../world/HazelWatermark.js';
 export class WorldScene extends Phaser.Scene {
  constructor(def){super(def.id);this.def=def;}
- init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];}
+ init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];this.chestPreviewOnly=this.def.id==='drizzle-hut'&&this.entry==='developerChestPreview';this.chestPreviewOpen=false;}
  preload(){preloadChapterTerrain(this);preloadArt(this);}
  create(){
-  if(this.def.id==='drizzle-hut')acceptDrizzleInvitation(gameState);
+  if(this.def.id==='drizzle-hut'&&!this.chestPreviewOnly)acceptDrizzleInvitation(gameState);
   registerArt(this);
-  const def=this.def;this.dialogueActors=def.id==='nib-shop'?{Nib:def.objects.find(o=>o.id==='nib-inside')}:{};this.mossLayout=['woodland','forgotten-camp'].includes(def.id)?this.cache.tilemap.get('ground-map-'+def.id)?.data:null;this.geometry=layoutGeometry(buildGeometry(def),this.mossLayout);this.areaState=gameState.area(def.id);gameState.visit(def.id);
+  const def=this.def;this.dialogueActors=def.id==='nib-shop'?{Nib:def.objects.find(o=>o.id==='nib-inside')}:{};this.mossLayout=['woodland','forgotten-camp'].includes(def.id)?this.cache.tilemap.get('ground-map-'+def.id)?.data:null;this.geometry=layoutGeometry(buildGeometry(def),this.mossLayout);this.areaState=gameState.area(def.id);if(!this.chestPreviewOnly)gameState.visit(def.id);
   createPlaceholderBirds(this);this.renderer=new GreyboxRenderer(this,def,this.geometry);
   const spawns=def.entries[this.entry]??Object.values(def.entries)[0];this.players=spawns.map((p,i)=>new Bird(this,p,i,gameState.players[i]));
   if(gameState.resumePending&&gameState.checkpoint?.scene===def.id){const positions=gameState.checkpoint.positions;if(Array.isArray(positions)&&positions.length===2&&positions.every((p,i)=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&canOccupy({...this.players[i],...p},this.geometry.solids)))this.players.forEach((p,i)=>Object.assign(p,positions[i]));gameState.resumePending=false;}
@@ -48,6 +48,7 @@ export class WorldScene extends Phaser.Scene {
   this.cameraController=new CameraController(this,this.geometry,this.players);this.peckMarker=this.add.graphics().setDepth(8500);this.campMarker=this.add.graphics().setDepth(8100);ui.setArea(def);ui.setStatus('');
   if(!def.battle){const stump=def.props.find(p=>p.id==='old-spore-stump');this.cardSystem=new CardSystem(gameState,this.players,{targets:()=>stump?[{...stump,kind:'environment'}]:[],solids:()=>this.worldObjects.solids(),hit:()=>{this.stumpHitUntil=this.time.now+350;}});this.renderCards=attachCardPresentation(this,this.cardSystem);this.elementReady=[0,0];this.stumpReaction=this.add.graphics().setDepth(7800);}
   this.players.forEach(p=>p.render(0,false));this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);
+  if(this.chestPreviewOnly){const toggle=this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.O);toggle.on('down',()=>{this.chestPreviewOpen=!this.chestPreviewOpen;const art=this.developerChestArt;if(!art)return;const prop=this.def.props.find(p=>p.id==='drizzle-chest'),anchorY=prop.y+prop.h/2;if(this.chestPreviewOpen)art.setTexture('drizzle_storage_chest_open').setOrigin(.48,.915).setDisplaySize(231,211).setPosition(prop.x,anchorY).setDepth(anchorY);else art.setTexture('drizzle_storage_chest').setOrigin(.5,1).setDisplaySize(189,189).setPosition(prop.x,anchorY).setDepth(anchorY);this.developerChestOccluder.o.visualHeight=this.chestPreviewOpen?211:189;ui.say(this.chestPreviewOpen?'Developer preview: OPEN chest (press O to close).':'Developer preview: CLOSED chest (press O to open).',4200);});this.add.text(720,22,'DEVELOPER CHEST PREVIEW  •  O: toggle closed/open  •  normal saves untouched',{fontFamily:'Arial, sans-serif',fontSize:'18px',color:'#fff2ce',backgroundColor:'#263529',padding:{x:9,y:5}}).setOrigin(.5,0).setScrollFactor(0).setDepth(12000);ui.say('Developer chest preview: press O to compare closed and open artwork.',6000);}
   this.personalRainclouds=new PersonalRainclouds(this,gameState,this.players);
   this.raincloudTestFlower=attachRaincloudTestFlower(this,ui);
   this.officialRaincloudTutorial=attachOfficialRaincloud(this,ui,gameState);
@@ -65,7 +66,7 @@ export class WorldScene extends Phaser.Scene {
   this.players.forEach((p,i)=>{p.x=arrivals[i].x;p.y=arrivals[i].y;});stopPlayers(this.players);
   this.previewSession=true;this.add.text(2800,3980,'DEVELOPER PREVIEW RETURN · BOTH BIRDS',{fontSize:'17px',color:'#f3df9b',backgroundColor:'#263529'}).setOrigin(.5).setDepth(8000);ui.show(null);ui.say('DEVELOPER PREVIEW: both birds moved to Crooked Crossroads. Normal gate stays locked; no quest, victory or ability unlocks. M: map. Return south to leave.',12000);
  }
- saveSession(){gameState.savePlayers(this.players);for(const c of this.crates)this.areaState.crates[c.id]={x:c.x,y:c.y};if(this.puzzle)this.areaState.solved=this.puzzle.solved;if(!this.def.battle){gameState.checkpoint={scene:this.def.id,entry:this.entry,positions:this.players.map(p=>({x:p.x,y:p.y}))};saveLocal(gameState);}}
+ saveSession(){if(this.chestPreviewOnly)return;gameState.savePlayers(this.players);for(const c of this.crates)this.areaState.crates[c.id]={x:c.x,y:c.y};if(this.puzzle)this.areaState.solved=this.puzzle.solved;if(!this.def.battle){gameState.checkpoint={scene:this.def.id,entry:this.entry,positions:this.players.map(p=>({x:p.x,y:p.y}))};saveLocal(gameState);}}
  travel(portal){
   if(portal.id==='drizzle-entry'&&!drizzleInvited(gameState))return;
   if(this.transitioning)return;this.transitioning=true;this.saveSession();stopPlayers(this.players);input.clear(true);
@@ -79,6 +80,7 @@ export class WorldScene extends Phaser.Scene {
   if(this.campCoop?.moving){this.campCoop.update(dt);stopPlayers(this.players);this.players.forEach(p=>p.render(time,false));this.renderer.updateObjects(this.worldObjects);this.cameraController.update(this.players,dt);ui.setStatus(this.campCoop.status());return;}
   if(this.cardSystem)frame.players=this.cardSystem.process(frame.players);
   this.worldObjects.beginFrame(this.players);movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);
+  if(this.chestPreviewOnly){this.players.forEach(p=>{p.render(time,p.moving);p.prompt.setVisible(false);});this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);this.cameraController.update(this.players,dt);return;}
   if(this.def.id==='woodland'&&discoverOverworldCamp(gameState,this.players)){ui.notify('Discovered: Forgotten Camp');saveLocal(gameState);}
   if(this.def.id==='woodland'){const story=campNarrative(gameState,this.players,message=>ui.notify(message));if(story&&ui.startDialogue(story,0)){stopPlayers(this.players);return;}}
   const candidateDoor=this.transitions.readyDoor(this.players);
