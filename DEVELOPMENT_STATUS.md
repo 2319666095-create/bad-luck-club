@@ -234,3 +234,11 @@ Play the receipt loop and all six maps in a real desktop browser, test two contr
 - Validation: 11/11 automated regression files pass; 362 paired movement steps with max separation x440/y240. Asset hashes verified. Browser visual acceptance pending.
 - No quest progression, functional puzzles, rewards, Raincloud quest logic, map expansion, or Drizzle Hut changes. Await visual approval before E5.
 - Full manifest, coordinates, rendering and limitations: [E4.4 report](docs/E4.4.md).
+
+## E4.4.2C — Integrated Bramble Puddle waterway visual preview
+
+- Replaces the rejected modular runtime drawing with the registered approved initial artwork and twelve tightly-cropped WebP layers. Local inlet and basin-to-gate/outlet joins sample the original channel texture continuously; no modular channel drawing or full-map regeneration. State A dry, state B basin only, state C connected waterway/restored wetland; fixed terrain and bridge are unchanged.
+- Puddle moved from (4106,3653) to (4020,3780), ID/dialogue/behavior unchanged. Independent intake/diversion/basin/two gate stations, bridge landing and wetland eastern route tested using actual collision and movement functions.
+- Validation: 11/11 existing regression suites (including updated E4.2/E4.4 route regressions) pass; paired movement 382 steps, max x500/y240. Real Phaser 1920 x 1080 captures in all three states; A/B changed outside basin mask = 0 pixels; A/C changed outside state masks = 0 pixels. No quest logic, rewards, normal save state, Drizzle Hut changes or E5 implementation.
+- Await final visual approval before E5. See [E4.4.2C report](docs/E4.4.2C.md) and preview images in `preview/e442/`.
+

@@ -1,89 +1,35 @@
-// E4.4: scenery and collision only. These states are not quest state.
+// E4.4.2C: registered local terrain overlay and independent visual-only states.
 export const WATERWAY_PREVIEW_ENTRIES=Object.freeze({developerWaterwayInitial:'initial',developerWaterwayFilled:'filled',developerWaterwayRestored:'restored'});
-export const WATERWAY_PREVIEW_START=Object.freeze([{x:4380,y:3540},{x:4460,y:3540}]);
+export const WATERWAY_PREVIEW_START=Object.freeze([{x:4380,y:3560},{x:4460,y:3560}]);
 export const isWaterwayVisualEntry=entry=>Object.hasOwn(WATERWAY_PREVIEW_ENTRIES,entry);
 export const waterwayVisualState=(mode,entry)=>mode==='developer'&&isWaterwayVisualEntry(entry)?WATERWAY_PREVIEW_ENTRIES[entry]:'initial';
-
-// Fixed ground/contact anchors; visual paired canvases share identical dimensions.
+export const WATERWAY_PUDDLE=Object.freeze({x:4020,y:3780});
 export const WATERWAY_MECHANISMS=Object.freeze([
- {id:'e44-intake',x:4020,y:3690,w:105,h:49,displayW:152,displayH:95,keys:['water_intake_idle','water_intake_active'],approaches:[{x:4020,y:3760}],radius:90},
- {id:'e44-diversion',x:4200,y:3500,w:50,h:30,displayW:62,displayH:62,keys:['diversion_control_base'],approaches:[{x:4280,y:3520}],radius:90},
- {id:'e44-basin',x:4500,y:3430,w:112,h:62,displayW:128,displayH:87.25,keys:['stone_basin_empty','stone_basin_full'],approaches:[{x:4500,y:3520}],radius:100},
- {id:'e44-gate',x:4670,y:3430,w:118,h:44,displayW:146,displayH:94.67,keys:['water_gate_closed','water_gate_open'],approaches:[{x:4600,y:3520},{x:4720,y:3520}],radius:120},
- {id:'e44-wetland',x:4905,y:3235,w:165,h:86,displayW:195,displayH:125.36,keys:['wetland_dry','wetland_restored'],approaches:[],radius:0}
+ {id:'e44-intake',x:4040,y:3688,w:154,h:70,approaches:[{x:4100,y:3760}],radius:115},
+ {id:'e44-diversion',x:4184,y:3550,w:46,h:30,approaches:[{x:4260,y:3540}],radius:95},
+ {id:'e44-basin',x:4520,y:3474,w:168,h:86,approaches:[{x:4520,y:3560}],radius:115},
+ {id:'e44-gate',x:4700,y:3470,w:128,h:60,approaches:[{x:4640,y:3540},{x:4760,y:3520}],radius:125},
+ {id:'e44-wetland',x:4858,y:3270,w:236,h:130,approaches:[],radius:0}
 ]);
-
-// The diagonal artwork is registered to the stone bank, not rotated in screen space.
-// Tile end overlaps deliberately conceal joins; the basin/gate occupy the ends.
-export const WATERWAY_CHANNELS=Object.freeze([
- {x:4059,y:3661,type:'straight',w:118,h:85.22},
- {x:4141,y:3612,type:'straight',w:118,h:85.22},
- {x:4223,y:3563,type:'straight',w:118,h:85.22},
- {x:4305,y:3514,type:'straight',w:118,h:85.22},
- {x:4387,y:3465,type:'straight',w:118,h:85.22},
- {x:4457,y:3430,type:'straight',w:114,h:82.33},
- {x:4584,y:3432,type:'straight',w:122,h:88.11},
- {x:4670,y:3435,type:'straight',w:108,h:78},
- {x:4733,y:3410,type:'straight',w:118,h:85.22},
- {x:4812,y:3362,type:'straight',w:118,h:85.22},
- // Use the matching straight end here: the supplied waterfall outlet faces
- // downhill to the southwest (back toward the gate), not into this wetland.
- {x:4880,y:3310,type:'straight',w:118,h:85.22},
- {x:4905,y:3276,type:'straight',w:96,h:69.33},
-]);
-export const WATERWAY_BRIDGE=Object.freeze({x:4305,y:3514,w:164,h:119.54,flip:true,opening:{left:4240,right:4360,top:3455,bottom:3560}});
-
-const CHANNEL_LINE=[[4055,3670],[4140,3615],[4225,3560],[4310,3505],[4395,3450],[4460,3430],[4560,3430],[4615,3430],[4725,3415],[4800,3370],[4875,3325],[4905,3270]];
+export const WATERWAY_BRIDGE=Object.freeze({x:4340,y:3550,opening:{left:4235,right:4450,top:3475,bottom:3630}});
+const CHANNEL_LINE=[[4110,3668],[4170,3632],[4225,3590],[4270,3570],[4430,3518],[4470,3490],[4600,3468],[4700,3475],[4760,3455],[4810,3400],[4850,3360],[4870,3320]];
 export function waterwaySolids(){
- const solids=WATERWAY_MECHANISMS.map(({id,x,y,w,h})=>({id,x,y,w,h}));
- const {opening}=WATERWAY_BRIDGE;
- for(let i=1;i<CHANNEL_LINE.length;i++){
-  const a=CHANNEL_LINE[i-1],b=CHANNEL_LINE[i],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/18);
-  for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,y=a[1]+(b[1]-a[1])*j/n;
-   if(x>=opening.left&&x<=opening.right&&y>=opening.top&&y<=opening.bottom)continue;
-   solids.push({id:'e44-channel-'+i+'-'+j,x,y,w:30,h:30});
-  }
- }
- // A pair of short side rail blockers leave the bridge corridor open.
- solids.push({id:'e44-bridge-rail-nw',x:4264,y:3478,w:28,h:20},{id:'e44-bridge-rail-se',x:4346,y:3554,w:28,h:20});
- return solids;
+ const out=WATERWAY_MECHANISMS.filter(m=>m.id!=='e44-wetland').map(({id,x,y,w,h})=>({id,x,y,w,h}));
+ // The wetland is an irregular oval, not its full rectangular art bounds.
+ out.push({id:'e44-wetland',x:4850,y:3260,w:210,h:80},{id:'e44-wetland-north',x:4840,y:3205,w:178,h:35},{id:'e44-wetland-south',x:4840,y:3315,w:124,h:40});
+ const {opening:b}=WATERWAY_BRIDGE;
+ for(let i=1;i<CHANNEL_LINE.length;i++){const a=CHANNEL_LINE[i-1],c=CHANNEL_LINE[i],n=Math.ceil(Math.hypot(c[0]-a[0],c[1]-a[1])/16);
+  for(let j=0;j<=n;j++){const x=a[0]+(c[0]-a[0])*j/n,y=a[1]+(c[1]-a[1])*j/n;if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)continue;out.push({id:'e44-channel-'+i+'-'+j,x,y,w:28,h:28});}}
+ out.push({id:'e44-bridge-rail-ne',x:4376,y:3515,w:28,h:21},{id:'e44-bridge-rail-sw',x:4300,y:3520,w:28,h:22});
+ return out;
 }
 export function addWaterwayGeometry(geometry){return {...geometry,solids:[...geometry.solids,...waterwaySolids()]};}
-
-export const WATERWAY_ASSETS=Object.freeze([
- 'water_intake_idle','water_intake_active','water_intake_wheel','water_splash','diversion_control_base','diversion_control_lever',
- 'stone_basin_empty','stone_basin_full','stone_basin_water','water_gate_closed','water_gate_open','water_gate_panel','water_gate_lever',
- 'waterway_bridge','waterway_bridge_deck','waterway_bridge_rail','channel_straight_dry','channel_straight_wet','channel_corner_dry','channel_corner_wet','channel_outlet_dry','channel_outlet_wet','wetland_dry','wetland_restored',
- 'channel_straight_wet_structure','channel_straight_wet_surface','stone_basin_full_structure','stone_basin_full_surface','wetland_restored_structure','wetland_restored_surface'
-]);
-const key=name=>'e44-'+name;
-export function preloadWaterway(scene){if(scene.def?.id!=='woodland')return;for(const name of WATERWAY_ASSETS)if(!scene.textures.exists(key(name)))scene.load.image(key(name),'/bad-luck-club/assets/environments/waterway/'+name+'.png');}
-export function waterwayAssetFor(id,state){const m=WATERWAY_MECHANISMS.find(v=>v.id===id);if(!m)return null;if(id==='e44-basin')return m.keys[state==='initial'?0:1];if(id==='e44-diversion')return m.keys[0];return m.keys[state==='restored'?1:0];}
+export const WATERWAY_ASSETS=Object.freeze({
+ integrated_initial:{x:3664,y:3092,w:1438,h:736},intake_water:{x:3885,y:3649,w:250,h:105},upstream_water:{x:4096,y:3563,w:152,h:125},bridge_water:{x:4239,y:3560,w:69,h:47},bridge_tail_water:{x:4411,y:3512,w:42,h:37},basin_water:{x:4445,y:3423,w:163,h:67},downstream_water:{x:4764,y:3334,w:129,h:108},wetland_restored:{x:4681,y:3122,w:381,h:255},basin_inlet:{x:4420,y:3464,w:48,h:70},basin_to_gate:{x:4594,y:3412,w:208,h:87},gate_opening:{x:4654,y:3469,w:97,h:24},bridge_foreground_rail:{x:4236,y:3511,w:156,h:102}
+});
+const key=name=>'e442-'+name;
+export function preloadWaterway(scene){if(scene.def?.id!=='woodland')return;for(const name of Object.keys(WATERWAY_ASSETS))if(!scene.textures.exists(key(name)))scene.load.image(key(name),'/bad-luck-club/assets/environments/waterway-integrated/'+name+'.webp');}
+export function waterwayLayers(state){return ['integrated_initial',...(state==='initial'?[]:['basin_water']),...(state==='restored'?['intake_water','upstream_water','bridge_water','bridge_tail_water','basin_inlet','basin_to_gate','gate_opening','downstream_water','wetland_restored']:[]),'bridge_foreground_rail'];}
 export function drawWaterway(scene,state='initial'){
- const views=[];
- const art=(name,x,y,w,h,depth,layer,originY=.5,flip=false)=>{
-  const v=scene.add.image(x,y,key(name)).setOrigin(.5,originY).setDisplaySize(w,h).setDepth(depth);if(flip)v.setFlipX(true);scene.renderLayers.track(layer,v);views.push(v);return v;
- };
- for(const [i,c] of WATERWAY_CHANNELS.entries()){
-  const depth=-540+i*.02;
-  if(state==='restored'&&c.type==='straight'){
-   art('channel_straight_wet_structure',c.x,c.y,c.w,c.h,depth,'E4.4 / stone channel');
-   art('channel_straight_wet_surface',c.x,c.y,c.w,c.h,depth+.01,'E4.4 / water surfaces');
-  }else art('channel_'+c.type+'_'+(state==='restored'?'wet':'dry'),c.x,c.y,c.w,c.h,depth,'E4.4 / stone channel');
- }
- const b=WATERWAY_BRIDGE;
- art('waterway_bridge_deck',b.x,b.y,b.w,b.h,-430,'E4.4 / bridge deck',.5,b.flip);
- art('waterway_bridge_rail',b.x,b.y,b.w,b.h,b.y+43,'E4.4 / foreground bridge rail',.5,b.flip);
- for(const m of WATERWAY_MECHANISMS){const bottom=m.y+m.h/2,frame=waterwayAssetFor(m.id,state);
-  if(frame==='stone_basin_full'||frame==='wetland_restored'){
-   art(frame+'_structure',m.x,bottom,m.displayW,m.displayH,bottom,'E4.4 / waterway mechanisms',1);
-   art(frame+'_surface',m.x,bottom,m.displayW,m.displayH,bottom+.01,'E4.4 / water surfaces',1);
-  }else art(frame,m.x,bottom,m.displayW,m.displayH,bottom,'E4.4 / waterway mechanisms',1);
- }
- if(state==='restored'){
-  const v=art('water_splash',4029,3697,42,20,3716,'E4.4 / water flow effects',.5);v.setAlpha(.70);
-  // State-based water imagery with restrained pulse, never rotate the painted wheel.
-  scene.tweens?.add({targets:v,alpha:.95,duration:650,yoyo:true,repeat:-1,ease:'Sine.easeInOut'});
- }
- return views;
+ return waterwayLayers(state).map((name,i)=>{const a=WATERWAY_ASSETS[name],rail=name==='bridge_foreground_rail';const v=scene.add.image(a.x,a.y,key(name)).setOrigin(0,0).setDisplaySize(a.w,a.h).setDepth(rail?3590:-850+i*.01);scene.renderLayers.track(rail?'E4.4.2C / foreground bridge rail':name==='integrated_initial'?'E4.4.2C / fixed environment':'E4.4.2C / local state',v);return v;});
 }

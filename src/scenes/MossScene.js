@@ -1,4 +1,4 @@
-import {MushroomForestScene} from './MushroomForestScene.js';
+import {MushroomForestScene} from './MushroomForestScene.js?v=e442-1';
 import {toolClatter} from '../world/MossAudio.js';
 import {MossIntroduction} from '../systems/MossIntroduction.js';
 import {drawMoss} from '../world/InteriorScenery.js';

@@ -29,7 +29,7 @@ for(const m of WATERWAY_LAYOUT)for(const p of m.approaches){
  // The intake is intentionally seated on the pond edge; the other proposals must have clear ground-side access.
  assert(!hypothetical.some(s=>s.id!==m.id&&segmentIntersectsBox(p,point,s)),m.id+' sightline obstructed');
 }
-const puddle=d.objects.find(o=>o.id==='puddle'),puddleApproach={x:4160,y:3660};
+const puddle=d.objects.find(o=>o.id==='puddle'),puddleApproach={x:3960,y:3780};
 assert(canOccupy({...puddleApproach,...PLAYER_SIZE},hypothetical));
 assert(Math.hypot(puddle.x-puddleApproach.x,puddle.y-puddleApproach.y)<90);
 const point={x:puddle.x+puddle.w/2,y:puddleApproach.y};
@@ -55,7 +55,7 @@ function moveOne(i,goal,solids=hypothetical){
 moveOne(0,[4020,3740]);moveOne(1,[4220,3600]); // simultaneous intake + diversion positions
 moveOne(1,[4400,3520]);moveOne(0,[4520,3520]); // basin
 moveOne(1,[4720,3540]);moveOne(0,[4600,3540]); // distinct gate positions
-moveOne(0,[4160,3660]);moveOne(0,[4600,3540]); // preserve Puddle access
+moveOne(0,[3960,3780]);moveOne(0,[4600,3540]); // preserve Puddle access
 // Paired return via eastern loop, using nearby valid approach points.
 for(const [a,b] of [
  [[4780,3460],[4740,3500]],

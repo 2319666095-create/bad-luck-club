@@ -6,7 +6,7 @@ import {connectTutorial} from './RegistrationClearing.js';
 import {prepareMushroomForest} from '../combat/MushroomEncounter.js';
 import {approvedDoors, clearing, onOverview, woodlandAnchor, woodlandTrails} from './ApprovedWoodlandLayout.js';
 import {WATERWAY_LAYOUT_ENTRY,WATERWAY_LAYOUT_START} from './WaterwayLayoutPreview.js';
-import {WATERWAY_PREVIEW_ENTRIES,WATERWAY_PREVIEW_START} from './WaterwayEnvironment.js';
+import {WATERWAY_PREVIEW_ENTRIES,WATERWAY_PREVIEW_START,WATERWAY_PUDDLE} from './WaterwayEnvironment.js?v=e442-1';
 
 const retiredProps = new Set(['pond-hut', 'rest-shelter', 'tuck-post-west', 'tuck-post-east']);
 const entryByDoor = {
@@ -76,7 +76,7 @@ export function createWoodland() {
   ].map(([title, x, y]) => ({title, ...onOverview(x, y)})),
   portals: base.portals.filter(p=>p.id!=='camp-entry').map(portal =>
    portal.id==='nib-entry' ? {...portal, ...onOverview(418,754),w:400,h:280,interactive:true} : approvedDoors[portal.id] ? {...portal, ...approvedDoors[portal.id]} : portal),
-  objects: [...base.objects.filter(object=>object.id!=='survivor').map(object => actorAnchors[object.id]
+   objects: [...base.objects.filter(object=>object.id!=='survivor').map(object => object.id==='puddle'?{...object,...WATERWAY_PUDDLE}:actorAnchors[object.id]
    ? {...object, ...onOverview(...actorAnchors[object.id])}
    : object),...[[354,720],[333,663],[515,748]].map(([x,y],i)=>({id:'nib-lost-coin-'+(i+1),type:'quest-coin',...onOverview(x,y),w:28,h:28,label:'Lucky Clover Coin',solid:false}))],
  };
