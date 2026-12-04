@@ -1,0 +1,48 @@
+name: Prepare E3.3.2C GitHub Pages snapshot
+on:
+  push:
+    branches: ['recovery/import-e3.3.2c']
+    paths: ['.github/workflows/prepare-pages-e332c.yml']
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create an independent static hosting snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git clone --depth 1 --branch recovery/e3.3.2c https://github.com/2319666095-create/bad-luck-club.git "$RUNNER_TEMP/source"
+          test "$(git -C "$RUNNER_TEMP/source" rev-parse HEAD)" = 3129db2ce1e6a0d30fa60a3b809786ea58db5626
+          mkdir "$RUNNER_TEMP/pages"
+          cp -a "$RUNNER_TEMP/source/dist/." "$RUNNER_TEMP/pages/"
+          cd "$RUNNER_TEMP/pages"
+          node --input-type=module <<'JS'
+          import {readdirSync, readFileSync, writeFileSync, existsSync} from 'node:fs';
+          import {join} from 'node:path';
+          let changed=0;
+          function walk(dir) {
+            for(const e of readdirSync(dir,{withFileTypes:true})) {
+              const p=join(dir,e.name);
+              if(e.isDirectory()) walk(p);
+              else if(/\.(js|html|css)$/.test(p) && e.name!=='phaser.esm.min.js') {
+                const old=readFileSync(p,'utf8');
+                const updated=old.replace(/(?<![\w./-])\/(?=(?:assets|levels|src|fonts)\/|phaser(?:-wrapper|\.esm\.min)\.js)/g,'/bad-luck-club/');
+                if(updated!==old) {writeFileSync(p,updated);changed++;}
+              }
+            }
+          }
+          walk('.');
+          if(changed<8 || !existsSync('assets/environments/drizzle_hut_interior_enhanced.png')) throw Error('Incomplete Pages adaptation');
+          console.log('Adapted files:',changed);
+          JS
+          touch .nojekyll
+          git init -b recovery/pages-e3.3.2c
+          git config user.name "Bad Luck Club recovery"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Static Pages preview from E3.3.2C (3129db2)"
+          git push https://github.com/2319666095-create/bad-luck-club.git HEAD:refs/heads/recovery/pages-e3.3.2c
