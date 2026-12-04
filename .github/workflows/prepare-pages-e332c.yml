@@ -39,11 +39,11 @@ jobs:
           console.log('Adapted files:',changed);
           JS
           gh auth setup-git
-          git clone --depth 1 --branch recovery/pages-e3.3.2c https://github.com/2319666095-create/bad-luck-club.git "$RUNNER_TEMP/pages"
-          find "$RUNNER_TEMP/pages" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a "$RUNNER_TEMP/source/dist/." "$RUNNER_TEMP/pages/"
-          touch "$RUNNER_TEMP/pages/.nojekyll"
-          cd "$RUNNER_TEMP/pages"
+          git clone --depth 1 --branch recovery/pages-e3.3.2c https://github.com/2319666095-create/bad-luck-club.git "$RUNNER_TEMP/pages-git"
+          find "$RUNNER_TEMP/pages-git" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$RUNNER_TEMP/pages/." "$RUNNER_TEMP/pages-git/"
+          touch "$RUNNER_TEMP/pages-git/.nojekyll"
+          cd "$RUNNER_TEMP/pages-git"
           git config user.name "Bad Luck Club recovery"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
