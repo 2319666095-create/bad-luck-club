@@ -8,7 +8,7 @@ import {workshopAsset} from '../art/ArtAssets.js';
 import {forestAsset} from '../art/ArtAssets.js';
 import {drawBattleStump} from '../combat/BattlePresentation.js';
 import {registrationProp} from './RegistrationScenery.js';
-import { drawNpcRoom, drawNpcProp, drawNpcPortal, drawInteriorResident, drawHutExterior } from './NpcInteriorScenery.js';
+import { drawNpcRoom, drawNpcProp, drawNpcPortal, drawInteriorResident, drawHutExterior } from './NpcInteriorScenery.js?v=e34a-20261204-2';
 import { isBurrow, drawInteriorRoom, drawInteriorProp, drawInteriorPortal, drawMoss } from './InteriorScenery.js';
 import { woodlandProp, drawResident, TIER_COLORS } from './WoodlandScenery.js';
 import { drawForestGround, boundaryPlants, tree, bush, shadow, occlusionAlpha } from './ForestPresentation.js';

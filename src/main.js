@@ -1,7 +1,7 @@
 import {FORGOTTEN_CAMP} from './world/ForgottenCamp.js';
 import {installRenderInspector} from './ui/RenderInspector.js';
 import {createWoodland} from './world/PlayableWorld.js';
-import {chooseStartup} from './startup/StartupMenu.js';
+import {chooseStartup} from './startup/StartupMenu.js?v=e34a-20261204-2';
 import {MossIntroduction} from './systems/MossIntroduction.js';
 import {MossLiftScene} from './scenes/MossLiftScene.js';
 import {MossScene} from './scenes/MossScene.js';
@@ -18,7 +18,7 @@ import Phaser from 'phaser';
 
 
 import { ForestScene } from './scenes/ForestScene.js';
-import { WorldScene } from './scenes/WorldScene.js';
+import { WorldScene } from './scenes/WorldScene.js?v=e34a-20261204-2';
 import { MAPS, validateMaps } from './world/maps.js';
 import { gameState, input, ui } from './runtime.js';
 async function boot(){
