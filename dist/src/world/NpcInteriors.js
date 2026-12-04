@@ -17,13 +17,14 @@ Object.assign(drizzleRoom,{
  cols:18,rows:11,worldHeight:810,rooms:[[2,3,14,6]],
  floorBounds:{left:145,right:1295,top:265,bottom:750},
  entries:{forest:pair(720,670)},
- portals:[{...drizzleRoom.portals[0],x:720,y:720}],
+ // Keep the paired exit zone on the southern threshold, well clear of the rug.
+ portals:[{...drizzleRoom.portals[0],x:720,y:770,w:170,h:60}],
  props:drizzleRoom.props.map((prop,i)=>({...prop,decorative:true,...[
-  {x:300,y:410,w:125,h:60},{x:220,y:490,w:72,h:48},
-  {x:1157,y:267,w:174,h:44,bakedArt:true},{x:210,y:294,w:75,h:48},
-  {x:1195,y:530,w:104,h:48}
+  {x:365,y:445,w:128,h:76},{x:255,y:515,w:82,h:62},
+  {x:1157,y:267,w:174,h:44,bakedArt:true},{x:205,y:330,w:78,h:52},
+  {x:1210,y:470,w:136,h:78}
  ][i]})),
- objects:[{...drizzleRoom.objects[0],x:925,y:355}]
+ objects:[{...drizzleRoom.objects[0],x:505,y:435,w:48,h:38}]
 });
 // Approved painting: 1672 x 941, fitted proportionally into the 1360 x 800 room.
 // Keep the existing interaction IDs and map collision aligned with the furniture.

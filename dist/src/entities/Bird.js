@@ -15,6 +15,7 @@ export class Bird {
  }
  render(time,moving){
   const art=illustratedBird(this.artScene,this.index,this.facing.y<0),motion=birdMotion(time,this.index,moving,this.facing.y<0),walking=moving&&this.artScene.textures?.exists('bird-walk'),flip=this.facing.x<0,depth=this.y+this.h/2;
+  const roomScale=this.artScene.def?.id==='drizzle-hut'?1.28:1;
   const view=this.artScene.cameras?.main.worldView;
   let perspective=1;
   if(view && this.artScene.def?.id==='woodland'){
@@ -24,14 +25,14 @@ export class Bird {
   }
   this.feet.forEach(f=>f.setVisible(Boolean(walking)));
   if(walking){
-   const scale=112*perspective/512;this.sprite.setTexture('bird-walk',motion.frame).setDisplaySize(384*scale,424*scale).setOrigin(.5,1).setPosition(this.x,this.y+3-(491-424)*scale+motion.bounce);
+   const scale=112*perspective*roomScale/512;this.sprite.setTexture('bird-walk',motion.frame).setDisplaySize(384*scale,424*scale).setOrigin(.5,1).setPosition(this.x,this.y+3-(491-424)*scale+motion.bounce);
    this.feet.forEach((foot,i)=>{const side=i?1:-1;foot.setTexture('bird-walk',motion.frame+(i?'Right':'Left')).setDisplaySize(192*scale,112*scale).setOrigin(.5,91/112).setFlipX(flip).setPosition(this.x+side*(flip?-1:1)*96*scale+Math.sin(motion.phase)*side*1.4,this.y+3-motion.lift[i]).setRotation(Math.sin(motion.phase)*side*.035).setDepth(depth-.1);});
   }else{
-   if(art)this.sprite.setTexture(art.key,art.frame).setDisplaySize(art.size*perspective*(1-motion.breath*.35),art.size*perspective*(1+motion.breath)).setOrigin(.5,.96);
+   if(art)this.sprite.setTexture(art.key,art.frame).setDisplaySize(art.size*perspective*roomScale*(1-motion.breath*.35),art.size*perspective*roomScale*(1+motion.breath)).setOrigin(.5,.96);
    else this.sprite.setTexture((this.index?'birdBlue':'birdYellow')+(this.facing.y<0?'Back':''));
    this.sprite.setPosition(this.x,this.y+3+(moving?Math.sin(time/75)*1.5:0));
   }
   this.sprite.setFlipX(flip).setDepth(depth).setRotation(moving?Math.sin(time/90)*.018:0);
-  this.shadow.setScale(perspective).setPosition(this.x,this.y+5).setDepth(-550);this.label.setPosition(this.x,this.y-55).setDepth(8000);this.prompt.setPosition(this.x,this.y-(this.illustrated?116:82));
+  this.shadow.setScale(perspective*roomScale).setPosition(this.x,this.y+5).setDepth(-550);this.label.setPosition(this.x,this.y-(this.artScene.def?.id==='drizzle-hut'?70:55)).setDepth(8000);this.prompt.setPosition(this.x,this.y-(this.illustrated?(this.artScene.def?.id==='drizzle-hut'?146:116):82));
  }
 }

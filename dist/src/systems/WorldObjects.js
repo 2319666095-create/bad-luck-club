@@ -57,7 +57,7 @@ export class WorldObjects {
    if(this.def.mushroomEncounter&&['mushroom','mushroom-barrier'].includes(o.id)){add(o,{interact:()=>({success:true,feedback:encounterState(this.state).completed?'YES! JUST GO!':o.id==='mushroom'?'Bring both birds closer. This mushroom is looking for an argument.':'Grumpy Mushroom guards this gate. Win the battle to pass.'})},{prompt:o.id==='mushroom'?'Talk to Grumpy Mushroom':'Mushroom Gate',range:110});continue;}
    if(o.id==='mushroom-barrier')add(o,{interact:()=>({success:false,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Locked gate · Developer Preview'});
    if(o.id==='mushroom'){add(o,{interact:()=>({success:true,feedback:MUSHROOM_GATE_REASON,preview:true})},{prompt:'Talk · Developer Preview',range:110});continue;}
-   if(o.id==='drizzle'||o.id==='drizzle-inside'){add(o,{interact:()=>({success:true,drizzleGreeting:o.id==='drizzle'?'outside':'inside'})},{prompt:'Talk to Drizzle',range:90});continue;}
+   if(o.id==='drizzle'||o.id==='drizzle-inside'){add(o,{interact:()=>({success:true,drizzleGreeting:o.id==='drizzle'?'outside':'inside'})},{prompt:'Talk to Drizzle',range:this.def.id==='drizzle-hut'?112:90});continue;}
    if(o.id==='nib-inside'||o.id==='nib'){add(o,{interact:()=>({success:true,nibGreeting:true})},{prompt:'Talk to Nib',range:145});continue;}
    if(o.id==='hazel-inside'||o.id==='hazel'){add(o,{interact:()=>({success:true,hazelGreeting:o.id==='hazel'?'outside':'inside'})},{exclusive:true,prompt:'Talk to Hazel',range:90});continue;}
    if(o.type==='npc')add(o,{interact:()=>({success:true,...(o.message?{feedback:o.message}:{dialogue:dialogueFor(o.dialogue,this.state)})})},{prompt:'Talk',range:90});

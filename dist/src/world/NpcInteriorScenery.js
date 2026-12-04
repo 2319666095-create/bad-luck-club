@@ -48,12 +48,15 @@ export function drawNpcProp(scene,p){
  const artByKind={tea:'drizzle_tea_table',chair:'drizzle_chair',pantry:'drizzle_shelf',rainwear:'drizzle_coat_rack',crate:'drizzle_storage_chest'};
  if(p.id?.startsWith('drizzle-')&&artByKind[p.kind]){
   // Square PNG canvases: uniform scale avoids distorting the painted furniture.
-  const sizes={tea:[166,166],chair:[112,112],pantry:[160,160],rainwear:[152,152],crate:[145,145]};
+  const sizes={tea:[208,208],chair:[140,140],pantry:[160,160],rainwear:[164,164],crate:[189,189]};
   const [w,h]=sizes[p.kind],anchorY=p.y+p.h/2;
   const art=scene.add.image(p.x,anchorY,artByKind[p.kind]).setOrigin(.5,1).setDisplaySize(w,h).setDepth(anchorY);
-  const contacts={tea:[[-34,-14,24],[2,-2,24],[31,-13,22]],chair:[[-26,-10,12],[-7,-2,14],[29,-13,12]],pantry:[[-58,-2,19],[54,-2,19]],rainwear:[[-28,-2,22],[22,-2,20]],crate:[[-36,-2,18],[42,-2,20]]};
+  const contacts={tea:[[-42,25], [2,26], [39,23]],chair:[[-31,17],[-8,18],[35,16]],pantry:[[-66,22],[62,22]],rainwear:[[-36,24],[29,22]],crate:[[-48,24],[55,26]]};
   const sh=scene.add.graphics().setDepth(anchorY-1);
-  for(const [dx,dy,width] of contacts[p.kind])sh.fillStyle(0x49301e,.28).fillEllipse(p.x+dx,anchorY+dy,width,7);
+  // Each compact shadow sits directly at the transparent-alpha-trimmed base.
+  // Negative Y offsets placed the old shadows above the floor contact points.
+  const shadowScale=w/({tea:166,chair:112,pantry:160,rainwear:152,crate:145}[p.kind]);
+  for(const [dx,width] of contacts[p.kind])sh.fillStyle(0x49301e,.25).fillEllipse(p.x+dx*shadowScale,anchorY-1,width*shadowScale,8*shadowScale);
   scene.renderLayers.track('Drizzle furniture',art);scene.renderLayers.track('Drizzle furniture shadows',sh);
   return [{g:art,o:{...p,visualHeight:h}}];
  }

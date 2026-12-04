@@ -174,11 +174,11 @@ export class GreyboxRenderer {
    const x=o.x-o.w/2,y=o.y-o.h/2;
     if(o.id==='drizzle'||o.id==='drizzle-inside'){
      if(!view.art){
-      const size=88;
+      const size=this.def.id==='drizzle-hut'?112:88;
       view.art=this.scene.add.image(o.x,o.y,'drizzle-world').setOrigin(.5,1).setDisplaySize(size,size).setDepth(o.y+o.h/2);
       this.scene.renderLayers.track('Drizzle resident',view.art);
       view.shadow=this.scene.add.graphics().setDepth(-550);
-      view.shadow.fillStyle(0x202b23,.20).fillEllipse(o.x,o.y+3,44,11);
+      view.shadow.fillStyle(0x202b23,.20).fillEllipse(o.x,o.y+3,this.def.id==='drizzle-hut'?56:44,this.def.id==='drizzle-hut'?14:11);
       this.scene.renderLayers.track('Drizzle resident shadow',view.shadow);
      }
      continue;

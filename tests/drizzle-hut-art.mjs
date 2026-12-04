@@ -32,7 +32,7 @@ assert(1695<=1786,'creek ends north of the entrance trigger and southern approac
 assert.equal(new TransitionSystem(d.portals).request('drizzle-entry',[birds[0]]),null);
 assert.equal(new TransitionSystem(d.portals).request('drizzle-entry',birds).target,'drizzle-hut');
 const room=NPC_INTERIORS.find(o=>o.id==='drizzle-hut');
-assert.equal(new TransitionSystem(room.portals).request('drizzle-exit',[{x:675,y:720,...PLAYER_SIZE},{x:765,y:720,...PLAYER_SIZE}]).target,'woodland');
+assert.equal(new TransitionSystem(room.portals).request('drizzle-exit',[{x:675,y:730,...PLAYER_SIZE},{x:765,y:730,...PLAYER_SIZE}]).target,'woodland');
 const png=fs.readFileSync(new URL('../dist/assets/environments/drizzle_hut_exterior.png',import.meta.url));
 assert.equal(png.readUInt32BE(16),768);assert.equal(png.readUInt32BE(20),640);assert.equal(png[25],6);
 const creek=fs.readFileSync(new URL('../dist/assets/environments/drizzle_hut_creek.png',import.meta.url));
