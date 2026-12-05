@@ -6,7 +6,7 @@ import {createNibGreeting} from '../systems/NibCatalog.js';
 import {hazelDialogue} from '../systems/HazelEncounter.js';
 import {drizzleDialogue} from '../systems/DrizzleEncounter.js';
 import {NibShopPanel} from './NibShopPanel.js';
-import {BadLuckReminder} from './BadLuckReminder.js';
+import {BadLuckReminder} from './BadLuckReminder.js?v=e6-1';
 import {HazelMailPanel} from './HazelMailPanel.js';
 import {HazelRoutePanel} from './HazelRoutePanel.js';
 import {inspectCamp} from '../systems/CampInvestigation.js';
