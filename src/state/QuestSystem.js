@@ -5,6 +5,9 @@ export const DRIZZLE_QUEST='drizzle_waterway';
 export const DRIZZLE_STAGES=Object.freeze({NOT_ACCEPTED:'not_accepted',INVESTIGATE:'investigate',FILL:'fill_basin',GATE:'operate_gate',RETURN:'return_to_drizzle',COMPLETED:'completed'});
 export const DRIZZLE_DESCRIPTION='Help Drizzle restore the natural water flow at Bramble Puddle.';
 export function drizzleQuestStage(state){const q=state.quests.records[DRIZZLE_QUEST];return q?.status==='completed'?DRIZZLE_STAGES.COMPLETED:q?.status==='active'?(q.flags.stage??DRIZZLE_STAGES.INVESTIGATE):DRIZZLE_STAGES.NOT_ACCEPTED;}
+// Shared by normal and future alternative solutions. Only an active fill stage may complete.
+export function waterwayBasinFilled(state){return [DRIZZLE_STAGES.GATE,DRIZZLE_STAGES.RETURN,DRIZZLE_STAGES.COMPLETED].includes(drizzleQuestStage(state));}
+export function completeWaterwayBasin(state){if(drizzleQuestStage(state)!==DRIZZLE_STAGES.FILL)return false;state.quests.flag(DRIZZLE_QUEST,'basinFilled',true);state.quests.flag(DRIZZLE_QUEST,'stage',DRIZZLE_STAGES.GATE);return true;}
 export const CAMP_LEAD='hazel_forgotten_camp_lead';
 export const CAMP_ECHOES='forgotten_camp_echoes';
 export const campClueCount=q=>['camp_tent_investigated','camp_crates_investigated','camp_campfire_investigated'].filter(k=>q.flags[k]).length;

@@ -1,6 +1,7 @@
 import {encounterState} from '../combat/MushroomEncounter.js';
 import {drizzleInvited} from './DrizzleEncounter.js';
 import {registerWaterwayInvestigation} from './WaterwayInvestigation.js';
+import {registerBasinStations} from './WaterwayBasinCooperation.js?v=e52-1';
 import { MUSHROOM_GATE_REASON, abilityFeedback } from './Onboarding.js';
 import { InteractionSystem } from './InteractionSystem.js';
 import { pushCrate, overlaps } from './physics.js';
@@ -52,7 +53,7 @@ export class WorldObjects {
    else if(message)add(p,{interact:()=>({success:true,feedback:p.doorPortal?'Enter building: bring BOTH birds to the marked doorway.':`${p.label??'Object'}: ${message}${this.def.review&&['building','burrow','treehouse','shelter','workshop'].includes(p.kind)?' Entry unavailable: interiors are pending.':''}`})},{prompt:p.doorPortal?'Enter · both birds':p.id?.endsWith('-door')?'Branch entrance · pending':p.id?.includes('gate')?'Inspect gate · cooperate':this.def.review&&['building','burrow','treehouse','shelter'].includes(p.kind)?'Inspect building · entry pending':'Inspect'});
   }
   if(this.def.id==='woodland'){
-   if(this.waterwayInvestigation)registerWaterwayInvestigation(this.registry,this.state);
+   if(this.waterwayInvestigation){registerWaterwayInvestigation(this.registry,this.state);registerBasinStations(this.registry,this.state);}
    const log=this.def.props.find(p=>p.id==='camp-fallen-log');
    for(const [station,point] of (log?.stations??[]).entries()){const target={id:`camp-log-station-${station}`,x:point.x,y:point.y,w:44,h:38,range:75,priority:20,source:{id:`camp-log-station-${station}`},prompt:'Help move log',available:()=>Boolean(this.campCoop?.enabled()),actions:{interact:player=>this.campCoop?.confirm(player,station)??{success:false}}};this.registry.register(target);}
   }

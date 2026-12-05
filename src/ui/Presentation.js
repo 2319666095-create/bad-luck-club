@@ -11,7 +11,7 @@ export function statusValues(player,battleBird){return {hp:Math.max(0,Math.min(5
 export function promptLabel(target){
  if(target?.source?.id==='drizzle-exit')return 'Exit';
  const text=target?.prompt??'';
- if(text==='Investigate the old waterway.')return text;
+ if(['Investigate the old waterway.','Operate the water intake.','Operate the diversion control.'].includes(text))return text;
  if(text==='Read Expedition Journal'||text==='Open Chest'||text==='Close Chest'||text==='Collect Supplies')return text;
  if(/open record box/i.test(text))return 'Open Record Box';
  if(text==='Clear Moss'||text==='Examine Base')return text;
