@@ -48,7 +48,7 @@ export function furniture(g,p,work=false){
   oval(g,l+p.w-22,top-18,18,12,0xbb6f51);
  }else if(p.id==='tea-table'){
   oval(g,p.x-5,top-12,20,12,0xe0e9d6);oval(g,p.x-5,top-17,13,9,TEAL);line(g,p.x+2,top-17,p.x+7,top-14,INK,2);
- }else{
+ }else if(!p.mossPreviewNoPaper){
   paper(g,l+12,top-32,p.w*.42,24,p.id==='trial-record');
   if(p.id==='old-maps'){const x=l+20,y=top-22;line(g,x,y,x+12,y-5,0x668e85,2);line(g,x+12,y-5,x+24,y+2,0x668e85,2);line(g,x+24,y+2,x+38,y-3,0x668e85,2);for(const dx of [0,24,38]){g.fillStyle(0xb66659);g.fillCircle(x+dx,y+(dx===24?2:0),2);}}
   paper(g,p.x+5,top-16,p.w*.35,21);

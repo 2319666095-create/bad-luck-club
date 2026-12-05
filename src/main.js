@@ -1,7 +1,8 @@
 import {FORGOTTEN_CAMP} from './world/ForgottenCamp.js';
 import {installRenderInspector} from './ui/RenderInspector.js';
 import {createWoodland} from './world/PlayableWorld.js?v=e442d-1';
-import {chooseStartup} from './startup/StartupMenu.js?v=e44-1';
+import {previewDef,isMossPreviewEntry} from './world/MossArtPreview.js';
+import {chooseStartup} from './startup/StartupMenu.js?v=w12d';
 import {MossIntroduction} from './systems/MossIntroduction.js';
 import {MossLiftScene} from './scenes/MossLiftScene.js';
 import {MossScene} from './scenes/MossScene.js?v=e6-1';
@@ -18,7 +19,7 @@ import Phaser from 'phaser';
 
 
 import { ForestScene } from './scenes/ForestScene.js';
-import { WorldScene } from './scenes/WorldScene.js?v=e6-1';
+import { WorldScene } from './scenes/WorldScene.js?v=w12d';
 import { MAPS, validateMaps } from './world/maps.js';
 import { gameState, input, ui } from './runtime.js';
 async function boot(){
@@ -28,7 +29,8 @@ ui.sessionMode=startup.mode;
 const query=new URLSearchParams(window.location.search),developer=false;
 const legacy=false; // Startup selection owns entry; URL flags never override normal progress.
 const woodland=createWoodland();
-const burrowScenes=mossFloors(startup.mode==='developer'&&query.get('devBurrow')==='1').map(def=>def.id==='moss-ground'?new MossLiftScene(def):new WorldScene(def));
+const mossPreview=startup.mode==='developer'&&isMossPreviewEntry(startup.entry);
+const burrowScenes=mossFloors(startup.mode==='developer'&&query.get('devBurrow')==='1'&&!mossPreview).map(def=>def.id==='moss-ground'?new MossLiftScene(def):new WorldScene(mossPreview&&def.id===startup.scene?previewDef(def,startup.entry):def));
 const opening=startup.scene;
 document.body.classList.add('production');
 document.body.classList.toggle('debug-tools',query.has('debug'));
@@ -39,7 +41,7 @@ const initial=scenes.findIndex(s=>s.sys.settings.key===opening);if(initial>0)sce
 // Load local font faces before Phaser creates cached text textures.
 Promise.all([document.fonts.load('19px "Patrick Hand"'),document.fonts.load('700 24px Kalam')]).catch(()=>{}).then(()=>{
 const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:window.innerWidth,height:window.innerHeight,backgroundColor:'#46514a',antialias:true,scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.NO_CENTER},scene:scenes,input:{keyboard:false},render:{roundPixels:false}});
-if(startup.mode==='developer'){installRenderInspector(game);document.getElementById('moss-encounter-state').classList.remove('hidden');const reset=document.getElementById('reset-moss');if(!startup.entry?.startsWith('developerWaterway'))reset.classList.remove('hidden');const capture=document.getElementById('capture-scene');capture.classList.remove('hidden');capture.addEventListener('click',()=>{ui.show(null);game.renderer.snapshot(image=>{const a=document.createElement('a');a.download=`bad-luck-club-${game.scene.getScenes(true)[0]?.def?.id??'scene'}.png`;a.href=image.src;a.click();});});reset.addEventListener('click',()=>{const active=game.scene.getScenes(true)[0];if(active?.resetMossEncounter)active.resetMossEncounter();else{new MossIntroduction(gameState).resetForTesting();saveLocal(gameState);ui.show(null);active?.scene.start('woodland',{entry:'moss'});}});}
+if(startup.mode==='developer'){installRenderInspector(game);document.getElementById('moss-encounter-state').classList.remove('hidden');const reset=document.getElementById('reset-moss');if(!mossPreview&&!startup.entry?.startsWith('developerWaterway'))reset.classList.remove('hidden');const capture=document.getElementById('capture-scene');capture.classList.remove('hidden');capture.addEventListener('click',()=>{ui.show(null);game.renderer.snapshot(image=>{const a=document.createElement('a');a.download=`bad-luck-club-${game.scene.getScenes(true)[0]?.def?.id??'scene'}.png`;a.href=image.src;a.click();});});reset.addEventListener('click',()=>{const active=game.scene.getScenes(true)[0];if(active?.resetMossEncounter)active.resetMossEncounter();else{new MossIntroduction(gameState).resetForTesting();saveLocal(gameState);ui.show(null);active?.scene.start('woodland',{entry:'moss'});}});}
 ui.onRestart=()=>{const active=game.scene.getScenes(true)[0];ui.dialogue.reset();ui.inventorySignature=null;gameState.reset();saveLocal(gameState);input.clear();active?.scene.start(legacy?'forest':'registration',{entry:'start'});};
 window.addEventListener('blur',()=>{input.clear();if(!ui.paused&&game.scene.getScenes(true).length)ui.show('pause');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){input.clear();if(!ui.paused)ui.show('pause');}});

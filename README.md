@@ -21,3 +21,6 @@ The approved warm attic and basement illustrations use a much lower camera angle
 
 ## Still missing / deliberately deferred
 Ground-floor wrench, rope, peg and open/closed hatch sprites are not in these verified source sheets; retain existing art for now. A final top-down registered attic/basement background, optional foreground occlusion, exact linkage state alignment and actual runtime tests are outstanding. No claim of production readiness or final gameplay completion.
+
+## W1.2D integration update
+See [W1.2D developer visual-review candidate](docs/W1.2D_MOSS_ART_PREVIEW.md) for the actual preview implementation, placements, test result and outstanding visual checks. All original handoff assets remain unchanged.

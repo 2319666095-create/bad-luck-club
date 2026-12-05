@@ -318,3 +318,9 @@ Play the receipt loop and all six maps in a real desktop browser, test two contr
 - Deferred limitations accepted for the demo remain: minor local visual seams/occlusion and collision-edge imperfections; static authored water-state layers with no fluid simulation or wheel/lever animation; narrow passages can require players to take turns. No new E8 limitation was introduced.
 - E8 test/source commit: `df73724bb8d401f65feb2c558352f73dd4ff99b1`. Pages deployment commit: `a951abe35f9593644df2d974afad03f1746e79a3`. [E8 test URL](https://2319666095-create.github.io/bad-luck-club/?v=e8). The final documentation commit and frozen milestone ref are recorded in the repository's final commit metadata and `checkpoint/eastern-woods-complete-milestone`.
 - E8 stops at final regression. No further phase is started; await user approval.
+
+
+## W1.2D — Moss art integration (developer visual-review candidate)
+
+- Approved W1.2C sprites reused as uploaded. Four isolated static balance scenes, archive and three unregistered background candidates; exact placement and limitations in [W1.2D report](docs/W1.2D_MOSS_ART_PREVIEW.md). Existing gameplay and normal save routing untouched. No puzzle logic or quest changes.
+- Node v24.22.3: 5,520 actual keyboard/movement-controller frames, both birds can access all stations and exchange roles, paired return portal and disabled writes verified. Ten existing regression suites pass; seven asset-dependent checks blocked by unavailable binary checkout, not counted as passes. Live Phaser screenshots, alpha validation, visual and transition acceptance pending. W1.2E/gameplay not started.
