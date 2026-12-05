@@ -130,6 +130,7 @@ export class GameUI {
  say(text,duration=6000){setText('toast',text);document.getElementById('toast').classList.remove('hidden');clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>document.getElementById('toast').classList.add('hidden'),duration);}
  notify(text){const el=document.getElementById('item-notification');el.classList.remove('hazel-reward');if(text.startsWith('Quest Rewards:')){el.classList.add('hazel-reward');el.replaceChildren();const icon=document.createElement('img');icon.src='/bad-luck-club/assets/wayfinders_compass.png';icon.alt="Wayfinder's Compass";const body=document.createElement('div');body.textContent="Quest Rewards | Wayfinder's Compass ×1 | Lucky Pennies +20";const desc=document.createElement('small');desc.textContent='An old compass that responds to forgotten trail markings.';body.append(desc);el.append(icon,body);}else setText('item-notification',text);el.classList.remove('hidden');clearTimeout(this.itemTimer);this.itemTimer=setTimeout(()=>el.classList.add('hidden'),text.startsWith('Quest Rewards:')?6500:4000);}
  renderState(){
+  setText('hud-lucky-pennies',String(this.state.luckyPennies));
   this.badLuckReminder.render(this);
   const entries=questEntries(this.state),key=JSON.stringify(entries);
   if(key!==this.questTrackerKey){this.questTrackerKey=key;setText('quest-count',String(entries.filter(q=>q.status==='active').length));const list=document.getElementById('quest-list');list.replaceChildren();if(!entries.length){const empty=document.createElement('p');empty.textContent='No accepted quests yet.';list.append(empty);}for(const q of entries){const item=document.createElement('article');item.className=q.status;const title=document.createElement('strong');title.textContent=(q.status==='completed'?'✓ ':'◆ ')+q.title;const detail=document.createElement('p');detail.textContent=q.detail;item.append(title,detail);list.append(item);}}
@@ -179,7 +180,8 @@ export class GameUI {
   const scale=Math.min((canvas.width-pad*2)/(local?2200:geometry.width),(canvas.height-pad*2)/(local?1940:geometry.height));
   const ox=canvas.width/2-(local?x:geometry.width/2)*scale;
   const oy=canvas.height/2-(local?y:geometry.height/2)*scale;
-  c.clearRect(0,0,canvas.width,canvas.height);c.fillStyle='#e5dec5';c.fillRect(0,0,canvas.width,canvas.height);
+  c.clearRect(0,0,canvas.width,canvas.height);
+  if(this.mapVisible){c.fillStyle='#e5dec5';c.fillRect(0,0,canvas.width,canvas.height);}
   for(const cell of geometry.cells){
    const [col,row]=cell.split(',').map(Number),x=col*TILE,y=row*TILE;
    const area=region&&chapterRegionAt(x+TILE/2,y+TILE/2);
@@ -206,7 +208,15 @@ export class GameUI {
    }
    c.textAlign='start';
   }else if(def.review&&this.mapVisible){c.font='18px "Patrick Hand"';c.textAlign='center';for(const m of def.landmarks){c.fillStyle=UI_THEME.ink;c.fillText(m.title,ox+m.x*scale,oy+m.y*scale);}c.textAlign='start';}
-  scene.players.forEach((p,i)=>{c.beginPath();c.arc(ox+p.x*scale,oy+p.y*scale,6,0,Math.PI*2);c.fillStyle=i?'#72b5d9':'#e5c751';c.fill();c.strokeStyle='#1a242d';c.lineWidth=2;c.stroke();});
-  if(scene.cameraController){const v=scene.cameraController.layout,center=scene.cameraController.center;c.strokeStyle='#302d2970';c.lineWidth=1;c.strokeRect(ox+(center.x-v.width/2)*scale,oy+(center.y-v.height/2)*scale,v.width*scale,v.height*scale);}
+  if(scene.cameraController&&this.mapVisible){const v=scene.cameraController.layout,center=scene.cameraController.center;c.strokeStyle='#302d2970';c.lineWidth=1;c.strokeRect(ox+(center.x-v.width/2)*scale,oy+(center.y-v.height/2)*scale,v.width*scale,v.height*scale);}
+  scene.players.forEach((player,index)=>{
+   const px=ox+player.x*scale,py=oy+player.y*scale,radius=this.mapVisible?7:11;
+   c.beginPath();
+   if(index===0){c.moveTo(px,py-radius);c.lineTo(px+radius,py);c.lineTo(px,py+radius);c.lineTo(px-radius,py);c.closePath();}
+   else c.arc(px,py,radius,0,Math.PI*2);
+   c.fillStyle=index?'#a7c6e1':'#e9ad73';
+   c.strokeStyle='#292720';c.lineWidth=this.mapVisible?2:4;
+   c.fill();c.stroke();
+  });
  }
 }

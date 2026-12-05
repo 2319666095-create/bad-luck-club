@@ -1,0 +1,50 @@
+/* A2 map and shared wallet. Only the compact map uses the paper silhouette. */
+.a2-map-sheet { position: relative; }
+#map-panel.compact-map {
+  width: clamp(92px, 10.75vw, 146px);
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.compact-map .a2-map-sheet {
+  background:
+    repeating-linear-gradient(165deg, #f6deb413 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at 43% 44%, #5b4b32 5%, #342e24 77%);
+  clip-path: polygon(3% 4%, 33% 1%, 70% 3%, 96% 0, 100% 25%, 97% 63%, 99% 95%, 70% 100%, 37% 97%, 2% 100%, 0 72%, 3% 44%, 0 20%);
+  isolation: isolate;
+}
+.compact-map #minimap { border-radius: 0; }
+.a2-map-symbol, .a2-map-north { display: none; }
+.compact-map .a2-map-symbol { display: block; position: absolute; left: 5px; bottom: 5px; width: clamp(13px, 1.45vw, 19px); }
+.compact-map .a2-map-north {
+  display: block;
+  position: absolute;
+  right: 8px;
+  top: 4px;
+  color: #f3e5cd;
+  font: 600 14px/1 'A2 Caveat', cursive;
+}
+#map-panel.compact-map #map-region:not([hidden]) {
+  margin: 0 0 3px;
+  color: #f3e5cd;
+  text-shadow: 0 1px 2px #211811, 1px 0 1px #211811;
+  font: 600 clamp(12px, 1.15vw, 16px)/1 'A2 Caveat', cursive;
+  text-align: right;
+}
+.a2-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 3px;
+  color: #4b3725;
+  font: 600 18px/1 'A2 Caveat', cursive;
+  font-variant-numeric: tabular-nums;
+}
+.a2-wallet img { width: 20px; height: 20px; }
+.compact-map .a2-wallet {
+  color: #f3e5cd;
+  text-shadow: 0 1px 2px #211811, 1px 0 1px #211811;
+}
