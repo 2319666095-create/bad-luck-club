@@ -1,4 +1,11 @@
 import { TILE } from './maps.js';
+import {layoutGeometry} from './MossLayout.js';
+import {addWaterwayGeometry} from './WaterwayEnvironment.js?v=e442d-1';
+// All live scenes use this constructor after the Tiled collision layer is loaded.
+export function buildRuntimeGeometry(def,map,markerPreview=false){
+ const base=layoutGeometry(buildGeometry(def),map);
+ return def.id==='woodland'&&!markerPreview?addWaterwayGeometry(base):base;
+}
 export function buildGeometry(def) {
  const cells = new Set();
  const addRect = (x,y,w,h) => {for(let row=Math.floor(y);row<Math.ceil(y+h);row++)for(let col=Math.floor(x);col<Math.ceil(x+w);col++)if(col>0&&row>0&&col<def.cols-1&&row<def.rows-1)cells.add(`${col},${row}`);};
