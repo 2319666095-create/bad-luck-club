@@ -12,7 +12,7 @@ import { EXPLORATION as C } from '../systems/ExplorationConfig.js';
 import Phaser from 'phaser';
 import { Bird } from '../entities/Bird.js';
 import { CooperativeGate } from '../systems/CooperativeGate.js';
-import { CameraController } from '../systems/CameraController.js';
+import { CameraController } from '../systems/CameraController.js?v=w12d-fit';
 import { TransitionSystem, playersInZone } from '../systems/TransitionSystem.js';
 import { movePlayers, stopPlayers } from '../systems/MovementController.js';
 import { WorldObjects } from '../systems/WorldObjects.js?v=e53-1';
