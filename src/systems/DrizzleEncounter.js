@@ -1,4 +1,4 @@
-import {DRIZZLE_QUEST,DRIZZLE_STAGES} from '../state/QuestSystem.js';
+import {DRIZZLE_QUEST,DRIZZLE_STAGES,drizzleQuestStage} from '../state/QuestSystem.js';
 
 export function drizzleInvited(state){
  return state.areas['drizzle-hut']?.invitationAccepted===true;
@@ -14,7 +14,22 @@ export function migrateDrizzleInvitation(state){
 const line=(speaker,text)=>({speaker,text});
 const D=text=>line('Drizzle',text),P=text=>line('Pip',text),B=text=>line('Peb',text);
 const dialogue=(lines,choices)=>({name:'Drizzle',presentation:'important',lines,...(choices?{choices}:{})});
-export function drizzleDialogue(state,location,notify=()=>{}){
+export const WATERKEEPERS_CHARM='waterkeepers_charm';
+export const DRIZZLE_REWARD_NOTICE="Quest Rewards: Waterkeeper's Charm ×1 | Lucky Pennies +20";
+export function completeDrizzleQuest(state,persist){
+ if(drizzleQuestStage(state)!==DRIZZLE_STAGES.RETURN||typeof persist!=='function')return false;
+ const q=state.quests.records[DRIZZLE_QUEST];if(q.flags.rewardGranted)return false;
+ const old={status:q.status,flags:{...q.flags},pennies:state.luckyPennies,items:{...state.inventory.counts}};
+ if(!Number.isSafeInteger(old.pennies+20))return false;
+ const rollback=()=>{q.status=old.status;q.flags=old.flags;state.luckyPennies=old.pennies;state.inventory.counts=old.items;};
+ try{
+  if(!state.inventory.has(WATERKEEPERS_CHARM)&&!state.inventory.addUnique(WATERKEEPERS_CHARM)){rollback();return false;}
+  state.luckyPennies+=20;q.flags.rewardGranted=true;q.flags.stage=DRIZZLE_STAGES.COMPLETED;
+  if(!state.quests.complete(DRIZZLE_QUEST)||persist()!==true){rollback();return false;}
+  return true;
+ }catch{rollback();return false;}
+}
+export function drizzleDialogue(state,location,notify=()=>{},persist=()=>false,next=()=>{}){
  if(location==='outside'){
   if(drizzleInvited(state))return null;
   return dialogue([
@@ -29,7 +44,23 @@ export function drizzleDialogue(state,location,notify=()=>{}){
   ]);
  }
  if(!drizzleInvited(state))return null;
- if(['active','completed'].includes(state.quests.records[DRIZZLE_QUEST]?.status))return dialogue([
+ if(drizzleQuestStage(state)===DRIZZLE_STAGES.COMPLETED)return dialogue([
+  D("The water's flowing nicely again. You two did good work."),
+  D("Come by anytime. There's always room for another cup of tea.")
+ ]);
+ if(drizzleQuestStage(state)===DRIZZLE_STAGES.RETURN)return {...dialogue([
+  D('Ah, I can hear the water moving again.'),
+  D("A little less here, a little more there. That's balance."),
+  P("So we're professional waterkeepers now?"),
+  D("Let's call you honorary ones."),
+  B('Glad we could help.'),
+  D('Here. Something to remember the Eastern Woods by.')
+ ]),onComplete(){
+  if(!completeDrizzleQuest(state,persist)){if(drizzleQuestStage(state)===DRIZZLE_STAGES.RETURN)notify('Unable to save quest rewards. Speak to Drizzle again.');return;}
+  notify(DRIZZLE_REWARD_NOTICE);
+  next(dialogue([D('Remember, not everything needs to go according to plan. Sometimes, it just needs a different direction.')]));
+ }};
+ if(state.quests.records[DRIZZLE_QUEST]?.status==='active')return dialogue([
   D('The old waterway is at Bramble Puddle. Fill the stone basin first, then work the gate together.'),
   D('No rush. Even rivers take the long way sometimes.')
  ]);
