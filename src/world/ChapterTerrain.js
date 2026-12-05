@@ -5,6 +5,7 @@ import {drawMushroomArena} from '../combat/BattleArena.js';
 import {preloadClearingArt,drawIllustratedMap} from './IllustratedScenery.js';
 // Tiled owns the visible ground and paths. Physics continues to use the V1
 // gameplay definition until each scene's placement migration is validated.
+import {preloadMossGround,drawMossGround} from './MossGroundArt.js';
 const chapterScenes = new Set([
  'registration', 'forgotten-camp', 'woodland', 'mushroom-battle', 'moss-ground', 'moss-attic',
  'moss-basement', 'nib-shop', 'hazel-treehouse', 'drizzle-hut'
@@ -12,6 +13,7 @@ const chapterScenes = new Set([
 
 export function preloadChapterTerrain(scene) {
  if (!chapterScenes.has(scene.def.id)) return;
+ if(scene.def.mossGroundArt){preloadMossGround(scene);return;}
  if(scene.def.id==='drizzle-hut'){
   const assets=['drizzle_hut_interior_enhanced','drizzle_storage_chest','drizzle_storage_chest_open'];
   for(const name of assets)if(!scene.textures.exists(name))scene.load.image(name,'/bad-luck-club/assets/environments/'+name+'.png');
@@ -69,6 +71,7 @@ export function preloadChapterTerrain(scene) {
 }
 export function drawChapterTerrain(scene) {
  if (!scene.def || !chapterScenes.has(scene.def.id)) return false;
+ if(scene.def.mossGroundArt)return drawMossGround(scene);
  if(scene.def.id==='drizzle-hut'){
   const source=scene.textures?.get('drizzle_hut_interior_enhanced')?.getSourceImage();
   scene.drizzleFinalBackground=Boolean(source&&Math.abs(source.width/source.height-16/9)<.003);

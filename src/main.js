@@ -4,7 +4,7 @@ import {createWoodland} from './world/PlayableWorld.js?v=e442d-1';
 import {previewDef,isMossPreviewEntry} from './world/MossArtPreview.js';
 import {chooseStartup} from './startup/StartupMenu.js?v=w12d';
 import {MossIntroduction} from './systems/MossIntroduction.js';
-import {MossLiftScene} from './scenes/MossLiftScene.js';
+import {MossLiftScene} from './scenes/MossLiftScene.js?v=w12d3';
 import {MossScene} from './scenes/MossScene.js?v=e6-1';
 import {saveLocal} from './state/LocalSave.js';
 import {MushroomForestScene} from './scenes/MushroomForestScene.js';
@@ -13,13 +13,13 @@ import {prepareMushroomForest} from './combat/MushroomEncounter.js';
 import {RegistrationScene} from './scenes/RegistrationScene.js';
 import {connectTutorial} from './world/RegistrationClearing.js';
 import { NPC_INTERIORS, connectNpcInteriors } from './world/NpcInteriors.js';
-import { connectMoss, mossFloors } from './world/MossBurrow.js';
+import { connectMoss, mossFloors } from './world/MossBurrow.js?v=w12d3';
 import { woodlandForReview } from './world/Chapter2A.js';
 import Phaser from 'phaser';
 
 
 import { ForestScene } from './scenes/ForestScene.js';
-import { WorldScene } from './scenes/WorldScene.js?v=w12d-fit';
+import { WorldScene } from './scenes/WorldScene.js?v=w12d3';
 import { MAPS, validateMaps } from './world/maps.js';
 import { gameState, input, ui } from './runtime.js';
 async function boot(){
