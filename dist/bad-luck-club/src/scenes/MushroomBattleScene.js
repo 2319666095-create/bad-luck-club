@@ -18,7 +18,7 @@ export class MushroomBattleScene extends WorldScene {
   super.create();this.outcomeElapsed=0;this.battle=new MushroomBattle(this.players,this.snapshot?.players??gameState.players,this.geometry.solids);
   this.enemyView=this.add.image(0,0,'pass-grumpy.webp').setOrigin(.5,1);this.shadows=mushroomShadows(this,0,0);this.effectsView=this.add.graphics().setDepth(-400);this.feedbackView=this.add.graphics().setDepth(8500);
   this.cardPreview=ui.sessionMode==='developer'&&this.entry===COMBAT_CARD_PREVIEW
-   ?attachCombatCardPreview(this,()=>Date.now()):null;
+   ?attachCombatCardPreview(this,()=>Date.now(),gameState.selectedCardSlots):null;
   const cardOptions={
    targets:()=>[{...this.battle.enemy,id:'grumpy-mushroom',kind:'enemy'}],
    solids:()=>this.geometry.solids,
@@ -73,7 +73,7 @@ export class MushroomBattleScene extends WorldScene {
   this.shadows.contact.setPosition(e.x,e.y).setAlpha(Math.max(0,1-hop*4));
   const g=this.feedbackView;g.clear();drawBattleEffects(this.effectsView,this.battle,g);
   this.players.forEach((p,i)=>{if(!this.battle.birds[i].hp)drawStars(g,p.x,p.y-50,time/1000);});
-  if(!consumed&&!this.transitioning)ui.setStatus(e.phase==='warning'?{hop:'Angry Hop · move away from the ring!',spore:'Spore Puff · keep clear of the clouds.',stomp:'Tantrum Stomp · step outside the ring!'}[e.attack]:e.phase==='recovery'?'Mushroom is recovering · a safe opening to attack.':'Watch the mushroom · dodge, then peck.');
+  if(!this.cardPreview&&!consumed&&!this.transitioning)ui.setStatus(e.phase==='warning'?{hop:'Angry Hop · move away from the ring!',spore:'Spore Puff · keep clear of the clouds.',stomp:'Tantrum Stomp · step outside the ring!'}[e.attack]:e.phase==='recovery'?'Mushroom is recovering · a safe opening to attack.':'Watch the mushroom · dodge, then peck.');
   if(this.battle.outcome&&!this.handledOutcome&&!consumed&&!this.transitioning){
    this.outcomeElapsed=(this.outcomeElapsed??0)+dt;stopPlayers(this.players);
    if(this.outcomeElapsed>=(this.battle.outcome==='won'?.7:1.2)){

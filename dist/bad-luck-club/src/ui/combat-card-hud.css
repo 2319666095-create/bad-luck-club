@@ -89,7 +89,15 @@
   font: 600 17px/1.15 'A2 Caveat',cursive;
 }
 .combat-card-preview p { margin: 0 0 6px; }
-.combat-card-preview button { width: auto; padding: 4px 8px; margin: 2px; font: inherit; }
+.combat-card-preview button {
+  width: auto;
+  padding: 4px 8px;
+  margin: 2px;
+  font: inherit;
+  color: #2b241c;
+  background: #e8d8b6;
+}
+.combat-card-preview button:hover,.combat-card-preview button:focus-visible { background: #f5e8cd; }
 @media (max-width: 550px) {
   .combat-hand {
     --width: clamp(30px, 10vw, 54px);

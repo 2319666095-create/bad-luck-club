@@ -2,7 +2,7 @@ import {CARD_SLOTS} from './CardData.js';
 
 export const COMBAT_CARD_PREVIEW='developerCardHud';
 
-export function attachCombatCardPreview(scene,now){
+export function attachCombatCardPreview(scene,now,selectedSlots){
  const p1=['poison_mushroom','feather_shot','thorn_burst','falling_acorn','feather_guard','forest_remedy'];
  const p2=['curse_reversal','feather_guard','forest_remedy','falling_acorn','thorn_burst','poison_mushroom'];
  const preview={active:true,hands:[]};
@@ -30,8 +30,8 @@ export function attachCombatCardPreview(scene,now){
  };
  for(const [label,count] of [['Empty',0],['One card',1],['Partial',3],['Full hands',6]])addButton(label,()=>set(count));
  addButton('Preview cooldown',()=>{
-  for(const hand of preview.hands){
-   const copy=hand.find(Boolean);
+  for(const [owner,hand] of preview.hands.entries()){
+   const copy=hand[selectedSlots[owner]]??hand.find(Boolean);
    if(copy){copy.readyAt=now()+10000;copy.previewCooldown=10;}
   }
  });
