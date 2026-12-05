@@ -28,12 +28,6 @@ const ending = {
   recoveryLabel: 'Return to Main Menu',
 };
 
-// The hosted integration preview exposes only the read-only film test.
-// Keep the existing local gate for all developer gameplay destinations.
-const hostedFilmTest = location.hostname === 'bad-luck-club-integration-preview.independentpanel.chatgpt.site'
-  && new URLSearchParams(location.search).get('dev') === '1';
-
-
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
   for (const [key, value] of Object.entries(defaults)) {
@@ -151,7 +145,11 @@ async function start(mode, { overwrite = false, destination } = {}) {
 
 // Future chapter completion may call this after the gameplay session ends.
 // Playback itself never creates a session or writes progress.
-export async function playEndingCinematic() {
+export function playEndingCinematic() {
+  return playMenuCinematic(ending);
+}
+
+async function playMenuCinematic(asset) {
   if (actionPending || !menuAvailable) return;
   actionPending = true;
   viewing = true;
@@ -160,7 +158,7 @@ export async function playEndingCinematic() {
   stage.classList.add('menu-departing');
   void syncMusic();
   try {
-    return await playCinematic(ending, preferences);
+    return await playCinematic(asset, preferences);
   } finally {
     viewing = false;
     actionPending = false;
@@ -240,7 +238,7 @@ function showSettings() {
   button(body, 'Back', closePanel);
 }
 
-const actions = { new: newGame, continue: () => start('continue'), help: howToPlay, settings: showSettings, credits: creditsPanel };
+const actions = { new: newGame, continue: () => start('continue'), help: howToPlay, settings: showSettings, credits: creditsPanel, developer: showDeveloperHub };
 stage.querySelectorAll('nav button').forEach(control => {
   control.onclick = () => actions[control.dataset.panel]();
 });
@@ -251,7 +249,7 @@ function navigate(direction) {
   const active = document.querySelector('dialog[open]:last-of-type') || document.querySelector('dialog[open]');
   const controls = active
     ? [...active.querySelectorAll('button:not([disabled]):not([hidden]), input:not([disabled]), summary, select, a[href]')]
-    : [...document.querySelectorAll('nav button:not([disabled]), #developer-test:not([hidden]), #sound')];
+    : [...document.querySelectorAll('nav button:not([disabled]):not([hidden]), #sound')];
   if (!controls.length) return;
   const current = controls.indexOf(document.activeElement);
   const target = current < 0 ? (direction < 0 ? controls.length - 1 : 0)
@@ -260,7 +258,8 @@ function navigate(direction) {
 }
 
 document.addEventListener('keydown', (event) => {
-  if (!menuAvailable || document.querySelector('dialog[open]')) return;
+  const dialog = document.querySelector('dialog[open]');
+  if (!menuAvailable || (dialog && !dialog.querySelector('#developer-list'))) return;
   if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
     event.preventDefault();
     navigate(event.key === 'ArrowDown' ? 1 : -1);
@@ -284,18 +283,21 @@ setInterval(() => {
   previousButtons = pressed;
 }, 85);
 
-if (development || hostedFilmTest) {
-  const developer = document.getElementById('developer-test');
-  developer.hidden = false;
-  developer.onclick = () => {
-    const body = panel('Developer Test', 'wide');
-    if (development) element('p', 'Launch the current game scenes using development save routing.', body);
-    const list = element('div', undefined, body);
-    list.id = 'developer-list';
-    button(list, 'Ending Cinematic Test', playEndingCinematic);
-    for (const destination of development ? destinations : []) {
-      button(list, destination[0], () => start('developer', { destination }));
-    }
-    button(body, 'Back', closePanel);
-  };
+document.getElementById('developer-test').hidden = !development;
+
+function showDeveloperHub() {
+  if (!development) return;
+  const body = panel('Developer Test', 'wide');
+  element('p', 'Gameplay previews use a separate test save.', body);
+  const list = element('div', undefined, body);
+  list.id = 'developer-list';
+  button(list, 'Opening Cinematic Test', () => playMenuCinematic({
+    ...opening,
+    recoveryLabel: 'Return to Main Menu',
+  }));
+  button(list, 'Ending Cinematic Test', playEndingCinematic);
+  for (const destination of destinations) {
+    button(list, destination[0], () => start('developer', { destination }));
+  }
+  button(body, 'Return to Main Menu', closePanel);
 }

@@ -1,8 +1,9 @@
 import { GameState } from '../../src/state/GameState.js';
 import { canContinue, TEST_DESTINATIONS } from '../../src/startup/StartupSession.js?v=e44-1';
 
-const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-export const development = loopback && new URLSearchParams(location.search).get('dev') === '1';
+import { allowsDeveloperPreview } from '../../src/startup/DeveloperPreview.js';
+
+export const development = allowsDeveloperPreview(location.hostname);
 export const destinations = TEST_DESTINATIONS;
 export const hasValidSave = () => {
   try {

@@ -1,4 +1,5 @@
 import { startSession, TEST_DESTINATIONS } from './StartupSession.js?v=e44-1';
+import { allowsDeveloperPreview } from './DeveloperPreview.js';
 import { saveRouting } from '../state/SaveRouting.js';
 
 const send = type => parent.postMessage({ type }, location.origin);
@@ -19,9 +20,8 @@ export async function receiveLaunch(state) {
   });
   const { mode, destination: label, development } = launch;
   const destination = TEST_DESTINATIONS.find(row => row[0] === label);
-  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if (!['fresh', 'continue', 'developer'].includes(mode) ||
-      (mode === 'developer' && (!loopback || !development || !destination))) {
+      (mode === 'developer' && (!allowsDeveloperPreview(location.hostname) || !development || !destination))) {
     throw new Error('Invalid title session request');
   }
   const startup = startSession(state, mode, { destination });
