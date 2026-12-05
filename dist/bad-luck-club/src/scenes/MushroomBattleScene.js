@@ -20,6 +20,7 @@ export class MushroomBattleScene extends WorldScene {
   this.cardPreview=ui.sessionMode==='developer'&&this.entry===COMBAT_CARD_PREVIEW
    ?attachCombatCardPreview(this,()=>Date.now(),gameState.selectedCardSlots):null;
   const cardOptions={
+   peckClosesHand:!this.cardPreview,
    targets:()=>[{...this.battle.enemy,id:'grumpy-mushroom',kind:'enemy'}],
    solids:()=>this.geometry.solids,
    hit:(_target,damage)=>{if(damage>0)this.battle.damageEnemy(damage);},

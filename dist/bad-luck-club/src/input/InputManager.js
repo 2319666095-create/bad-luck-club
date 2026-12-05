@@ -8,13 +8,17 @@ export function radialStick(x=0,y=0,deadZone=DEAD_ZONE){
  const length=Math.hypot(x,y);if(length<=deadZone)return {x:0,y:0};
  const scale=Math.min(1,(length-deadZone)/(1-deadZone))/length;return {x:x*scale,y:y*scale};
 }
+function inputCode(event){
+ if((!event.code||event.code==='Unidentified')&&event.key==='Shift'&&event.location===2)return 'ShiftRight';
+ return event.code;
+}
 export class InputManager {
  constructor(host=globalThis.window,source=()=>globalThis.navigator?.getGamepads?.()??[],{deadZone=DEAD_ZONE,storage}={}){
   this.routing=new PlayerAssignments();this.captureUI=false;this.calibration=new StickCalibration(storage);this.currentPads=[];
   this.deadZone=validDeadZone(deadZone);this.diagnostics=[];
   this.host=host;this.source=source;this.suppressed=new Set();this.captureDialogue=false;this.held=new Set();this.pressed=new Set();this.assignments=[null,null];this.remembered=new Map();this.previousButtons=new Map();this.devices=[];
-  this.onDown=e=>{if(e.target?.matches?.('input, select, textarea'))return;if(e.target?.matches?.('button')&&['Enter','Space'].includes(e.code)&&!this.captureDialogue&&!this.captureUI){this.held.add(e.code);return;}if((this.captureUI||this.captureDialogue)&&['Enter','Space'].includes(e.code))e.preventDefault();if(e.target?.id==='game'&&(e.ctrlKey||e.code==='ControlRight'||e.code==='ShiftRight'))e.preventDefault();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter','Backspace'].includes(e.code))e.preventDefault();if(this.suppressed.has(e.code))return;if(!this.held.has(e.code))this.pressed.add(e.code);this.held.add(e.code);};
-  this.onUp=e=>{this.held.delete(e.code);this.suppressed.delete(e.code);};this.onBlur=()=>this.clear();
+  this.onDown=e=>{const code=inputCode(e);if(e.target?.matches?.('input, select, textarea'))return;if(e.target?.matches?.('button')&&['Enter','Space'].includes(code)&&!this.captureDialogue&&!this.captureUI){this.held.add(code);return;}if((this.captureUI||this.captureDialogue)&&['Enter','Space'].includes(code))e.preventDefault();if(e.target?.id==='game'&&(e.ctrlKey||code==='ControlRight'||code==='ShiftRight'))e.preventDefault();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter','Backspace'].includes(code))e.preventDefault();if(this.suppressed.has(code))return;if(!this.held.has(code))this.pressed.add(code);this.held.add(code);};
+  this.onUp=e=>{const code=inputCode(e);this.held.delete(code);this.suppressed.delete(code);};this.onBlur=()=>this.clear();
   host?.addEventListener('keydown',this.onDown);host?.addEventListener('keyup',this.onUp);host?.addEventListener('blur',this.onBlur);
  }
  calibrate(player,reset=false){

@@ -6,7 +6,7 @@ export function visibleSegment(a,b,solids,radius=0){
 }
 export function nearestTarget(origin,targets,solids,range){return targets.filter(t=>t.valid!==false&&(t.kind==='enemy'||t.kind==='environment')&&(t.hp===undefined||t.hp>0)&&length(origin,t)<=range&&visibleSegment(origin,t,solids.filter(s=>s.id!==t.id))).sort((a,b)=>length(origin,a)-length(origin,b))[0]??null;}
 export class CardSystem {
- constructor(state,players,{targets=()=>[],solids=()=>[],now=()=>Date.now(),hit=()=>{},slots=i=>activeCardSlots(state,i),visualOnly=false}={}){Object.assign(this,{state,players,targets,solids,now,hit,slots,visualOnly});this.fans=(state.selectedCardSlots??=[0,0]).map(index=>({open:false,index,latch:false}));this.projectiles=[];this.clouds=[];this.messages=[null,null];}
+ constructor(state,players,{targets=()=>[],solids=()=>[],now=()=>Date.now(),hit=()=>{},slots=i=>activeCardSlots(state,i),visualOnly=false,peckClosesHand=false}={}){Object.assign(this,{state,players,targets,solids,now,hit,slots,visualOnly,peckClosesHand});this.fans=(state.selectedCardSlots??=[0,0]).map(index=>({open:false,index,latch:false}));this.projectiles=[];this.clouds=[];this.messages=[null,null];}
  close(){this.fans.forEach(f=>{f.open=false;f.latch=false;});}
  cast(i,copy){const def=CARDS[copy?.cardId],time=this.now();if(this.visualOnly||!def||copy.owner!==i||copy.readyAt>time)return false;
   const p=this.players[i],target=nearestTarget(p,this.targets(),this.solids(),def.effect.range);
@@ -21,6 +21,11 @@ export class CardSystem {
   if(!allowFocus[i]||c.connected===false){f.open=false;return c;}
   if(c.cardFan){f.open=!f.open;f.latch=f.open&&Math.hypot(c.navX??c.x??0,c.navY??c.y??0)>=.3;}
   if(!f.open)return c;
+  if(this.peckClosesHand&&c.peck){
+   f.open=false;
+   f.latch=false;
+   return {...c,interact:false,interactHeld:false};
+  }
   const x=c.navX??c.x??0,y=c.navY??c.y??0,axis=Math.abs(x)>=Math.abs(y)?x:y;
   if(Math.hypot(x,y)<.3)f.latch=false;
   else if(Math.abs(axis)>.6&&!f.latch){
