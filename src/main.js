@@ -19,7 +19,7 @@ import Phaser from 'phaser';
 
 
 import { ForestScene } from './scenes/ForestScene.js';
-import { WorldScene } from './scenes/WorldScene.js?v=w12d';
+import { WorldScene } from './scenes/WorldScene.js?v=w12d-fit';
 import { MAPS, validateMaps } from './world/maps.js';
 import { gameState, input, ui } from './runtime.js';
 async function boot(){
