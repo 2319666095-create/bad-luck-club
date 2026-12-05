@@ -20,6 +20,8 @@ export function renderPlayerLuck(meter, player, battleBird) {
   meter.setAttribute('aria-valuemin', '0');
   meter.setAttribute('aria-valuemax', String(SEGMENTS));
   meter.setAttribute('aria-valuenow', String(value));
+  const readout = meter.parentElement?.querySelector('output');
+  if (readout) readout.value = `${value}/${SEGMENTS}`;
   Array.from(meter.children).forEach((segment, index) => {
     const fill = Math.min(1, Math.max(0, value - index));
     segment.style.setProperty('--segment-fill', `${fill * 100}%`);

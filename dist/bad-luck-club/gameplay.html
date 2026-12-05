@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#202830"><meta name="description" content="Bad Luck Club: an illustrated adventure for two local players."><title>Bad Luck Club — Moss Scene Completion</title><link rel="stylesheet" href="/bad-luck-club/src/style.css"><link rel="stylesheet" href="/bad-luck-club/src/ui/theme.css"><link rel="stylesheet" href="/bad-luck-club/src/ui/a2-player-hud.css"><script type="importmap">{"imports":{"phaser":"/bad-luck-club/phaser-wrapper.js"}}</script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#202830"><meta name="description" content="Bad Luck Club: an illustrated adventure for two local players."><title>Bad Luck Club — Moss Scene Completion</title><link rel="stylesheet" href="/bad-luck-club/src/style.css"><link rel="stylesheet" href="/bad-luck-club/src/ui/theme.css"><link rel="stylesheet" href="/bad-luck-club/src/ui/a2-player-hud.css?v=int03br1"><script type="importmap">{"imports":{"phaser":"/bad-luck-club/phaser-wrapper.js"}}</script></head>
 <body>
 <div id="game" tabindex="-1" aria-label="Bad Luck Club game. Player 1 WASD and E. Player 2 arrows and Enter."></div>
 <div id="hud">
@@ -11,23 +11,25 @@
   <div class="a2-player-hud">
    <section class="a2-player" aria-label="Pip">
     <svg class="a2-head" role="img" aria-label="Pip portrait" viewBox="-13 -12 476 486">
-     <image href="./src/ui/a2/Pip_OP04_05.png" width="746" height="799"/>
+     <defs><clipPath id="a2-bust-1"><path d="M-20 -20H475V350L441 354 408 365 383 380 357 410Q306 440 255 438L216 435 177 424 136 416 95 399 59 389 26 376-20 364Z"/></clipPath></defs>
+     <image clip-path="url(#a2-bust-1)" href="./src/ui/a2/Pip_OP04_05.png" width="746" height="799"/>
     </svg>
     <div class="a2-vitals">
      <b class="a2-name">Pip</b><span id="p1-input"></span>
      <div class="a2-hp-row"><span aria-hidden="true">HP</span><div class="a2-hp-bar" id="p1-health" role="meter"><i aria-hidden="true"></i></div></div>
-     <div class="a2-luck-row"><span aria-hidden="true">Luck</span><div class="a2-luck-meter" id="p1-misfortune" role="meter"></div></div>
+     <div class="a2-luck-row"><div class="a2-luck-caption" aria-hidden="true"><span>Bad Luck</span><output>0/15</output></div><div class="a2-luck-meter" id="p1-misfortune" role="meter"></div></div>
      <img class="a2-raincloud" id="p1-raincloud" src="./src/ui/a2/Icon_Bad_Luck.svg" alt="Personal Raincloud" title="Personal Raincloud" hidden><span id="p1-passives"></span>
     </div>
    </section>
    <section class="a2-player" aria-label="Peb">
     <svg class="a2-head" role="img" aria-label="Peb portrait" viewBox="101 -12 457 486">
-     <image href="./src/ui/a2/Peb_OP04_05.png" width="545" height="838"/>
+     <defs><clipPath id="a2-bust-2"><path d="M90 -20H565V374L527 390 497 405 470 414Q427 449 371 456L338 461 305 453 268 448 236 438 201 432 168 413 130 396 90 377Z"/></clipPath></defs>
+     <image clip-path="url(#a2-bust-2)" href="./src/ui/a2/Peb_OP04_05.png" width="545" height="838"/>
     </svg>
     <div class="a2-vitals">
      <b class="a2-name">Peb</b><span id="p2-input"></span>
      <div class="a2-hp-row"><span aria-hidden="true">HP</span><div class="a2-hp-bar" id="p2-health" role="meter"><i aria-hidden="true"></i></div></div>
-     <div class="a2-luck-row"><span aria-hidden="true">Luck</span><div class="a2-luck-meter" id="p2-misfortune" role="meter"></div></div>
+     <div class="a2-luck-row"><div class="a2-luck-caption" aria-hidden="true"><span>Bad Luck</span><output>0/15</output></div><div class="a2-luck-meter" id="p2-misfortune" role="meter"></div></div>
      <img class="a2-raincloud" id="p2-raincloud" src="./src/ui/a2/Icon_Bad_Luck.svg" alt="Personal Raincloud" title="Personal Raincloud" hidden><span id="p2-passives"></span>
     </div>
    </section>
