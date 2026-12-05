@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {GameState} from '../src/state/GameState.js';
 import {saveLocal,loadLocal} from '../src/state/LocalSave.js';
 import {DRIZZLE_QUEST,drizzleQuestStage,questEntries,completeWaterwayBasin,completeWaterwayGate} from '../src/state/QuestSystem.js';
@@ -16,10 +17,13 @@ import {InputManager} from '../src/input/InputManager.js';
 import {PLAYER_SIZE} from '../src/systems/physics.js';
 const room=NPC_INTERIORS.find(d=>d.id==='drizzle-hut');
 assert(ITEMS[WATERKEEPERS_CHARM].protected&&ITEMS[WATERKEEPERS_CHARM].unique);assert(!CATALOG.some(i=>i.id===WATERKEEPERS_CHARM));
-for(const rain of [false,true]){
+const charm=fs.readFileSync(new URL('../assets/waterkeepers_charm.webp',import.meta.url));
+assert.equal(charm.subarray(0,4).toString(),'RIFF');assert.equal(charm.subarray(8,12).toString(),'WEBP');
+for(const file of ['../ui/GameUI.js','../ui/TravelJournal.js']){const ui=fs.readFileSync(new URL(file,new URL('../src/systems/DrizzleEncounter.js',import.meta.url)),'utf8');assert(ui.includes('/assets/waterkeepers_charm.webp'));}
+for(const [rain,owner] of [[false,0],[true,0],[true,1]]){
  const state=new GameState(),session=new DialogueSession(),storage={value:null,setItem(k,v){this.value=v},getItem(){return this.value}};
  acceptDrizzleInvitation(state);state.quests.activate(DRIZZLE_QUEST);state.quests.flag(DRIZZLE_QUEST,'stage','fill_basin');
- const persist=()=>saveLocal(state,storage),notices=[],next=d=>session.open(d,rain?1:0),owner=rain?1:0,def=()=>drizzleDialogue(state,'inside',m=>notices.push(m),persist,next);
+ const persist=()=>saveLocal(state,storage),notices=[],next=d=>session.open(d,owner),def=()=>drizzleDialogue(state,'inside',m=>notices.push(m),persist,next);
  assert.equal(def().lines.length,2);assert(!completeDrizzleQuest(state,persist));
  if(rain){state.players[owner].combatMisfortune=15;const model=new WaterwayRaincloud(state);for(let i=0;i<75;i++)model.update([{index:owner,x:4520,y:3560}],()=>true,.04);}else assert(completeWaterwayBasin(state));
  assert.equal(drizzleQuestStage(state),'operate_gate');assert.equal(def().lines.length,2);assert(completeWaterwayGate(state));
@@ -39,4 +43,4 @@ for(const rain of [false,true]){
  assert.equal(waterwayVisualState('continue','forest',loaded),'restored');assert.equal(reminderRegistry.resolve(loaded,'woodland',{players:[{x:4520,y:3560},{x:4520,y:3580}]}),null);assert(!completeDrizzleQuest(loaded,persist));
  assert.deepEqual(drizzleDialogue(loaded,'inside').lines.map(l=>l.text),["The water's flowing nicely again. You two did good work.","Come by anytime. There's always room for another cup of tea."]);input.destroy();
 }
-console.log('PASS E7 both solutions, indoor interaction, keyboard dialogue, atomic reward and rollback, uniqueness, repeat and reload');
+console.log('PASS E8 completion across normal, Pip-raincloud and Peb-raincloud paths; charm asset and icon links, atomic reward and reload');
