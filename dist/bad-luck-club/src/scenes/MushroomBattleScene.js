@@ -74,7 +74,7 @@ export class MushroomBattleScene extends WorldScene {
   this.shadows.contact.setPosition(e.x,e.y).setAlpha(Math.max(0,1-hop*4));
   const g=this.feedbackView;g.clear();drawBattleEffects(this.effectsView,this.battle,g);
   this.players.forEach((p,i)=>{if(!this.battle.birds[i].hp)drawStars(g,p.x,p.y-50,time/1000);});
-  if(!this.cardPreview&&!consumed&&!this.transitioning)ui.setStatus(e.phase==='warning'?{hop:'Angry Hop · move away from the ring!',spore:'Spore Puff · keep clear of the clouds.',stomp:'Tantrum Stomp · step outside the ring!'}[e.attack]:e.phase==='recovery'?'Mushroom is recovering · a safe opening to attack.':'Watch the mushroom · dodge, then peck.');
+  if(!this.cardPreview&&!consumed&&!this.transitioning)ui.setStatus(e.phase==='warning'?{hop:'Angry Hop · move away from the ring!',spore:'Spore Puff · keep clear of the clouds.',stomp:'Tantrum Stomp · step outside the ring!'}[e.attack]:e.phase==='recovery'?'Mushroom is recovering · a safe opening to attack.':`Dodge, then peck · Pip [${input.icon(0,'peck')}] · Peb [${input.icon(1,'peck')}]`);
   if(this.battle.outcome&&!this.handledOutcome&&!consumed&&!this.transitioning){
    this.outcomeElapsed=(this.outcomeElapsed??0)+dt;stopPlayers(this.players);
    if(this.outcomeElapsed>=(this.battle.outcome==='won'?.7:1.2)){

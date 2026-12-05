@@ -1,0 +1,81 @@
+#menu.inventory-mode { background: #101a15bd; padding: 0; }
+#menu.inventory-mode .menu-card { display: contents; }
+#menu.inventory-mode .menu-card > .kicker { display: none; }
+#menu.inventory-mode #inventory-view {
+  width: min(96vw, 148vh, 1280px);
+  height: min(92vh, 58vw, 760px);
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0,1fr) auto;
+  padding: min(5.2vh,4vw) min(5.8vh,4.4vw) min(7.5vh,5.2vw);
+  background: url('./a2/Book.svg') center / 100% 100% no-repeat;
+  color: #33251b;
+  font: 600 clamp(15px,1.45vw,22px)/1.17 'A2 Caveat',cursive;
+}
+#menu.inventory-mode #inventory-view :is(p,h2,h3,h4) { color: #38281e; }
+#inventory-view .journal-header, #inventory-view .journal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+}
+#inventory-view .journal-header { grid-row: 1; padding-inline: 2%; }
+#inventory-view .journal-header h2 { margin: 0; font: 600 clamp(24px,3vw,48px)/1 'A2 Caveat',cursive; }
+#inventory-view .journal-wallet { display: flex; align-items: center; gap: .38rem; text-align: right; white-space: nowrap; }
+#inventory-view .journal-wallet img { width: 1.2em; }
+#inventory-view .journal-nav { grid-row: 2; display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; padding-inline: 2%; margin-block: .35em .1em; }
+#inventory-view :is(#journal-tabs,#journal-players,#journal-test) { display: flex; gap: .3rem; align-items: center; flex-wrap: wrap; }
+#inventory-view #journal-test { grid-row: 3; margin: .25em 2%; }
+#inventory-view #journal-test[hidden] { display: none; }
+#inventory-view #journal-test span { font-size: .85em; }
+#inventory-view button {
+  width: auto;
+  padding: .22em .56em;
+  margin: 0;
+  border: 1px solid #765d478f;
+  border-radius: 4px 2px 5px 3px;
+  background: #ded0aa80;
+  color: #37281e;
+  font: inherit;
+}
+#inventory-view button:not(:disabled):is(:hover,[aria-pressed=true]) { background: #4d5440; color: #fff0d1; border-color: #4a4938; }
+#inventory-view button:focus-visible { outline: 2px solid #2e4437; outline-offset: 2px; }
+#inventory-view #journal-tabs button { display: inline-flex; align-items: center; gap: .25em; }
+#inventory-view #journal-tabs img { width: 1.02em; height: 1.02em; }
+#inventory-view #inventory-items {
+  grid-row: 4;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 5%;
+  padding: 0 2%;
+}
+#inventory-view .journal-page { overflow: auto; scrollbar-width: thin; scrollbar-color: #826649 transparent; padding: .4em 4% .5em; }
+#inventory-view .journal-page :is(h3,h4,p) { margin: .18em 0 .42em; font: inherit; }
+#inventory-view .journal-page h3 { font-size: 1.42em; line-height: 1.05; }
+#inventory-view .journal-page h4 { font-size: 1.08em; }
+#inventory-view .journal-page small { font-size: .85em; display: block; color: inherit; }
+#inventory-view #inventory-items img { float: none; width: auto; max-width: 100%; }
+#inventory-view .journal-category { margin: .36em 0 .18em; border-bottom: 1px solid #92705672; }
+#inventory-view .journal-card-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(70px,100%),1fr)); gap: .26em; }
+#inventory-view .journal-card-tile { display: grid; justify-items: center; align-content: start; gap: 1px; padding: .18em; font-size: .87em; line-height: 1.04; }
+#inventory-view #inventory-items .journal-card-tile img { width: min(53px,100%); aspect-ratio: 5/7; object-fit: contain; }
+#inventory-view .journal-card-tile small { margin-top: .18em; }
+#inventory-view .journal-card-detail { display: grid; grid-template-columns: minmax(57px,34%) minmax(0,1fr); gap: .55em; align-items: start; margin-bottom: .33em; }
+#inventory-view #inventory-items .journal-card-detail img { width: min(100%,125px); object-fit: contain; }
+#inventory-view .journal-card-detail button { margin-top: .25em; }
+#inventory-view .journal-equipment { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .25em; margin-bottom: .34em; }
+#inventory-view .journal-equipment button { display: grid; gap: .1em; align-content: start; justify-items: center; min-height: 2.15em; line-height: 1.05; }
+#inventory-view #inventory-items .journal-equipment img { width: 23px; }
+#inventory-view .journal-document { white-space: pre-line; }
+#inventory-view .journal-footer { grid-row: 5; padding: .2em 2% 0; }
+#inventory-view #journal-owner { margin: 0; font: inherit; font-size: .8em; }
+body:has(#menu.inventory-mode) :is(#hud,#toast,#status,#item-notification) { visibility: hidden; }
+@media(max-width: 650px) {
+  #menu.inventory-mode #inventory-view { width: 98vw; height: 84vh; padding: 4vh 6vw; font-size: 15px; }
+  #inventory-view .journal-nav { gap: .24em; }
+  #inventory-view .journal-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #inventory-view .journal-equipment { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

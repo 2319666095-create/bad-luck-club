@@ -1,10 +1,11 @@
+import {BOOK_INVENTORY_PREVIEW} from '../ui/BookInventoryPreview.js';
 import {COMBAT_CARD_PREVIEW} from '../cards/CombatCardPreview.js';
 import {loadLocal,saveLocal} from '../state/LocalSave.js';
 import {saveRouting} from '../state/SaveRouting.js';
 import {MossIntroduction} from '../systems/MossIntroduction.js';
 import {WATERWAY_LAYOUT_ENTRY} from '../world/WaterwayLayoutPreview.js';
 import {isWaterwayVisualEntry} from '../world/WaterwayEnvironment.js';
-export const TEST_DESTINATIONS=[['Registration Clearing','registration','start'],['Forest Entrance','woodland','tutorial'],['Combat Card HUD Test','mushroom-battle',COMBAT_CARD_PREVIEW],['Grumpy Mushroom Clearing','woodland','developerMushroom'],['Crooked Crossroads','woodland','developerCrossroads'],['Moss exterior · replay first encounter','woodland','moss'],['Moss ground floor','moss-ground','forest'],['Moss attic','moss-attic','lift'],['Nib exterior · Route A','woodland','nib'],['Nib’s Shop · Route B','nib-shop','forest']];
+export const TEST_DESTINATIONS=[['Registration Clearing','registration','start'],['Forest Entrance','woodland','tutorial'],['Book Inventory Test','woodland',BOOK_INVENTORY_PREVIEW],['Combat Card HUD Test','mushroom-battle',COMBAT_CARD_PREVIEW],['Grumpy Mushroom Clearing','woodland','developerMushroom'],['Crooked Crossroads','woodland','developerCrossroads'],['Moss exterior · replay first encounter','woodland','moss'],['Moss ground floor','moss-ground','forest'],['Moss attic','moss-attic','lift'],['Nib exterior · Route A','woodland','nib'],['Nib’s Shop · Route B','nib-shop','forest']];
 TEST_DESTINATIONS.push(["Hazel exterior - quest encounter",'woodland','hazel'],["Hazel's Treehouse - interior",'hazel-treehouse','forest']);
 TEST_DESTINATIONS.push(["Drizzle's Hut & Creek - exterior",'woodland','developerDrizzle']);
 TEST_DESTINATIONS.push(['Drizzle Hut - chest art preview','drizzle-hut','developerChestPreview']);
@@ -17,7 +18,7 @@ export function startSession(state,mode,{storage=globalThis.localStorage,destina
  if(mode==='continue'){if(!loadLocal(state,storage))return null;saveRouting.select('normal');return {scene:state.checkpoint?.scene??'registration',entry:state.checkpoint?.entry,mode};}
  state.reset();
  if(mode==='developer'){
-  if(destination[2]===COMBAT_CARD_PREVIEW){
+  if([COMBAT_CARD_PREVIEW,BOOK_INVENTORY_PREVIEW].includes(destination[2])){
    saveRouting.select('developer');
    saveRouting.enabled=false;
    return {scene:destination[1],entry:destination[2],mode};

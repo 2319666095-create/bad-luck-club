@@ -4,6 +4,7 @@ export const instructions = [
   ['Character switching and cooperation', 'Some situations require both birds. The final switching and follow controls are pending.'],
   ['Interaction', 'Approach an interactive character, object or door. Confirm with E on cluster 1, Enter on cluster 2, or A on a standard controller.'],
   ['Inventory', 'Each bird carries personal equipment. Shared resources and key items are handled by the game. The current branch uses I on cluster 1 and O on cluster 2.'],
+  ['Basic attack', 'Pip: Q / J. Peb: the decimal key (.) on the numeric keypad. Controller: X / Square.'],
   ['Card combat', 'Cards provide the main combat actions. Final bindings and card details are pending.'],
   ['Bad Luck system', 'Misfortune can change what happens during the adventure. Final display and rules are pending.'],
   ['Cooperative gameplay', 'Explore together and look for paths or puzzles that need both birds. Final tutorial steps are pending.'],

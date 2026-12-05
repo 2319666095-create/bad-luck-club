@@ -215,6 +215,7 @@ function showSettings() {
   }
   slider('Master Volume', 'master');
   slider('Music Volume', 'music');
+  element('p', 'Peck: Pip Q / J · Peb Numpad . · Controller X / Square', body);
   element('p', 'These volume controls apply to the menu and opening film. Gameplay volume and separate narration and effects channels are pending.', body);
   toggle('Prefer subtitles when available', 'subtitles');
   element('small', 'The approved films have no separate subtitle tracks in this build.', body);

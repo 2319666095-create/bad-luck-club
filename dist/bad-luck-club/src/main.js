@@ -1,3 +1,4 @@
+import {BOOK_INVENTORY_PREVIEW} from './ui/BookInventoryPreview.js';
 import {FORGOTTEN_CAMP} from './world/ForgottenCamp.js';
 import {installRenderInspector} from './ui/RenderInspector.js';
 import {createWoodland} from './world/PlayableWorld.js?v=e442-1';
@@ -31,11 +32,12 @@ const legacy=false; // Startup selection owns entry; URL flags never override no
 const woodland=createWoodland();
 const burrowScenes=mossFloors(startup.mode==='developer'&&query.get('devBurrow')==='1').map(def=>def.id==='moss-ground'?new MossLiftScene(def):new WorldScene(def));
 const opening=startup.scene;
+const bookPreview=startup.mode==='developer'&&startup.entry===BOOK_INVENTORY_PREVIEW;
 document.body.classList.add('production');
 document.body.classList.toggle('debug-tools',query.has('debug'));
 const chapterScenes=developer?[new MossScene(woodland),new RegistrationScene()]:[new RegistrationScene(),new MossScene(woodland)];
 const scenes=[...(!legacy?[...chapterScenes,new WorldScene(FORGOTTEN_CAMP),new MushroomBattleScene(),...burrowScenes,...NPC_INTERIORS.map(def=>new WorldScene(def))]:[]),new ForestScene(),...Object.values(MAPS).filter(d=>d.id!=='forest').map(d=>new WorldScene(d))];
-for(const scene of scenes)if(scene.sys.settings.key===opening)scene.bootEntry=startup.entry;
+for(const scene of scenes)if(scene.sys.settings.key===opening)scene.bootEntry=bookPreview?'developerCrossroads':startup.entry;
 const initial=scenes.findIndex(s=>s.sys.settings.key===opening);if(initial>0)scenes.unshift(...scenes.splice(initial,1));
 // Load local font faces before Phaser creates cached text textures.
 await Promise.all([document.fonts.load('19px "Patrick Hand"'),document.fonts.load('700 24px Kalam')]).catch(()=>{}).then(()=>{
@@ -44,6 +46,10 @@ const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:window.innerWid
 if(startup.mode==='developer'){installRenderInspector(game);document.getElementById('moss-encounter-state').classList.remove('hidden');const reset=document.getElementById('reset-moss');if(!startup.entry?.startsWith('developerWaterway'))reset.classList.remove('hidden');const capture=document.getElementById('capture-scene');capture.classList.remove('hidden');capture.addEventListener('click',()=>{ui.show(null);game.renderer.snapshot(image=>{const a=document.createElement('a');a.download=`bad-luck-club-${game.scene.getScenes(true)[0]?.def?.id??'scene'}.png`;a.href=image.src;a.click();});});reset.addEventListener('click',()=>{const active=game.scene.getScenes(true)[0];if(active?.resetMossEncounter)active.resetMossEncounter();else{new MossIntroduction(gameState).resetForTesting();saveLocal(gameState);ui.show(null);active?.scene.start('woodland',{entry:'moss'});}});}
 ui.onRestart=()=>{const active=game.scene.getScenes(true)[0];ui.dialogue.reset();ui.inventorySignature=null;gameState.reset();saveLocal(gameState);input.clear();active?.scene.start(legacy?'forest':'registration',{entry:'start'});};
 installTitleReturn(game,input);
+if(bookPreview)game.events.once('poststep',()=>{
+ ui.journal.enablePreview();
+ ui.openPanel('inventory');
+});
 window.addEventListener('blur',()=>{input.clear();if(!ui.paused&&game.scene.getScenes(true).length)ui.show('pause');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){input.clear();if(!ui.paused)ui.show('pause');}});
 window.addEventListener('pagehide',()=>{input.clear();});

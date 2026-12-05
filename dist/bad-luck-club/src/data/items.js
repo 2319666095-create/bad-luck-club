@@ -1,6 +1,6 @@
 export const ITEMS={
  drizzle_dry_supplies:{name:'Dry Supplies',protected:true,description:'A small packet of dry provisions set aside in Drizzle’s storage chest for passing travellers. A keepsake with no combat effect for now.'},
- recovered_expedition_journal:{name:'Recovered Expedition Journal',protected:true,description:'Records left by two unknown travelers. Read the journal again at Forgotten Camp.'},
+ recovered_expedition_journal:{name:'Recovered Expedition Journal',protected:true,description:'Records left by two unknown travelers. Read the journal in your Travel Journal or revisit Forgotten Camp.'},
  wayfinders_compass:{name:"Wayfinder's Compass",protected:true,description:'An old compass that responds to forgotten trail markings rather than magnetic north.'},
  rusty_wrench:{name:"Rusty Wrench",protected:true,description:"A worn tool from Moss’s yard. Needed to secure the broken lift."},
  spare_rope:{name:"Spare Rope",protected:true,description:"A sound coil from Moss’s ground-floor storage. Needed for the lift."},

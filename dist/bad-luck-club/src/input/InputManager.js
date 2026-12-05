@@ -17,7 +17,7 @@ export class InputManager {
   this.routing=new PlayerAssignments();this.captureUI=false;this.calibration=new StickCalibration(storage);this.currentPads=[];
   this.deadZone=validDeadZone(deadZone);this.diagnostics=[];
   this.host=host;this.source=source;this.suppressed=new Set();this.captureDialogue=false;this.held=new Set();this.pressed=new Set();this.assignments=[null,null];this.remembered=new Map();this.previousButtons=new Map();this.devices=[];
-  this.onDown=e=>{const code=inputCode(e);if(e.target?.matches?.('input, select, textarea'))return;if(e.target?.matches?.('button')&&['Enter','Space'].includes(code)&&!this.captureDialogue&&!this.captureUI){this.held.add(code);return;}if((this.captureUI||this.captureDialogue)&&['Enter','Space'].includes(code))e.preventDefault();if(e.target?.id==='game'&&(e.ctrlKey||code==='ControlRight'||code==='ShiftRight'))e.preventDefault();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter','Backspace'].includes(code))e.preventDefault();if(this.suppressed.has(code))return;if(!this.held.has(code))this.pressed.add(code);this.held.add(code);};
+  this.onDown=e=>{const code=inputCode(e);if(e.target?.matches?.('input, select, textarea'))return;if(e.target?.matches?.('button')&&['Enter','Space'].includes(code)&&!this.captureDialogue&&!this.captureUI){this.held.add(code);return;}if((this.captureUI||this.captureDialogue)&&['Enter','Space'].includes(code))e.preventDefault();if(e.target?.id==='game'&&(e.ctrlKey||code==='ControlRight'||code==='ShiftRight'||code==='NumpadDecimal'))e.preventDefault();if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter','Backspace'].includes(code))e.preventDefault();if(this.suppressed.has(code))return;if(!this.held.has(code))this.pressed.add(code);this.held.add(code);};
   this.onUp=e=>{const code=inputCode(e);this.held.delete(code);this.suppressed.delete(code);};this.onBlur=()=>this.clear();
   host?.addEventListener('keydown',this.onDown);host?.addEventListener('keyup',this.onUp);host?.addEventListener('blur',this.onBlur);
  }
@@ -45,7 +45,7 @@ export class InputManager {
    this.diagnostics[i]={raw,center,corrected,processed:{...axes},deadZone:this.deadZone,insideDeadZone:Number.isFinite(corrected.x)&&Number.isFinite(corrected.y)&&Math.hypot(corrected.x,corrected.y)<=this.deadZone,source:magnitude?(key?'keyboard':'gamepad'):'idle',gamepad:pad?.index??null};
    const cancel=pressed(key?.cancel??[])||Boolean(edges[1]);
    return {...movement,navX:Number(buttons[15]??false)-Number(buttons[14]??false)||movement.x,navY:Number(buttons[13]??false)-Number(buttons[12]??false)||movement.y,
-    sourceId,moveLabel:key?(cluster?'arrow keys':'WASD'):'left stick',connected:Boolean(key||pad),keyboardCluster:cluster,icons:key?.icons??{confirm:'A',cancel:'B',fan:'RB',inventory:'Y',special:'LB'},
+    sourceId,moveLabel:key?(cluster?'arrow keys':'WASD'):'left stick',connected:Boolean(key||pad),keyboardCluster:cluster,icons:key?.icons??{confirm:'A',cancel:'B',peck:'X / Square',fan:'RB',inventory:'Y',special:'LB'},
     cardCancel:cancel,cardFan:pressed([key?.fan])||Boolean(edges[5]),interactHeld:Boolean(key&&this.held.has(key.confirm))||Boolean(buttons[0]),interact:pressed([key?.confirm])||Boolean(edges[0]),
     peck:pressed(key?.peck??[])||Boolean(edges[2]),routeRotate:pressed(cluster===1?['ShiftRight','ShiftLeft','Slash','KeyL']:key?.peck??[])||Boolean(edges[2]),cancel,flutter:Boolean(edges[1]),dodge:pressed(key?.dodge??[])||Boolean(edges[1]),special:pressed(key?.special??[])||Boolean(edges[4]),
     inventory:pressed([key?.inventory])||Boolean(edges[3])||Boolean(edges[8]),map:pressed([key?.map])||Boolean(edges[12]),pause:pressed(['Escape'])||Boolean(edges[9]),
@@ -58,5 +58,5 @@ export class InputManager {
  }
  setSources(sources){const changed=this.routing.set(sources);if(changed)this.clear(true);return changed;}
  setMode(mode){const changed=this.routing.preset(mode,this.currentPads);if(changed)this.clear(true);return changed;}
- icon(player,action){const source=this.routing.sources[player],key=source?.startsWith('keyboard:')?KEYBOARDS[Number(source.split(':')[1])]:null;return key?.icons[action]??({confirm:'A',cancel:'B',fan:'RB',inventory:'Y',special:'LB'}[action]);}
+ icon(player,action){const source=this.routing.sources[player],key=source?.startsWith('keyboard:')?KEYBOARDS[Number(source.split(':')[1])]:null;return key?.icons[action]??({confirm:'A',cancel:'B',peck:'X / Square',fan:'RB',inventory:'Y',special:'LB'}[action]);}
 }

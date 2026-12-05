@@ -14,7 +14,7 @@ function loadDecoded(state,storage){try{
  state.cardGuide={journalSeen:d.cardGuide?.journalSeen===true,used:[0,1].map(i=>d.cardGuide?.used?.[i]===true)};
  state.sharedCards={};for(const id of Object.keys(CARDS))state.sharedCards[id]=Math.min(99,count(d.sharedCards?.[id]));
  const completed=state.areas.woodland?.mushroom?.completed===true;if(completed){state.sharedCards.poison_mushroom=Math.max(2,state.sharedCards.poison_mushroom??0);state.areas.woodland.mushroom.rewardGranted=true;}
- state.cardCopies=[];ensureCards(state);const used=new Set();for(const c of state.cardCopies){const old=d.cardCopies?.find(v=>v.uid===c.uid&&v.cardId===c.cardId);if(!old)continue;const category=CARDS[c.cardId].category,key=`${old.owner}:${category}:${old.slot}`;
+ state.cardCopies=[];ensureCards(state,Array.isArray(d.cardCopies)?d.cardCopies:[]);const used=new Set();for(const c of state.cardCopies){const old=d.cardCopies?.find(v=>v.uid===c.uid&&v.cardId===c.cardId);if(!old)continue;const category=CARDS[c.cardId].category,key=`${old.owner}:${category}:${old.slot}`;
  if([0,1].includes(old.owner)&&Number.isInteger(old.slot)&&old.slot>=0&&old.slot<CARD_SLOTS[category]&&!used.has(key)){c.owner=old.owner;c.slot=old.slot;used.add(key);}c.readyAt=Number.isFinite(old.readyAt)?Math.min(old.readyAt,Date.now()+CARDS[c.cardId].cooldown*1000):0;}
  state.inventory.counts={};for(const id of Object.keys(ITEMS))if(count(d.items?.[id]))state.inventory.counts[id]=count(d.items[id]);
  state.personalItems=[0,1].map(i=>Object.fromEntries(Object.entries(d.personalItems?.[i]??{}).filter(([id,n])=>/^[a-z_]+$/.test(id)&&count(n)>0)));state.luckyPennies=count(d.luckyPennies);

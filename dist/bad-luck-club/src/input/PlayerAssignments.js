@@ -1,7 +1,7 @@
 // Physical source identifiers are independent of bird identities and saved progress.
 export const KEYBOARDS=[
- {move:['KeyA','KeyD','KeyW','KeyS'],confirm:'KeyE',peck:['KeyQ','KeyJ'],special:['KeyR','KeyK'],dodge:['Space'],cancel:['Space','KeyV','Escape'],fan:'KeyC',inventory:'KeyI',map:'KeyM',label:'Keyboard WASD',icons:{confirm:'E',cancel:'Space',fan:'C',inventory:'I',special:'R / K'}},
- {move:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],confirm:'Enter',peck:['ShiftRight'],special:['ControlRight'],dodge:['Numpad0','Delete'],cancel:['Delete','Backslash','Backspace'],fan:'BracketRight',inventory:'KeyO',map:'KeyN',label:'Keyboard arrows',icons:{confirm:'Enter',cancel:'Delete',fan:']',inventory:'O',special:'Right Ctrl'}}
+ {move:['KeyA','KeyD','KeyW','KeyS'],confirm:'KeyE',peck:['KeyQ','KeyJ'],special:['KeyR','KeyK'],dodge:['Space'],cancel:['Space','KeyV','Escape'],fan:'KeyC',inventory:'KeyI',map:'KeyM',label:'Keyboard WASD',icons:{confirm:'E',cancel:'Space',peck:'Q / J',fan:'C',inventory:'I',special:'R / K'}},
+ {move:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],confirm:'Enter',peck:['NumpadDecimal'],special:['ControlRight'],dodge:['Numpad0','Delete'],cancel:['Delete','Backslash','Backspace'],fan:'BracketRight',inventory:'KeyO',map:'KeyN',label:'Keyboard arrows',icons:{confirm:'Enter',cancel:'Delete',peck:'Numpad .',fan:']',inventory:'O',special:'Right Ctrl'}}
 ];
 export class PlayerAssignments {
  constructor(){this.sources=['keyboard:0','keyboard:1'];this.mode='auto';this.known=new Set();}

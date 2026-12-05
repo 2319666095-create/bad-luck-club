@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580">
+<defs>
+<linearGradient id="p"><stop stop-color="#a78c6a"/><stop offset=".16" stop-color="#c8b291"/><stop offset=".46" stop-color="#c9b596"/><stop offset=".5" stop-color="#9e8163"/><stop offset=".54" stop-color="#bfaa8c"/><stop offset=".86" stop-color="#cbb696"/><stop offset="1" stop-color="#a58b6b"/></linearGradient>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".38" numOctaves="3" seed="7"/><feColorMatrix type="saturate" values="0"/></filter>
+<path id="page" d="M40 35 Q210 15 408 29 Q471 32 500 48 Q553 23 647 26 L953 31 957 86 954 162 960 224 954 300 960 383 955 460 959 530 Q761 524 648 533 Q557 537 500 555 Q443 531 323 530 L41 537 45 469 38 403 44 342 40 256 45 183 39 118Z"/>
+<clipPath id="clip"><use href="#page"/></clipPath>
+</defs>
+<path fill="#37291f" d="M26 24 Q240 5 447 22 L500 40 553 19 Q762 6 974 22 L982 547 Q719 548 506 574 Q402 550 241 551 L23 553Z"/>
+<path fill="#80654e" d="M33 32 Q260 9 458 26 L500 48 557 24 Q771 16 960 30 L971 545 Q728 528 503 563 Q415 541 33 548Z"/>
+<use href="#page" fill="url(#p)"/>
+<rect x="25" y="24" width="950" height="530" clip-path="url(#clip)" filter="url(#grain)" opacity=".17" style="mix-blend-mode:multiply"/>
+<path d="M500 48 Q494 220 500 555" fill="none" stroke="#664b35" opacity=".42" stroke-width="3"/>
+<path d="M492 129 Q503 140 510 128 M492 453 Q502 464 510 452" stroke="#6d533b" stroke-width="3" fill="none"/>
+</svg>
