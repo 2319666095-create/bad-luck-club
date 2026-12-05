@@ -1,5 +1,5 @@
 import {anchorMushroom,mushroomShadows} from '../combat/BattlePresentation.js';
-import {WorldScene} from './WorldScene.js?v=e442-1';
+import {WorldScene} from './WorldScene.js?v=e442d-1';
 import {gameState,input,ui} from '../runtime.js';
 import {stopPlayers} from '../systems/MovementController.js';
 import {overlaps} from '../systems/physics.js';
