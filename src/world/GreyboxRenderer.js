@@ -1,4 +1,4 @@
-import {drawChapterTerrain} from './ChapterTerrain.js';
+import {drawChapterTerrain} from './ChapterTerrain.js?v=w12d3-bg';
 import {captureLayer,RenderLayers} from './RenderLayers.js';
 import {layoutSources,objectOwner} from './RenderOwnership.js';
 import {forestProp} from './ForestProps.js';

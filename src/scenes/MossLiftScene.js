@@ -1,4 +1,4 @@
-import {WorldScene} from './WorldScene.js?v=w12d3';
+import {WorldScene} from './WorldScene.js?v=w12d3-bg';
 import {drawGroundMotor,drawGroundMechanismState} from '../world/MossGroundArt.js';
 import {MossRepair,MOSS_PARTS,REPAIR_STATIONS} from '../systems/MossRepair.js';
 import {ITEMS} from '../data/items.js';

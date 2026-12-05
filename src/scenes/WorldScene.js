@@ -1,4 +1,4 @@
-import {preloadChapterTerrain} from '../world/ChapterTerrain.js?v=w12d3';
+import {preloadChapterTerrain} from '../world/ChapterTerrain.js?v=w12d3-bg';
 import {shopState,NIB_QUEST} from '../systems/NibCatalog.js';
 import {preloadArt,registerArt} from '../art/ArtAssets.js';
 import {promptLabel} from '../ui/Presentation.js?v=e53-1';
@@ -17,7 +17,7 @@ import { TransitionSystem, playersInZone } from '../systems/TransitionSystem.js'
 import { movePlayers, stopPlayers } from '../systems/MovementController.js';
 import { WorldObjects } from '../systems/WorldObjects.js?v=e53-1';
 import { buildRuntimeGeometry } from '../world/geometry.js?v=e442d-1';
-import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRenderer.js?v=w12d3';
+import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRenderer.js?v=w12d3-bg';
 import { gameState, input, ui, inputDiagnostics } from '../runtime.js';
 import { hazelAccepted,waterwayBasinFilled,waterwayGateOpened } from '../state/QuestSystem.js?v=e53-1';
 import {BasinCooperation,BASIN_STATIONS,basinFillingAvailable,isBasinStation} from '../systems/WaterwayBasinCooperation.js?v=e53-1';
