@@ -1,9 +1,9 @@
 // E4.4.2C: registered local terrain overlay and independent visual-only states.
-import {waterwayBasinFilled} from '../state/QuestSystem.js?v=e52-1';
+import {waterwayBasinFilled,waterwayGateOpened} from '../state/QuestSystem.js?v=e53-1';
 export const WATERWAY_PREVIEW_ENTRIES=Object.freeze({developerWaterwayInitial:'initial',developerWaterwayFilled:'filled',developerWaterwayRestored:'restored'});
 export const WATERWAY_PREVIEW_START=Object.freeze([{x:4380,y:3560},{x:4460,y:3560}]);
 export const isWaterwayVisualEntry=entry=>Object.hasOwn(WATERWAY_PREVIEW_ENTRIES,entry);
-export const waterwayVisualState=(mode,entry,state)=>mode==='developer'&&isWaterwayVisualEntry(entry)?WATERWAY_PREVIEW_ENTRIES[entry]:state&&waterwayBasinFilled(state)?'filled':'initial';
+export const waterwayVisualState=(mode,entry,state)=>mode==='developer'&&isWaterwayVisualEntry(entry)?WATERWAY_PREVIEW_ENTRIES[entry]:state&&waterwayGateOpened(state)?'restored':state&&waterwayBasinFilled(state)?'filled':'initial';
 export const WATERWAY_PUDDLE=Object.freeze({x:4020,y:3780});
 export const WATERWAY_MECHANISMS=Object.freeze([
  {id:'e44-intake',x:4040,y:3688,w:154,h:70,approaches:[{x:4100,y:3760}],radius:115},
@@ -79,5 +79,6 @@ export function createBasinFillingVisuals(scene,initialState){
  const layer=(name,depth)=>{const a=WATERWAY_ASSETS[name],v=scene.add.image(a.x,a.y,key(name)).setOrigin(0,0).setDisplaySize(a.w,a.h).setDepth(depth).setVisible(false);scene.renderLayers.track('E5.2 / basin cooperation',v);return v;};
  const basin=initialState==='initial'?layer('basin_water',-849.99):null;
  const upstream=['intake_water','upstream_water','bridge_water','bridge_tail_water','basin_inlet'].map((n,i)=>layer(n,-849.98+i*.01));
- return {update(active,filled){for(const v of upstream)v.setVisible(active&&!filled);basin?.setVisible(filled);}};
+ const downstream=['basin_to_gate','gate_opening','downstream_water','wetland_restored'].map((n,i)=>layer(n,-849.93+i*.01));
+ return {update(active,filled,restored=false){for(const v of upstream)v.setVisible(restored||(active&&!filled));for(const v of downstream)v.setVisible(restored);basin?.setVisible(filled);}};
 }

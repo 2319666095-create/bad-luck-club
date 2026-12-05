@@ -8,6 +8,8 @@ export function drizzleQuestStage(state){const q=state.quests.records[DRIZZLE_QU
 // Shared by normal and future alternative solutions. Only an active fill stage may complete.
 export function waterwayBasinFilled(state){return [DRIZZLE_STAGES.GATE,DRIZZLE_STAGES.RETURN,DRIZZLE_STAGES.COMPLETED].includes(drizzleQuestStage(state));}
 export function completeWaterwayBasin(state){if(drizzleQuestStage(state)!==DRIZZLE_STAGES.FILL)return false;state.quests.flag(DRIZZLE_QUEST,'basinFilled',true);state.quests.flag(DRIZZLE_QUEST,'stage',DRIZZLE_STAGES.GATE);return true;}
+export function waterwayGateOpened(state){return [DRIZZLE_STAGES.RETURN,DRIZZLE_STAGES.COMPLETED].includes(drizzleQuestStage(state));}
+export function completeWaterwayGate(state){if(drizzleQuestStage(state)!==DRIZZLE_STAGES.GATE||!waterwayBasinFilled(state))return false;state.quests.flag(DRIZZLE_QUEST,'gateOpened',true);state.quests.flag(DRIZZLE_QUEST,'stage',DRIZZLE_STAGES.RETURN);return true;}
 export const CAMP_LEAD='hazel_forgotten_camp_lead';
 export const CAMP_ECHOES='forgotten_camp_echoes';
 export const campClueCount=q=>['camp_tent_investigated','camp_crates_investigated','camp_campfire_investigated'].filter(k=>q.flags[k]).length;
