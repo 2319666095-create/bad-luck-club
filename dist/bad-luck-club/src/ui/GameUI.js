@@ -210,12 +210,12 @@ export class GameUI {
   }else if(def.review&&this.mapVisible){c.font='18px "Patrick Hand"';c.textAlign='center';for(const m of def.landmarks){c.fillStyle=UI_THEME.ink;c.fillText(m.title,ox+m.x*scale,oy+m.y*scale);}c.textAlign='start';}
   if(scene.cameraController&&this.mapVisible){const v=scene.cameraController.layout,center=scene.cameraController.center;c.strokeStyle='#302d2970';c.lineWidth=1;c.strokeRect(ox+(center.x-v.width/2)*scale,oy+(center.y-v.height/2)*scale,v.width*scale,v.height*scale);}
   scene.players.forEach((player,index)=>{
-   const px=ox+player.x*scale,py=oy+player.y*scale,radius=this.mapVisible?7:11;
+   const px=ox+player.x*scale,py=oy+player.y*scale,radius=this.mapVisible?7:(index===0?15:12);
    c.beginPath();
    if(index===0){c.moveTo(px,py-radius);c.lineTo(px+radius,py);c.lineTo(px,py+radius);c.lineTo(px-radius,py);c.closePath();}
    else c.arc(px,py,radius,0,Math.PI*2);
-   c.fillStyle=index?'#a7c6e1':'#e9ad73';
-   c.strokeStyle='#292720';c.lineWidth=this.mapVisible?2:4;
+   c.fillStyle=index?'#aad7f0':'#f4b871';
+   c.strokeStyle='#201b18';c.lineWidth=this.mapVisible?2:5;
    c.fill();c.stroke();
   });
  }

@@ -9,11 +9,20 @@
   overflow: visible;
 }
 .compact-map .a2-map-sheet {
+  --map-paper-edge: polygon(3% 4%, 33% 1%, 70% 3%, 96% 0, 100% 25%, 97% 63%, 99% 95%, 70% 100%, 37% 97%, 2% 100%, 0 72%, 3% 44%, 0 20%);
+  background: linear-gradient(153deg, #b69b6e, #6b5940 55%, #8d7352);
+  clip-path: var(--map-paper-edge);
+  isolation: isolate;
+}
+.compact-map .a2-map-sheet::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
   background:
     repeating-linear-gradient(165deg, #f6deb413 0 1px, transparent 1px 5px),
     radial-gradient(ellipse at 43% 44%, #5b4b32 5%, #342e24 77%);
-  clip-path: polygon(3% 4%, 33% 1%, 70% 3%, 96% 0, 100% 25%, 97% 63%, 99% 95%, 70% 100%, 37% 97%, 2% 100%, 0 72%, 3% 44%, 0 20%);
-  isolation: isolate;
+  clip-path: var(--map-paper-edge);
 }
 .compact-map #minimap { border-radius: 0; }
 .a2-map-symbol, .a2-map-north { display: none; }

@@ -1,9 +1,10 @@
 // Installed only after choosing Developer Test. Never saved to either save slot.
 export function installRenderInspector(game){
  const panel=document.createElement('details');panel.id='render-inspector';
- panel.style.cssText='position:fixed;right:12px;top:12px;z-index:10000;max-height:70vh;overflow:auto;background:#f2e8ce;color:#263c32;padding:8px;border:2px solid #354b3b;font:14px sans-serif;max-width:330px';
+ panel.style.cssText='margin:12px 0;padding:8px;border:1px solid #354b3b;font:14px sans-serif';
  const heading=document.createElement('summary');heading.textContent='Render sources (developer)';panel.append(heading);
- const list=document.createElement('div');panel.append(list);document.body.append(panel);
+ const list=document.createElement('div');panel.append(list);const controls=document.getElementById('controls-view');
+ controls.insertBefore(panel,document.getElementById('close-controls'));
  // Keep panel input from entering the gameplay keyboard/pointer handlers.
  for(const type of ['keydown','pointerdown','pointerup'])panel.addEventListener(type,e=>e.stopPropagation());
  let previous=null,signature='';

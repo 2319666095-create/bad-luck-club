@@ -7,6 +7,8 @@
 
 /* A2 Showcase player layout, portrait crops, font and HP colors. */
 .a2-player-hud {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(8px, 1.4vw, 23px);
@@ -14,6 +16,14 @@
   max-width: calc(100vw - 20px);
   color: #f3e5cd;
   pointer-events: none;
+}
+.a2-player-hud::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -4px -7px -5px -5px;
+  background: linear-gradient(164deg, #24382ddd, #222722c2 58%, #252a21b8);
+  clip-path: polygon(1% 7%, 11% 3%, 27% 5%, 51% 0, 70% 3%, 91% 1%, 99% 7%, 100% 37%, 99% 69%, 100% 92%, 89% 97%, 73% 96%, 54% 100%, 36% 97%, 17% 99%, 1% 95%, 0 71%, 1% 36%, 0 17%);
 }
 .a2-player {
   position: relative;
