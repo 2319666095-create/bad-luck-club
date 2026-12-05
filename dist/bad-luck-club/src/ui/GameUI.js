@@ -41,12 +41,19 @@ export class GameUI {
   // Mouse input has no player identity. Dialogue advances only via the owner's bound inputs.
   for(const id of ['restart','restart-end'])click(id,()=>{this.dialogue.reset();this.panelReturn=null;this.show(null);this.onRestart?.();});
  }
- get paused(){return this.mode!==null;}
+ get paused(){return this.mode!==null&&(this.mode!=='dialogue'||this.dialogue.blocking);}
  show(mode){
-  if(!mode&&this.dialogue.active)mode='dialogue';this.mode=mode;this.menuDirection=0;this.menuRepeatAt=0;this.input.clear(true);this.input.captureDialogue=mode==='dialogue';this.input.captureUI=Boolean(mode);
+  const wasPaused=this.paused;
+  if(!mode&&this.dialogue.active)mode='dialogue';
+  this.mode=mode;this.menuDirection=0;this.menuRepeatAt=0;
+  if(wasPaused||this.paused)this.input.clear(true);
+  this.input.captureDialogue=mode==='dialogue';this.input.captureUI=Boolean(mode);
   this.badLuckReminder.render(this);
-  document.getElementById('menu').classList.toggle('hidden',!mode);
-  document.getElementById('menu').classList.toggle('dialogue-mode',mode==='dialogue');
+  const menu=document.getElementById('menu');
+  menu.classList.toggle('hidden',!mode);
+  menu.classList.toggle('dialogue-mode',mode==='dialogue');
+  menu.setAttribute('aria-modal',String(this.paused));
+  document.body.classList.toggle('narrative-active',mode==='dialogue'&&dialogueMode(this.dialogue.definition)==='important');
  document.getElementById('menu').classList.toggle('inventory-mode',mode==='inventory');
   for(const name of ['pause','controls','end','inventory','dialogue','preview','shop'])document.getElementById(`${name}-view`).classList.toggle('hidden',name!==mode);
   if(mode==='inventory'){this.journal.render(true);this.renderJournalOwner();}
@@ -56,22 +63,33 @@ export class GameUI {
  openPanel(mode,owner=0){if(mode==='inventory'&&this.scene?.battle){this.say('The journal is available while exploring.');return;}if(this.mode===mode){if(mode!=='inventory'||owner===this.journalOwner)this.backFromPanel();return;}if(this.mode==='inventory'&&owner!==this.journalOwner)return;if(mode==='inventory'){this.journalOwner=owner;this.journal.setOwner(owner);this.state.cardGuide??={};this.state.cardGuide.journalSeen=true;clearTimeout(this.toastTimer);document.getElementById('toast').classList.add('hidden');saveLocal(this.state);}this.panelReturn=this.mode==='pause'?'pause':this.dialogue.active?'dialogue':null;this.show(mode);}
  backFromPanel(){const target=this.panelReturn;this.panelReturn=null;this.show(target);}
  togglePause(){this.show(this.mode==='pause'?(this.dialogue.active?'dialogue':null):'pause');}
- startDialogue(definition,owner){if(!this.dialogue.open(definition,owner))return false;this.show('dialogue');return true;}
+ startDialogue(definition,owner){
+  if(!definition?.lines?.length)return false;
+  if(this.dialogue.active&&!this.dialogue.blocking)this.dialogue.reset();
+  if(!this.dialogue.open(definition,owner))return false;
+  this.choiceRepeatAt=0;
+  this.dialogueClosesAt=definition.dismissAfter&&this.scene?this.scene.time.now+definition.dismissAfter:0;
+  this.show('dialogue');
+  return true;
+ }
  dialogueHint(){const d=this.dialogue;if(d.definition?.sharedAdvance&&(!d.definition.choices?.length||d.index<d.definition.lines.length-1))return `[${this.input.icon(0,'confirm')}] / [${this.input.icon(1,'confirm')}]`;return `[${this.input.icon(d.owner,'confirm')}]`;}
- renderDialogue(){this.layoutDialogue();const art=document.getElementById('reward-art');const rewardArt=FATE_CARD_ART[this.dialogue.definition?.reward];art.classList.toggle('hidden',!rewardArt);if(rewardArt){art.src=rewardArt.full;art.alt=rewardArt.name;}const choices=document.getElementById('dialogue-choices');choices.replaceChildren(...(this.dialogue.index===this.dialogue.definition?.lines.length-1?this.dialogue.definition?.choices??[]:[]).map((c,i)=>{const row=document.createElement('div');row.textContent=(i===this.dialogue.selection?'▶ ':'   ')+c.label;row.setAttribute('role','option');row.setAttribute('aria-selected',String(i===this.dialogue.selection));return row;}));const line=this.dialogue.line;if(!line)return;setText('dialogue-speaker',line.speaker);setText('dialogue-text',line.text);setText('dialogue-owner',this.dialogueHint());setText('dialogue-progress',`${this.dialogue.index+1} / ${this.dialogue.definition.lines.length}`);setText('dialogue-next',`${this.dialogue.index===this.dialogue.definition.lines.length-1?'Finish':'Continue'} · P${this.dialogue.owner+1}: [${this.input.icon(this.dialogue.owner,'confirm')}]`);setText('dialogue-close',this.dialogue.definition.cancelable===false?'Continue to finish this encounter':`Leave · P${this.dialogue.owner+1}: [${this.input.icon(this.dialogue.owner,'cancel')}]`);}
+ renderDialogue(){const art=document.getElementById('reward-art');const rewardArt=FATE_CARD_ART[this.dialogue.definition?.reward];art.classList.toggle('hidden',!rewardArt);if(rewardArt){art.src=rewardArt.full;art.alt=rewardArt.name;}const choices=document.getElementById('dialogue-choices');choices.replaceChildren(...(this.dialogue.index===this.dialogue.definition?.lines.length-1?this.dialogue.definition?.choices??[]:[]).map((c,i)=>{const row=document.createElement('div');row.textContent=(i===this.dialogue.selection?'▶ ':'   ')+c.label;row.setAttribute('role','option');row.setAttribute('aria-selected',String(i===this.dialogue.selection));return row;}));const line=this.dialogue.line;if(!line)return;
+  const view=document.getElementById('dialogue-view'),mode=dialogueMode(this.dialogue.definition);
+  view.dataset.presentation=mode;
+  renderPortrait(document.getElementById('dialogue-portrait'),mode==='important'?line.speaker:undefined);
+  view.dataset.speaker=line.speaker??'';
+  setText('dialogue-speaker',line.speaker);setText('dialogue-text',line.text);setText('dialogue-owner',this.dialogueHint());setText('dialogue-progress',`${this.dialogue.index+1} / ${this.dialogue.definition.lines.length}`);setText('dialogue-next',`${this.dialogue.index===this.dialogue.definition.lines.length-1?'Finish':'Continue'} · P${this.dialogue.owner+1}: [${this.input.icon(this.dialogue.owner,'confirm')}]`);setText('dialogue-close',this.dialogue.definition.cancelable===false?'Continue to finish this encounter':`Leave · P${this.dialogue.owner+1}: [${this.input.icon(this.dialogue.owner,'cancel')}]`);this.layoutDialogue();}
  layoutDialogue(){
-  const view=document.getElementById('dialogue-view'),definition=this.dialogue.definition;
-  const mode=dialogueMode(definition),bubble=mode==='bubble';view.classList.toggle('speech-bubble',bubble);view.classList.toggle('important-dialogue',mode==='important');renderPortrait(document.getElementById('dialogue-portrait'),this.dialogue.line?.speaker);
-  view.setAttribute('data-speaker',this.dialogue.line?.speaker??'');
-  if(!view.style)return;
-  view.style.left='';view.style.top='';
-  if(bubble){const anchor=dialogueAnchor(this.scene,this.dialogue.line?.speaker)??{x:globalThis.innerWidth/2,y:globalThis.innerHeight/2};
-   const position=bubblePosition(anchor,{width:globalThis.innerWidth,height:globalThis.innerHeight},{width:view.offsetWidth||320,height:view.offsetHeight||190});
-   if(definition?.name==='Mushroom encounter' && globalThis.innerWidth>=1000){
-    position.left=Math.min(globalThis.innerWidth*.66,globalThis.innerWidth-view.offsetWidth-12);
-    position.top=globalThis.innerHeight*.39;
-   }
-   view.style.left=position.left+'px';view.style.top=position.top+'px';}
+  if(this.mode!=='dialogue'||dialogueMode(this.dialogue.definition)!=='bubble')return;
+  const view=document.getElementById('dialogue-view');
+  const viewport={width:globalThis.innerWidth,height:globalThis.innerHeight};
+  const speaker=this.dialogue.line?.speaker;
+  const anchor=dialogueAnchor(this.scene,speaker)??dialogueAnchor(this.scene,this.dialogue.owner===1?'Peb':'Pip')??{x:viewport.width/2,y:viewport.height/2};
+  const others=['Pip','Peb'].filter(name=>name!==speaker).map(name=>dialogueAnchor(this.scene,name)).filter(Boolean);
+  const box=bubblePosition(anchor,viewport,{width:view.offsetWidth,height:view.offsetHeight},others);
+  view.dataset.tail=(box.below?'above':'below')+(box.flip?'-left':'-right');
+  view.style.setProperty('--bubble-x',Math.round(box.left)+'px');
+  view.style.setProperty('--bubble-y',Math.round(box.top)+'px');
  }
  advanceDialogue(owner){
   const hadCampJournal=this.state.inventory.has('recovered_expedition_journal');
@@ -84,19 +102,19 @@ export class GameUI {
  cancelDialogue(owner){if(this.dialogue.cancel(owner))this.show(null);}
  handleResult(result,player){
   if(result.drizzleGreeting){
-   if(this.dialogue.active)return;
+   if(this.dialogue.blocking)return;
    const d=drizzleDialogue(this.state,result.drizzleGreeting,message=>this.notify(message));
    if(d)this.startDialogue(d,player.index);
    return;
   }
-  if(result.campRecordBox){if(this.dialogue.active)return;result=inspectCamp(this.state,'camp-record-box',message=>this.notify(message));}
-  if(result.campInspect){if(this.dialogue.active)return;result=inspectCamp(this.state,result.campInspect,message=>this.notify(message));}
+  if(result.campRecordBox){if(this.dialogue.blocking)return;result=inspectCamp(this.state,'camp-record-box',message=>this.notify(message));}
+  if(result.campInspect){if(this.dialogue.blocking)return;result=inspectCamp(this.state,result.campInspect,message=>this.notify(message));}
   if(result.markerRevealEffect){const p=this.def?.props.find(v=>v.id==='camp-ancient-trail-marker');if(p&&this.scene?.add){const light=this.scene.add.ellipse(p.x,p.y,58,26,0xcbd69a,.28).setDepth(p.y+1);this.scene.tweens.add({targets:light,alpha:0,scaleX:1.35,scaleY:1.35,duration:750,onComplete:()=>light.destroy()});}}
   if(result.hazelRoute!==undefined){this.route.join(result.hazelRoute,player.index);return;}
   if(result.hazelMail!==undefined){this.mail.join(result.hazelMail,player.index);return;}
   const notify=message=>this.notify(message);
   if(result.hazelDoorAttempt){
-   if(this.dialogue.active)return;
+   if(this.dialogue.blocking)return;
    const area=this.state.area('hazel-treehouse');
    if(area.lockedLadderDialogueSeen){this.say('Speak to Hazel before entering.');return;}
    area.lockedLadderDialogueSeen=true;saveLocal(this.state);
@@ -104,7 +122,7 @@ export class GameUI {
    return;
   }
   if(result.hazelGreeting){
-   if(this.dialogue.active)return;
+   if(this.dialogue.blocking)return;
    const d=hazelDialogue(this.state,result.hazelGreeting,notify,definition=>this.startDialogue(definition,player.index),()=>{saveLocal(this.state);this.notify("Hazel's Treehouse unlocked.");});
    if(d)this.startDialogue(d,player.index);
    return;
@@ -116,11 +134,17 @@ export class GameUI {
   }
   if(result.preview){this.show('preview');return;}
   if(result.notification)this.notify(result.notification);
-  if(result.feedback){if(result.target?.source?.type==='npc'&&result.target.source.label==='Drizzle')this.startDialogue({name:'Drizzle',presentation:'important',lines:[result.feedback]},player.index);else this.say(result.feedback);}
+  if(result.feedback){
+   const actor=result.target?.source;
+   const name=actor?.id==='mushroom'?'Mushroom':actor?.label?.split(' · ')[0];
+   if(name&&(actor.type==='npc'||actor.id==='mushroom'))this.startDialogue({name,presentation:'bubble',blocking:false,dismissAfter:6000,lines:[result.feedback]},player.index);
+   else this.say(result.feedback);
+  }
   if(result.dialogue)this.startDialogue(result.dialogue,player.index);
  } toggleMap(value=!this.mapVisible){if(this.def?.battle)return;this.mapVisible=value;document.getElementById('map-panel').classList.remove('hidden');document.getElementById('map-panel').classList.toggle('compact-map',!value);document.getElementById('map-button').setAttribute('aria-pressed',String(value));if(!this.paused)document.getElementById('game').focus({preventScroll:true});}
  async fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else this.say('Fullscreen is not available here. The game already fills the browser window.');}catch{this.say('Fullscreen was blocked by the browser. Open the game in a separate tab and try F again.');}document.getElementById('game').focus({preventScroll:true});}
  setArea(def){
+  if(this.dialogue.active&&!this.dialogue.blocking){this.dialogue.reset();if(this.mode==='dialogue')this.show(null);}
   this.badLuckReminder.clear();
   this.mail.reset();
   this.route.reset();
@@ -155,13 +179,17 @@ export class GameUI {
   if(this.mode==='shop'){if(frame.pause||frame.players[0]?.cancel)this.shop.close();else this.navigateMenu({...frame,players:[frame.players[0]]},time);this.renderState();return true;}
   const wasPaused=this.paused,previousMode=this.mode,devices=JSON.stringify(this.input.devices);
   if(devices!==this.lastDevices){const initialized=Boolean(this.lastDevices);this.lastDevices=devices;document.getElementById('device-list').replaceChildren(...this.input.devices.map(d=>{const e=document.createElement('div');e.textContent=`P${d.player} — ${d.label}`;return e;}));frame.players.forEach((p,i)=>setText(`p${i+1}-input`,p.gamepad===null?(i?'Arrows · Enter interact':'WASD · E interact'):`Pad ${p.gamepad+1} · Stick / A / X`));if(initialized)this.say('Input devices updated. Press H to check assignments.',3500);}
+  scene.dialoguePreview?.render();
   if(frame.pause){if(this.mode==='inventory'){if(frame.players[this.journalOwner]?.pause)this.backFromPanel();}else if(this.mode==='dialogue'){if(frame.players[this.dialogue.owner]?.cancel)this.cancelDialogue(this.dialogue.owner);else this.togglePause();}else this.togglePause();}
   if(frame.controls&&this.mode!=='inventory')this.openPanel('controls');
   if(frame.inventory){const owner=frame.inventoryOwner??0;if(this.mode!=='inventory'||frame.players[this.journalOwner]?.inventory)this.openPanel('inventory',this.mode==='inventory'?this.journalOwner:owner);}
   if(frame.map&&!this.paused&&!scene.battle)this.toggleMap();if(frame.fullscreen)this.fullscreen();
-  if(wasPaused&&this.mode==='dialogue'&&previousMode==='dialogue'&&!frame.pause&&!frame.controls&&!frame.inventory){const owner=this.dialogue.owner;const axis=frame.players[owner]?.navY??frame.players[owner]?.y;const direction=axis>.55?1:axis<-.55?-1:0;if(direction&&time>=(this.choiceRepeatAt??0)&&this.dialogue.select(owner,direction)){this.choiceRepeatAt=time+250;this.renderDialogue();}if(!direction)this.choiceRepeatAt=0;const actor=this.dialogue.definition.sharedAdvance&&(!this.dialogue.definition.choices?.length||this.dialogue.index<this.dialogue.definition.lines.length-1)?frame.players.findIndex(p=>p.interact):frame.players[owner]?.interact?owner:-1;if(actor>=0&&(!this.dialogue.definition.sharedAdvance||time>=(this.confirmAfter??0))){this.confirmAfter=time+160;if(this.dialogue.definition.claimOwnerOnFirstAdvance&&this.dialogue.index===0)this.dialogue.owner=actor;this.advanceDialogue(actor);}else if(frame.players[owner]?.cancel)this.cancelDialogue(owner);}
+  if(this.mode==='dialogue'&&previousMode==='dialogue'&&!frame.pause&&!frame.controls&&!frame.inventory){const owner=this.dialogue.owner;const axis=frame.players[owner]?.navY??frame.players[owner]?.y;const direction=axis>.55?1:axis<-.55?-1:0;if(direction&&time>=(this.choiceRepeatAt??0)&&this.dialogue.select(owner,direction)){this.choiceRepeatAt=time+250;this.renderDialogue();}if(!direction)this.choiceRepeatAt=0;const actor=this.dialogue.definition.sharedAdvance&&(!this.dialogue.definition.choices?.length||this.dialogue.index<this.dialogue.definition.lines.length-1)?frame.players.findIndex(p=>p.interact):frame.players[owner]?.interact?owner:-1;if(actor>=0&&(!this.dialogue.definition.sharedAdvance||time>=(this.confirmAfter??0))){this.confirmAfter=time+160;if(this.dialogue.definition.claimOwnerOnFirstAdvance&&this.dialogue.index===0)this.dialogue.owner=actor;frame.players[actor].interact=false;this.advanceDialogue(actor);}else if(frame.players[owner]?.cancel){frame.players[owner].cancel=false;this.cancelDialogue(owner);}}
   else if(wasPaused&&this.mode&&this.mode!=='dialogue'){if((this.mode==='inventory'?[frame.players[this.journalOwner]]:frame.players).some(p=>p?.cancel)){if(['controls','inventory'].includes(this.mode))this.backFromPanel();else this.show(null);}else this.navigateMenu(frame,time);}
-  if(this.mode==='dialogue'){this.layoutDialogue();setText('dialogue-owner',this.dialogueHint());}if(this.mode==='inventory')this.renderJournalOwner();
+  if(this.mode==='dialogue'){
+   if(!this.dialogue.blocking&&this.dialogueClosesAt&&time>=this.dialogueClosesAt){this.dialogue.reset();this.show(null);}
+   else setText('dialogue-owner',this.dialogueHint());
+  }if(this.mode==='inventory')this.renderJournalOwner();
   this.renderState();if(scene.geometry&&scene.def&&!scene.def.battle&&time-this.mapTime>UI_THEME.mapInterval){this.drawMap(scene);this.mapTime=time;}return wasPaused||this.paused;
  }
  renderJournalOwner(){const owner=this.journalOwner;setText('journal-owner',`${owner?'Peb':'Pip'} controls the Journal · [${this.input.icon(owner,'confirm')}] Confirm · [${this.input.icon(owner,'cancel')}] Back · [${this.input.icon(owner,'inventory')}] Close${this.input.devices[owner]?.connected===false?' · Device disconnected: reconnect it or close with the mouse.':''}`);}

@@ -21,6 +21,7 @@ export class MushroomForestScene extends WorldScene {
   for(const shadow of [cast,contact])this.renderLayers.track('Grumpy Mushroom',shadow);
   const actor=this.add.image(mushroom.x,mushroom.y,'pass-grumpy.webp').setOrigin(.5,1).setDepth(mushroom.y+13);
   anchorMushroom(actor).setScale(height/actor.height);
+  this.dialogueActors.Mushroom.sprite=actor;
   this.renderLayers.track('Grumpy Mushroom',actor);
   if(this.battleReturn?.outcome==='won'){
    this.transitioning=true;
@@ -37,7 +38,7 @@ export class MushroomForestScene extends WorldScene {
   }},owner);
  }
  update(time,delta){
-  super.update(time,delta);if(this.waterwayLayoutOnly||!this.encounter)return;
+  super.update(time,delta);if(this.dialoguePreviewOnly||this.waterwayLayoutOnly||!this.encounter)return;
   if(this.encounterStarted && ui.dialogue.active){
    const mushroom=this.dialogueActors.Mushroom;
    const partyY=(this.players[0].y+this.players[1].y)/2;

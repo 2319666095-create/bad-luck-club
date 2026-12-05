@@ -1,3 +1,4 @@
+import {attachDialoguePreview} from '../ui/DialoguePreview.js';
 import {preloadChapterTerrain} from '../world/ChapterTerrain.js?v=e34a-20261204-2';
 import {shopState,NIB_QUEST} from '../systems/NibCatalog.js';
 import {layoutGeometry} from '../world/MossLayout.js';
@@ -65,6 +66,7 @@ export class WorldScene extends Phaser.Scene {
   document.getElementById('game').focus({preventScroll:true});
   const tutorial=gameState.area('registration').tutorial;
   if(def.id==='woodland'&&tutorial?.showChapterTitle){tutorial.showChapterTitle=false;tutorial.titleSeen=true;ui.say('CHAPTER 1 — THE CROOKED FOREST',6500);}
+  if(this.dialoguePreviewOnly)this.dialoguePreview=attachDialoguePreview(this,ui);
   if(def.developer&&!ui.onboarded){ui.onboarded=true;ui.openPanel('controls');}
  }
  enterDeveloperPreview(){
@@ -84,6 +86,13 @@ export class WorldScene extends Phaser.Scene {
  update(time,delta){
   const dt=Math.min(delta/1000,.04),frame=input.poll();this.inputFrame=frame;const uiConsumed=ui.update(frame,this,time);
   if(uiConsumed||this.transitioning){this.cardSystem?.close();this.renderCards?.();stopPlayers(this.players);inputDiagnostics.update(input,this.players);this.players.forEach(p=>{p.prompt.setVisible(false);p.render(time,false);});this.peckMarker.clear();this.cameraController.update(this.players,dt);return;}
+  if(this.dialoguePreviewOnly){
+   this.worldObjects.beginFrame(this.players);
+   movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);
+   this.players.forEach(p=>{p.render(time,p.moving);p.prompt.setVisible(false);});
+   this.cameraController.update(this.players,dt);
+   return;
+  }
   if(this.waterwayLayoutOnly){this.worldObjects.beginFrame(this.players);movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);this.players.forEach(p=>{p.render(time,p.moving);p.prompt.setVisible(false);});this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);this.cameraController.update(this.players,dt);ui.setStatus(this.waterwayEnvironmentPreview?'E4.4 WATERWAY · '+this.waterwayState.toUpperCase()+' · walk only · no save changes':'E4.2 LAYOUT PREVIEW · walk only · no collisions added · no save changes');return;}
   if(this.campCoop?.moving){this.campCoop.update(dt);stopPlayers(this.players);this.players.forEach(p=>p.render(time,false));this.renderer.updateObjects(this.worldObjects);this.cameraController.update(this.players,dt);ui.setStatus(this.campCoop.status());return;}
   if(this.cardSystem){

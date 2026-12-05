@@ -33,7 +33,7 @@ export class MossScene extends MushroomForestScene {
   const spin=animation?t*9:-.5+Math.sin(clock*3.2)*.22,dx=Math.cos(spin)*13,dy=Math.sin(spin)*13;tool.lineStyle(5,0xb5c1ba);tool.lineBetween(x-dx,y-dy,x+dx,y+dy);tool.lineStyle(3,0x40574d);tool.strokeCircle(x+dx,y+dy,7);tool.fillStyle(0xabc0b4);tool.fillCircle(x-dx,y-dy,4);
  }
  update(time,delta){
-  super.update(time,delta);if(this.waterwayLayoutOnly||!this.mossIntro||(this.transitioning&&!this.mossAnimation))return;
+  super.update(time,delta);if(this.dialoguePreviewOnly||this.waterwayLayoutOnly||!this.mossIntro||(this.transitioning&&!this.mossAnimation))return;
   if(this.mossAnimation&&!ui.paused){const a=this.mossAnimation;a.elapsed+=Math.min(.04,delta/1000);if(!a.clattered&&a.elapsed>.45){a.clattered=true;toolClatter(this);}
    if(a.elapsed>=(a.kind==='slip'?2.8:1.1)){
     const kind=a.kind;this.mossAnimation=null;this.transitioning=false;

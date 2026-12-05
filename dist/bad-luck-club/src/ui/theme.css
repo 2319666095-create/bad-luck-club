@@ -15,7 +15,7 @@ button,kbd{font-family:var(--font-body)}button:focus-visible{outline:3px solid v
 #status,.production #status,#toast,#item-notification{font:400 var(--text-body)/1.25 var(--font-body);background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:3px 7px 2px 5px;box-shadow:2px 3px 0 #302d2930}.production #status{bottom:18px}.production #toast{bottom:65px;max-width:min(600px,90vw)}#item-notification{top:20px;max-width:40vw}#menu.dialogue-mode~#toast{display:none}
 @media(max-width:650px){:root{--hud-width:205px;--portrait-width:70px}.production .inputs{left:10px;top:10px;max-width:51vw}.bird-status{padding:6px;gap:6px}.hud-portrait{width:32px;height:48px;font-size:23px}.feather{width:18px;height:14px}.feather:after{width:13px}.fortune-segment{width:6px;height:7px}.bird-vitals>b{font-size:15px}#map-panel{right:10px;top:10px}#dialogue-view.important-dialogue{width:calc(100vw - 20px);bottom:10px;padding:14px 16px 12px 100px;max-height:65vh}#dialogue-view.important-dialogue .dialogue-portrait{left:12px;top:14px;bottom:14px;font-size:46px}#dialogue-view #dialogue-speaker{font-size:24px}.menu-card{padding:18px}.journal-party{grid-template-columns:1fr}}
 @media(max-height:550px){.bird-status{padding:4px 8px}.hud-portrait{height:40px}.production .inputs{gap:4px}#dialogue-view.important-dialogue{bottom:10px;padding-top:12px;padding-bottom:10px;max-height:75vh}#dialogue-view #dialogue-text{font-size:23px!important}#dialogue-choices{gap:5px;margin-top:8px}#dialogue-choices>div{padding:5px 10px;font-size:20px}#dialogue-view #dialogue-speaker{font-size:23px}}
-body:has(#menu.dialogue-mode:not(.hidden)) #toast,body:has(#menu.dialogue-mode:not(.hidden)) #status{visibility:hidden}
+body.narrative-active #toast,body.narrative-active #status{visibility:hidden}
 
 /* Shared reference-conditioned atlas: the same Moss design is used in world and dialogue. */
 .hud-portrait.has-art{width:52px;height:52px;flex-shrink:0;border:0;border-radius:0;background-color:transparent;background-repeat:no-repeat}
@@ -60,7 +60,7 @@ body:has(#map-panel:not(.compact-map)) #quest-tracker{visibility:hidden}
 @media(max-width:650px){#quest-tracker{right:10px;top:35vh;width:165px;padding:6px 8px;font-size:14px}#quest-tracker summary{font-size:16px}#quest-list p{font-size:13px}}
 #quest-tracker{position:static;box-sizing:border-box;width:100%;max-height:min(200px,30vh);overflow:auto;margin:0;flex-shrink:0;overflow-wrap:anywhere}
 body:has(#map-panel:not(.compact-map)) #quest-tracker{visibility:visible}
-body:has(#menu.dialogue-mode:not(.hidden)) #quest-tracker{max-height:min(100px,15vh)}
+body.narrative-active #quest-tracker{max-height:min(100px,15vh)}
 body:has(#shop-view:not(.hidden)) #menu .menu-card{width:min(860px,94vw);max-height:90vh;overflow:auto}
 #shop-view nav{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#shop-view nav button{width:auto;margin:2px;padding:7px 10px}
 .shop-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}

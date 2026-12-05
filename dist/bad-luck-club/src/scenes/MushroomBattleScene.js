@@ -32,7 +32,7 @@ export class MushroomBattleScene extends WorldScene {
   this.cardSystem=new CardSystem(gameState,this.players,cardOptions);
   this.renderCards=attachCardEffects(this,this.cardSystem);
   this.renderCardHud=attachCombatCardHud(this,this.cardSystem);
-  this.handledOutcome=false;this.dialogueActors={Mushroom:this.battle.enemy};
+  this.handledOutcome=false;this.dialogueActors={Mushroom:{...this.battle.enemy,sprite:this.enemyView}};
   this.resizeArena=()=>{const c=this.cameras.main,w=this.scale.width,h=this.scale.height;
    // Leave room for the existing HUD; keep the entire arena on one screen.
    const zoom=Math.min(w/1120,h/880);c.removeBounds();c.setViewport(0,0,w,h);c.setBackgroundColor(0x233932);c.setZoom(zoom);c.centerOn(560,440);
