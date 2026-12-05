@@ -4,7 +4,8 @@ import {CATALOG,itemChange,useItem} from '../systems/NibCatalog.js';
 import {DRIZZLE_QUEST,DRIZZLE_DESCRIPTION,questEntries} from '../state/QuestSystem.js';
 import {ITEMS} from '../data/items.js';
 import {fortuneMeter} from './FortuneMeter.js';
-import {CARDS,CARD_SLOTS,CARD_ART_URL,ensureCards,equipped,equipCard,unequipCard} from '../cards/CardData.js';
+import {CARDS,CARD_SLOTS,ensureCards,equipped,equipCard,unequipCard} from '../cards/CardData.js';
+import {FATE_CARD_ART} from '../cards/CardArtwork.js';
 import {saveLocal} from '../state/LocalSave.js';
 const names=['Pip','Peb'];
 export class TravelJournal {
@@ -18,7 +19,7 @@ export class TravelJournal {
  const equipment=(owner,parent)=>{for(const category of Object.keys(CARD_SLOTS)){const list=equipped(s,owner,category);el('p',`${category==='active'?'Active':category==='fate'?'Fate Passive':'Exploration Passive'} · ${list.length}/${CARD_SLOTS[category]}`,parent);for(const c of list)button(`${CARDS[c.cardId].name} · Unequip`,()=>unequipCard(s,c.uid),parent);}};
  if(this.tab==='Cards'){
   if(!copies.length)el('p','No cards collected yet.');
-  for(const def of Object.values(CARDS)){const owned=copies.filter(c=>c.cardId===def.id);if(!owned.length)continue;const article=el('article');article.className='journal-card';const img=el('img',null,article);img.src=CARD_ART_URL;img.alt=def.name;el('h3',`${def.name} × ${owned.length}`,article);el('small',def.category==='active'?'Active · Attack Card':def.category,article);el('p',def.description,article);
+  for(const def of Object.values(CARDS)){const owned=copies.filter(c=>c.cardId===def.id);if(!owned.length)continue;const article=el('article');article.className='journal-card';const img=el('img',null,article);img.src=FATE_CARD_ART[def.id].full;img.alt=def.name;el('h3',`${def.name} × ${owned.length}`,article);el('small',def.category==='active'?'Active · Attack Card':def.category,article);el('p',def.description,article);
    for(const c of owned){el('p',`Copy ${c.uid.split(':')[1]} · ${c.owner===null?'Available':names[c.owner]+' · Slot '+(c.slot+1)}`,article);
     if(c.owner!==null)button(`Unequip from ${names[c.owner]}`,()=>unequipCard(s,c.uid),article);
     else for(let i=0;i<2;i++){const slot=Array.from({length:CARD_SLOTS[def.category]},(_,n)=>n).find(n=>!equipped(s,i,def.category).some(v=>v.slot===n));if(slot!==undefined)button(`Equip to ${names[i]}`,()=>equipCard(s,c.uid,i,slot),article);}

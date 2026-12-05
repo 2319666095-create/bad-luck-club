@@ -1,4 +1,5 @@
-import {CARDS,CARD_ART_URL,equipped} from './CardData.js';
+import {CARDS,equipped} from './CardData.js';
+import {FATE_CARD_ART} from './CardArtwork.js';
 import {bubblePosition} from '../ui/DialogueLayout.js';
 export function attachCardPresentation(scene,system){
  const layer=document.createElement('div');layer.className='card-fans';document.body.append(layer);const fans=[0,1].map(()=>{const div=document.createElement('div');div.className='card-fan';layer.append(div);return div;});
@@ -7,7 +8,7 @@ export function attachCardPresentation(scene,system){
   fans.forEach((div,i)=>{const f=system.fans[i],p=system.players[i],cards=equipped(system.state,i),message=system.messages[i];div.replaceChildren();div.hidden=!f.open&&!(message?.until>now);if(div.hidden)return;
    const anchor=camera.matrix.transformPoint(p.x-camera.scrollX,p.y-65-camera.scrollY),pos=bubblePosition(anchor,{width:window.innerWidth,height:window.innerHeight},{width:180,height:130});div.style.left=pos.left+'px';div.style.top=pos.top+'px';
    if(f.open){if(!cards.length){const empty=document.createElement('span');empty.textContent='No active cards equipped';div.append(empty);}
-    cards.forEach((c,index)=>{const def=CARDS[c.cardId],card=document.createElement('div'),image=document.createElement('img'),name=document.createElement('span'),cover=document.createElement('i');card.className='fan-card'+(index===f.index?' selected':'')+(c.readyAt>now?' cooling':'');card.style.transform=`rotate(${cards.length===1?0:index===0?-9:9}deg)`;image.src=CARD_ART_URL;image.alt=def.name;name.textContent=def.name;cover.className='cooldown-cover';cover.style.height=Math.max(0,Math.min(100,(c.readyAt-now)/(def.cooldown*1000)*100))+'%';card.append(image,name,cover);div.append(card);});
+    cards.forEach((c,index)=>{const def=CARDS[c.cardId],card=document.createElement('div'),image=document.createElement('img'),cover=document.createElement('i');card.className='fan-card'+(index===f.index?' selected':'')+(c.readyAt>now?' cooling':'');card.style.transform=`rotate(${cards.length===1?0:index===0?-9:9}deg)`;image.src=FATE_CARD_ART[c.cardId].compact;image.alt=def.name;cover.className='cooldown-cover';cover.style.height=Math.max(0,Math.min(100,(c.readyAt-now)/(def.cooldown*1000)*100))+'%';card.append(image,cover);div.append(card);});
    }if(message?.until>now){const msg=document.createElement('small');msg.textContent=message.text;div.append(msg);}
   });
   g.clear();for(const p of system.projectiles){g.fillStyle(0xdbc3e9);g.fillCircle(p.x,p.y-12,7);g.lineStyle(3,0x9862b4,.6);g.lineBetween(p.x-p.dx*18,p.y-12-p.dy*18,p.x,p.y-12);}

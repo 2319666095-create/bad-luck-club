@@ -1,7 +1,7 @@
+import {FATE_CARD_ART} from './CardArtwork.js';
+
 export const CARD_SLOTS={active:2,exploration:1,fate:1};
-export const CARDS={poison_mushroom:{id:'poison_mushroom',name:'Poison Mushroom',category:'active',kind:'attack_projectile',description:'Throw poisonous spores that damage enemies over time.',artwork:'poison-mushroom',cooldown:1.5,targeting:'nearest_visible',slot:'active',effect:{range:420,speed:420,projectileRadius:7,cloudRadius:58,duration:3,tick:.5,damage:2,igniteDamage:5,igniteDuration:.35,windDistance:85,windScale:1.35}}};
-export const CARD_ART='<svg viewBox="0 0 120 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="60" cy="78" rx="38" ry="8" fill="#71835c"/><path d="M46 45L43 76Q61 85 76 73L70 43" fill="#e3cfaa" stroke="#3d4c40" stroke-width="3"/><path d="M17 48Q19 14 57 10Q91 9 106 46Q65 65 17 48Z" fill="#92629d" stroke="#3d4c40" stroke-width="3"/><ellipse cx="43" cy="31" rx="10" ry="6" fill="#e0b7d8"/><ellipse cx="76" cy="27" rx="8" ry="5" fill="#e0b7d8"/><circle cx="24" cy="69" r="4" fill="#bb8dc8"/><circle cx="96" cy="65" r="5" fill="#bb8dc8"/></svg>';
-export const CARD_ART_URL='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(CARD_ART);
+export const CARDS={poison_mushroom:{id:'poison_mushroom',name:FATE_CARD_ART.poison_mushroom.name,category:'active',kind:'attack_projectile',description:FATE_CARD_ART.poison_mushroom.description,cooldown:1.5,targeting:'nearest_visible',slot:'active',effect:{range:420,speed:420,projectileRadius:7,cloudRadius:58,duration:3,tick:.5,damage:2,igniteDamage:5,igniteDuration:.35,windDistance:85,windScale:1.35}}};
 export function ensureCards(state){
  state.cardCopies??=[];state.luckyPennies??=0;state.personalItems??=[{},{}];
  for(const [id,count] of Object.entries(state.sharedCards??{}))if(CARDS[id])for(let n=state.cardCopies.filter(c=>c.cardId===id).length;n<Math.min(99,count);n++)state.cardCopies.push({uid:`${id}:${n+1}`,cardId:id,level:1,owner:null,slot:null,readyAt:0});
