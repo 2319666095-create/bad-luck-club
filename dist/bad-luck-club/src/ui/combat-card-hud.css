@@ -1,0 +1,107 @@
+.combat-card-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 230ms ease, transform 230ms ease, visibility 0s 230ms;
+}
+.combat-card-hud[data-active="true"] {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+.combat-hand {
+  --width: clamp(40px, 6.1vw, 91px);
+  --step: clamp(16px, 2.5vw, 39px);
+  --accent: #d3a271;
+  position: absolute;
+  width: min(24vw, 350px);
+  min-width: 172px;
+  height: calc(var(--width) * 1.8);
+  left: clamp(15px, 2vw, 36px);
+  bottom: max(1.1vh, 8px);
+}
+.combat-hand + .combat-hand {
+  --accent: #aac0d5;
+  left: auto;
+  right: clamp(15px, 2vw, 36px);
+}
+.combat-card {
+  position: absolute;
+  width: var(--width);
+  aspect-ratio: 5 / 7;
+  left: 50%;
+  bottom: 25px;
+  opacity: .83;
+  transform: translateX(calc(-50% + var(--step) * var(--offset)))
+    translateY(calc(4px * var(--distance))) rotate(calc(12deg * var(--offset))) scale(.86);
+  transform-origin: 50% 85%;
+  transition: transform 235ms cubic-bezier(.22,.65,.3,1), opacity 210ms;
+}
+.combat-card.selected {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-8px) scale(1.13);
+}
+.combat-card img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.combat-card-selection,.combat-card-cooldown { display: none; }
+.combat-card.selected:not([data-empty="true"]) .combat-card-selection { display: block; }
+.combat-card.cooling .combat-card-cooldown { display: block; }
+.combat-card.cooling .combat-card-face { filter: brightness(.68) saturate(.65); }
+.combat-card[data-empty="true"] {
+  background: #886f53;
+  clip-path: polygon(7% 3%,30% 1%,55% 3%,89% 1%,98% 7%,99% 32%,97% 60%,100% 94%,93% 98%,64% 99%,38% 97%,8% 100%,1% 94%,2% 66%,0% 28%);
+}
+.combat-card[data-empty="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: #282622ed;
+  clip-path: inherit;
+}
+.combat-card[data-empty="true"] .combat-card-face { display: none; }
+.combat-card.selected[data-empty="true"] { background: var(--accent); }
+.combat-slot-number,.combat-card-timer { position: absolute; color: #f1dec3; font: 600 14px/1 'A2 Caveat',cursive; }
+.combat-slot-number { right: 12%; top: 11%; text-shadow: 1px 1px 2px #211815; }
+.combat-card[data-empty="true"] .combat-slot-number { inset: 46% 0 auto; text-align: center; color: #c3ae9b; }
+.combat-card-timer { top: 46%; width: 100%; text-align: center; font-size: 16px; text-shadow: 1px 1px 2px #201915; }
+.combat-hand-caption {
+  position: absolute;
+  inset: auto -8px 0;
+  text-align: center;
+  color: #f5e3c6;
+  font: 600 clamp(12px,1.25vw,19px)/1.1 'A2 Caveat',cursive;
+  text-shadow: 0 1px 2px #17130f, 1px 1px #17130f, -1px -1px #17130f;
+}
+.combat-hand.selecting .combat-hand-caption { color: var(--accent); }
+.combat-card-preview {
+  position: fixed;
+  z-index: 5;
+  top: 90px;
+  right: 15px;
+  max-width: min(39vw, 340px);
+  padding: 8px;
+  background: #262b23ef;
+  color: #f1dec3;
+  font: 600 17px/1.15 'A2 Caveat',cursive;
+}
+.combat-card-preview p { margin: 0 0 6px; }
+.combat-card-preview button { width: auto; padding: 4px 8px; margin: 2px; font: inherit; }
+@media (max-width: 550px) {
+  .combat-hand {
+    --width: clamp(30px, 10vw, 54px);
+    --step: clamp(11px, 4vw, 22px);
+    left: 8px;
+    min-width: 0;
+    width: 43vw;
+  }
+  .combat-hand + .combat-hand { right: 8px; }
+  .combat-hand-caption { inset-inline: 0; max-width: 100%; }
+  .combat-card-preview { top: 136px; max-width: 53vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .combat-card-hud,.combat-card { transition: none; }
+}

@@ -1,4 +1,4 @@
-import {CARDS,equipped} from './CardData.js';
+import {CARDS,activeCardSlots,CARD_SLOTS} from './CardData.js';
 import {overlaps,moveBody} from '../systems/physics.js';
 const length=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function visibleSegment(a,b,solids,radius=0){
@@ -6,22 +6,29 @@ export function visibleSegment(a,b,solids,radius=0){
 }
 export function nearestTarget(origin,targets,solids,range){return targets.filter(t=>t.valid!==false&&(t.kind==='enemy'||t.kind==='environment')&&(t.hp===undefined||t.hp>0)&&length(origin,t)<=range&&visibleSegment(origin,t,solids.filter(s=>s.id!==t.id))).sort((a,b)=>length(origin,a)-length(origin,b))[0]??null;}
 export class CardSystem {
- constructor(state,players,{targets=()=>[],solids=()=>[],now=()=>Date.now(),hit=()=>{}}={}){Object.assign(this,{state,players,targets,solids,now,hit});this.fans=[{open:false,index:0,latch:false},{open:false,index:0,latch:false}];this.projectiles=[];this.clouds=[];this.messages=[null,null];}
- close(){this.fans.forEach(f=>f.open=false);}
- cast(i,copy){const def=CARDS[copy?.cardId],time=this.now();if(!def||copy.owner!==i||copy.readyAt>time)return false;
+ constructor(state,players,{targets=()=>[],solids=()=>[],now=()=>Date.now(),hit=()=>{},slots=i=>activeCardSlots(state,i),visualOnly=false}={}){Object.assign(this,{state,players,targets,solids,now,hit,slots,visualOnly});this.fans=(state.selectedCardSlots??=[0,0]).map(index=>({open:false,index,latch:false}));this.projectiles=[];this.clouds=[];this.messages=[null,null];}
+ close(){this.fans.forEach(f=>{f.open=false;f.latch=false;});}
+ cast(i,copy){const def=CARDS[copy?.cardId],time=this.now();if(this.visualOnly||!def||copy.owner!==i||copy.readyAt>time)return false;
   const p=this.players[i],target=nearestTarget(p,this.targets(),this.solids(),def.effect.range);
   if(!target){this.messages[i]={text:'No target',until:time+1000};return false;}
   if(target.kind==='environment'){this.state.cardGuide??={};this.state.cardGuide.used??=[false,false];this.state.cardGuide.used[i]=true;}
   const d=length(p,target)||1;copy.readyAt=time+def.cooldown*1000;
   this.projectiles.push({x:p.x,y:p.y,dx:(target.x-p.x)/d,dy:(target.y-p.y)/d,remaining:def.effect.range,owner:i,cardId:copy.cardId});return true;
  }
- process(commands,alive=[true,true]){return commands.map((command,i)=>{const c={...command},f=this.fans[i],cards=equipped(this.state,i);
+ process(commands,alive=[true,true],allowFocus=[true,true]){return commands.map((command,i)=>{
+  const c={...command},f=this.fans[i];
   if(!alive[i]){f.open=false;return {x:0,y:0};}
-  if(c.cardFan){f.open=!f.open;f.index=Math.min(f.index,Math.max(0,cards.length-1));f.latch=false;}
+  if(!allowFocus[i]||c.connected===false){f.open=false;return c;}
+  if(c.cardFan){f.open=!f.open;f.latch=f.open&&Math.hypot(c.navX??c.x??0,c.navY??c.y??0)>=.3;}
   if(!f.open)return c;
-  if(Math.hypot(c.x??0,c.y??0)<.3)f.latch=false;
-  else if(Math.hypot(c.x??0,c.y??0)>.6&&!f.latch){if(cards.length>1)f.index=(c.x??0)<-.3||(c.y??0)<-.3?0:1;f.latch=true;}
-  if(c.cardCancel||(c.interact&&this.cast(i,cards[f.index])))f.open=false;
+  const x=c.navX??c.x??0,y=c.navY??c.y??0,axis=Math.abs(x)>=Math.abs(y)?x:y;
+  if(Math.hypot(x,y)<.3)f.latch=false;
+  else if(Math.abs(axis)>.6&&!f.latch){
+   f.index=Math.max(0,Math.min(CARD_SLOTS.active-1,f.index+Math.sign(axis)));
+   this.state.selectedCardSlots[i]=f.index;
+   f.latch=true;
+  }
+  if(c.cardCancel||(c.interact&&this.cast(i,this.slots(i)[f.index])))f.open=false;
   return {...c,x:0,y:0,interact:false,interactHeld:false,peck:false,dodge:false,special:false,cancel:false};
  });}
  tick(dt){dt=Math.min(.04,Math.max(0,dt));const solids=this.solids(),targets=this.targets().filter(t=>t.valid!==false&&['enemy','environment'].includes(t.kind));

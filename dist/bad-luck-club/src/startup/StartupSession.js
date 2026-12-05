@@ -1,9 +1,10 @@
+import {COMBAT_CARD_PREVIEW} from '../cards/CombatCardPreview.js';
 import {loadLocal,saveLocal} from '../state/LocalSave.js';
 import {saveRouting} from '../state/SaveRouting.js';
 import {MossIntroduction} from '../systems/MossIntroduction.js';
 import {WATERWAY_LAYOUT_ENTRY} from '../world/WaterwayLayoutPreview.js';
 import {isWaterwayVisualEntry} from '../world/WaterwayEnvironment.js';
-export const TEST_DESTINATIONS=[['Registration Clearing','registration','start'],['Forest Entrance','woodland','tutorial'],['Grumpy Mushroom Clearing','woodland','developerMushroom'],['Crooked Crossroads','woodland','developerCrossroads'],['Moss exterior · replay first encounter','woodland','moss'],['Moss ground floor','moss-ground','forest'],['Moss attic','moss-attic','lift'],['Nib exterior · Route A','woodland','nib'],['Nib’s Shop · Route B','nib-shop','forest']];
+export const TEST_DESTINATIONS=[['Registration Clearing','registration','start'],['Forest Entrance','woodland','tutorial'],['Combat Card HUD Test','mushroom-battle',COMBAT_CARD_PREVIEW],['Grumpy Mushroom Clearing','woodland','developerMushroom'],['Crooked Crossroads','woodland','developerCrossroads'],['Moss exterior · replay first encounter','woodland','moss'],['Moss ground floor','moss-ground','forest'],['Moss attic','moss-attic','lift'],['Nib exterior · Route A','woodland','nib'],['Nib’s Shop · Route B','nib-shop','forest']];
 TEST_DESTINATIONS.push(["Hazel exterior - quest encounter",'woodland','hazel'],["Hazel's Treehouse - interior",'hazel-treehouse','forest']);
 TEST_DESTINATIONS.push(["Drizzle's Hut & Creek - exterior",'woodland','developerDrizzle']);
 TEST_DESTINATIONS.push(['Drizzle Hut - chest art preview','drizzle-hut','developerChestPreview']);
@@ -16,6 +17,11 @@ export function startSession(state,mode,{storage=globalThis.localStorage,destina
  if(mode==='continue'){if(!loadLocal(state,storage))return null;saveRouting.select('normal');return {scene:state.checkpoint?.scene??'registration',entry:state.checkpoint?.entry,mode};}
  state.reset();
  if(mode==='developer'){
+  if(destination[2]===COMBAT_CARD_PREVIEW){
+   saveRouting.select('developer');
+   saveRouting.enabled=false;
+   return {scene:destination[1],entry:destination[2],mode};
+  }
   loadLocal(state,storage);state.checkpoint=null;state.resumePending=false;saveRouting.select('developer');
   if(destination[1]==='woodland'&&destination[2]==='moss')new MossIntroduction(state).resetForTesting();
   if(destination[2]===WATERWAY_LAYOUT_ENTRY||isWaterwayVisualEntry(destination[2]))saveRouting.enabled=false;

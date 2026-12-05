@@ -28,7 +28,7 @@ test('seven artwork records resolve to transparent card PNGs and editable compos
 test('the Mushroom victory grants two copies once, with independent equipment and v1 save restoration',()=>{
  const state=new GameState();
  assert.deepEqual(Object.keys(CARDS),['poison_mushroom']);
- assert.equal(CARD_SLOTS.active,2);
+ assert.equal(CARD_SLOTS.active,6);
  assert.equal(ensureCards(state).length,0);
  const victory={birds:[{hp:4,misfortune:1},{hp:3,misfortune:2}]};
  assert.equal(commitVictory(state,victory),true);
@@ -50,4 +50,57 @@ test('the Mushroom victory grants two copies once, with independent equipment an
  assert.equal(system.cast(0,copy),false);
  for(let i=0;i<35;i++)system.tick(.04);
  assert.deepEqual(hits.slice(0,3),[[0,'impact'],[2,'poison'],[2,'poison']]);
+});
+
+test('legacy loads keep sparse slots and each player can equip slot six independently',()=>{
+ const values=new Map(),storage={setItem:(key,value)=>values.set(key,value),getItem:key=>values.get(key)};
+ const original=new GameState();
+ original.sharedCards.poison_mushroom=2;
+ assert.ok(equipCard(original,'poison_mushroom:1',0,1));
+ assert.ok(equipCard(original,'poison_mushroom:2',1,0));
+ assert.ok(saveLocal(original,storage));
+ const state=new GameState();
+ assert.ok(loadLocal(state,storage));
+ const system=new CardSystem(state,[{},{}]);
+ assert.deepEqual(system.slots(0).map(c=>c?.slot??null),[null,1,null,null,null,null]);
+ assert.deepEqual(system.slots(1).map(c=>c?.slot??null),[0,null,null,null,null,null]);
+ assert.ok(equipCard(state,'poison_mushroom:1',0,5));
+ assert.ok(equipCard(state,'poison_mushroom:2',1,5));
+ assert.equal(equipCard(state,'poison_mushroom:2',1,6),false);
+ assert.ok(saveLocal(state,storage));
+ assert.ok(loadLocal(new GameState(),storage));
+});
+
+test('slot selection is independent, repeat-safe and survives hand and scene closure',()=>{
+ const state=new GameState();
+ const system=new CardSystem(state,[{},{}]);
+ assert.equal(system.process([{cardFan:true,x:1},{x:-1}],undefined,[false,false])[0].x,1);
+ system.process([{cardFan:true},{}]);
+ system.process([{navX:1},{navX:1}]);
+ system.process([{navX:1},{}]);
+ assert.deepEqual(system.fans.map(f=>f.index),[1,0]);
+ system.process([{}, {cardFan:true}]);
+ for(let i=0;i<7;i++){
+  system.process([{navX:1},{navY:i===0?1:0}]);
+  system.process([{},{}]);
+ }
+ assert.deepEqual(system.fans.map(f=>f.index),[5,1]);
+ system.process([{interact:true},{}]);
+ assert.equal(system.projectiles.length,0);
+ assert.equal(system.fans[0].open,true);
+ system.close();
+ assert.deepEqual(new CardSystem(state,[{},{}]).fans.map(f=>f.index),[5,1]);
+});
+
+test('card HUD developer entry is isolated from both save slots',async()=>{
+ const {startSession,TEST_DESTINATIONS}=await import('../src/startup/StartupSession.js');
+ const {saveRouting,NORMAL_SAVE,DEV_SAVE}=await import('../src/state/SaveRouting.js');
+ const values=new Map([[NORMAL_SAVE,'normal fixture'],[DEV_SAVE,'developer fixture']]);
+ const storage={getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)};
+ const state=new GameState();
+ const destination=TEST_DESTINATIONS.find(([name])=>name==='Combat Card HUD Test');
+ assert.equal(startSession(state,'developer',{storage,destination}).scene,'mushroom-battle');
+ assert.equal(ensureCards(state).length,0);
+ saveLocal(state,saveRouting);
+ assert.deepEqual([...values.values()],['normal fixture','developer fixture']);
 });

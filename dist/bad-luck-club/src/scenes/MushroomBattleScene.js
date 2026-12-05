@@ -1,3 +1,7 @@
+import {CardSystem} from '../cards/CardSystem.js';
+import {attachCardEffects} from '../cards/CardEffects.js';
+import {attachCombatCardHud} from '../cards/CombatCardHud.js';
+import {attachCombatCardPreview,COMBAT_CARD_PREVIEW} from '../cards/CombatCardPreview.js';
 import {saveLocal} from '../state/LocalSave.js';
 import {WorldScene} from './WorldScene.js';
 import {MUSHROOM_ARENA} from '../combat/BattleArena.js';
@@ -13,6 +17,20 @@ export class MushroomBattleScene extends WorldScene {
  create(){
   super.create();this.outcomeElapsed=0;this.battle=new MushroomBattle(this.players,this.snapshot?.players??gameState.players,this.geometry.solids);
   this.enemyView=this.add.image(0,0,'pass-grumpy.webp').setOrigin(.5,1);this.shadows=mushroomShadows(this,0,0);this.effectsView=this.add.graphics().setDepth(-400);this.feedbackView=this.add.graphics().setDepth(8500);
+  this.cardPreview=ui.sessionMode==='developer'&&this.entry===COMBAT_CARD_PREVIEW
+   ?attachCombatCardPreview(this,()=>Date.now()):null;
+  const cardOptions={
+   targets:()=>[{...this.battle.enemy,id:'grumpy-mushroom',kind:'enemy'}],
+   solids:()=>this.geometry.solids,
+   hit:(_target,damage)=>{if(damage>0)this.battle.damageEnemy(damage);},
+  };
+  if(this.cardPreview){
+   cardOptions.visualOnly=true;
+   cardOptions.slots=owner=>this.cardPreview.hands[owner];
+  }
+  this.cardSystem=new CardSystem(gameState,this.players,cardOptions);
+  this.renderCards=attachCardEffects(this,this.cardSystem);
+  this.renderCardHud=attachCombatCardHud(this,this.cardSystem);
   this.handledOutcome=false;this.dialogueActors={Mushroom:this.battle.enemy};
   this.resizeArena=()=>{const c=this.cameras.main,w=this.scale.width,h=this.scale.height;
    // Leave room for the existing HUD; keep the entire arena on one screen.
@@ -33,7 +51,18 @@ export class MushroomBattleScene extends WorldScene {
   if(!this.battle)return;
   const frame=input.poll();this.inputFrame=frame;const consumed=ui.update(frame,this,time),dt=Math.min(delta/1000,.04);
   if(consumed||this.transitioning)stopPlayers(this.players);
-  else this.battle.tick(dt,frame.players);
+  else if(!this.battle.outcome){
+   const active=this.cardPreview?.active??true;
+   const commands=active?this.cardSystem.process(frame.players,this.battle.birds.map(bird=>bird.hp>0)):frame.players;
+   if(!active)this.cardSystem.close();
+   if(!this.cardPreview){
+    this.battle.tick(dt,commands);
+    this.cardSystem.tick(dt);
+   }
+  }
+  if(consumed||this.transitioning||this.battle.outcome)this.cardSystem.close();
+  this.renderCards();
+  this.renderCardHud(!this.battle.outcome&&!this.transitioning&&(this.cardPreview?.active??true),frame.players);
   inputDiagnostics.update(input,this.players);
   this.players.forEach((p,i)=>{const b=this.battle.birds[i];p.render(time,p.moving);
    const lunge=b.hp&&b.dodge===0&&b.peck>.27?Math.sin(Math.PI*(.45-b.peck)/.18)*8:0;
