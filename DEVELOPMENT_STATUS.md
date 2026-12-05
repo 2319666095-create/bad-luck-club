@@ -256,3 +256,10 @@ Play the receipt loop and all six maps in a real desktop browser, test two contr
 - Accepted gameplay source `4e5f6df3180e641a95649195264ff37e7d499e06`; deployment `e3092f93c1bb429205626ea9bbb7a247d31b2e6f`; [test URL](https://2319666095-create.github.io/bad-luck-club/?v=e442d).
 - Recovery branch `checkpoint/bramble-puddle-environment-milestone` preserves the documentation-only milestone on shared development. Full source archive: [ZIP](https://github.com/2319666095-create/bad-luck-club/archive/refs/heads/checkpoint/bramble-puddle-environment-milestone.zip).
 - [Milestone handover](docs/BRAMBLE_PUDDLE_ENVIRONMENT_MILESTONE.md) records 12 integrated assets, 117 colliders, updated station coordinates and A/B/C. Earlier E4.4.2D manual approval pending is superseded; interrupted role-swapped automation and local before/after screenshot delivery remain unverified. Next: E5 — Normal Cooperative Waterway Puzzle (not started).
+
+
+## E5.1 — Investigate the Old Waterway (implementation candidate; verification pending)
+
+- Reuses `drizzle_waterway`, `investigate → fill_basin`, existing interaction registry, dialogue ownership and save-on-dialogue-completion. Invisible investigation point (4420,3560), radius 85, between accepted walkable preview positions (4380,3560) and (4460,3560). Both birds must be in range with clear sightlines. Either may initiate; owner advances/cancels. No stage change on cancellation; successful final confirmation changes only the existing quest stage.
+- E4.4.2D geometry, art, dry normal state and mechanism approach metadata preserved. A/B/C and E4.2 marker previews exclude investigation registration. No filling, raincloud, gate, rewards or Hut/chest changes. New regression suite tests acceptance, both owners, cancellation, completion, save/reload and preview exclusion.
+- Execution environment disconnected before regression/runtime verification; candidate must pass tests before shared branch promotion and deployment. E5.2 not started.
