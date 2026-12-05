@@ -26,6 +26,7 @@ import {drizzleInvited,acceptDrizzleInvitation} from '../systems/DrizzleEncounte
 import {compassReaction} from '../systems/HazelDelivery.js';
 import {discoverOverworldCamp} from '../world/ForgottenCamp.js';
 import {campNarrative,CampLogCooperation} from '../systems/CampInvestigation.js';
+import {WaterwayRaincloud,drawRainBasinRing,rainBasinDialogue} from '../systems/WaterwayRaincloud.js?v=e6-1';
 import {PersonalRainclouds} from '../world/PersonalRaincloud.js';
 import {attachRaincloudTestFlower} from '../world/RaincloudTestFlower.js';
 import {attachOfficialRaincloud} from '../world/OfficialRaincloudScene.js';
@@ -47,7 +48,7 @@ export class WorldScene extends Phaser.Scene {
   this.puzzle=def.puzzle?new CooperativeGate(def.puzzle.plates):null;if(this.puzzle)this.puzzle.solved=this.areaState.solved;
   this.crates=(def.crates??[]).map(c=>({...c,...(this.areaState.crates[c.id]??{})}));
   this.worldObjects=new WorldObjects(def,gameState,this.geometry,this.crates,{waterwayInvestigation:!this.waterwayLayoutOnly});this.worldObjects.beginFrame(this.players);this.interactions=this.worldObjects.registry;
-  this.basinCoop=null;this.gateCoop=null;this.basinVisuals=null;this.basinMarker=null;
+  this.basinCoop=null;this.gateCoop=null;this.rainBasin=null;this.rainBasinRing=null;this.basinVisuals=null;this.basinMarker=null;
   if(def.id==='woodland'&&!this.waterwayLayoutOnly){this.basinVisuals=createBasinFillingVisuals(this,'initial');this.basinVisuals.update(false,waterwayBasinFilled(gameState),waterwayGateOpened(gameState));this.basinMarker=this.add.graphics().setDepth(8090);this.basinCoop=new BasinCooperation(gameState,{say:line=>ui.say(line,3500),complete:()=>{this.waterwayState='filled';this.saveSession();}});this.gateCoop=new WaterwayGateCooperation(gameState,{complete:()=>{this.waterwayState='restored';this.basinVisuals.update(false,true,true);this.saveSession();stopPlayers(this.players);this.players.forEach(p=>p.prompt.setVisible(false));ui.startDialogue(waterwayGateDialogue(),0);}});}
   this.waterwayCollisionActive=def.id==='woodland'&&!this.waterwayMarkerPreview;
   if(this.waterwayCollisionActive)this.waterwayCollisionReport={count:verifyWaterwayMovement(this.worldObjects.solids()),movementFrames:0};
@@ -62,6 +63,7 @@ export class WorldScene extends Phaser.Scene {
   if(this.waterwayEnvironmentPreview)ui.say('E4.4 visual preview: '+this.waterwayState.toUpperCase()+' · walk only · no puzzle or save changes',10000);
   if(this.waterwayLayoutOnly){document.getElementById('game').focus({preventScroll:true});return;}
   this.personalRainclouds=new PersonalRainclouds(this,gameState,this.players);
+  if(this.basinCoop){this.rainBasinRing=this.add.graphics().setDepth(8089);this.rainBasin=new WaterwayRaincloud(gameState,{say:line=>ui.say(line,3500),complete:owner=>{this.basinCoop.reset();this.waterwayState='filled';this.basinVisuals.update(false,true,false);this.rainBasinRing.clear();this.saveSession();stopPlayers(this.players);this.players.forEach(p=>p.prompt.setVisible(false));ui.startDialogue(rainBasinDialogue(owner),owner);}});}
   this.raincloudTestFlower=attachRaincloudTestFlower(this,ui);
   this.officialRaincloudTutorial=attachOfficialRaincloud(this,ui,gameState);
   this.hazelWatermark=attachHazelWatermark(this,ui,gameState);
@@ -79,10 +81,13 @@ export class WorldScene extends Phaser.Scene {
   this.previewSession=true;this.add.text(2800,3980,'DEVELOPER PREVIEW RETURN · BOTH BIRDS',{fontSize:'17px',color:'#f3df9b',backgroundColor:'#263529'}).setOrigin(.5).setDepth(8000);ui.show(null);ui.say('DEVELOPER PREVIEW: both birds moved to Crooked Crossroads. Normal gate stays locked; no quest, victory or ability unlocks. M: map. Return south to leave.',12000);
  }
  saveSession(){if(this.chestPreviewOnly||this.waterwayLayoutOnly)return;gameState.savePlayers(this.players);for(const c of this.crates)this.areaState.crates[c.id]={x:c.x,y:c.y};if(this.puzzle)this.areaState.solved=this.puzzle.solved;if(!this.def.battle){gameState.checkpoint={scene:this.def.id,entry:this.entry,positions:this.players.map(p=>({x:p.x,y:p.y}))};saveLocal(gameState);}}
- resetBasinCooperation(){if(!this.basinCoop)return;const wasActive=Boolean(this.basinCoop.status()||this.gateCoop?.status());this.basinCoop.reset();this.gateCoop?.reset();this.basinMarker.clear();this.basinVisuals.update(false,waterwayBasinFilled(gameState),waterwayGateOpened(gameState));if(wasActive)ui.setStatus('');}
+ resetBasinCooperation(){if(!this.basinCoop)return;const wasActive=Boolean(this.basinCoop.status()||this.gateCoop?.status()||this.rainBasin?.status());this.basinCoop.reset();this.gateCoop?.reset();this.rainBasin?.reset();this.rainBasinRing?.clear();this.basinMarker.clear();this.basinVisuals.update(false,waterwayBasinFilled(gameState),waterwayGateOpened(gameState));if(wasActive)ui.setStatus('');}
  updateBasinCooperation(commands,dt){if(!this.basinCoop)return;
   const basin=this.basinCoop,gate=this.gateCoop,gateAvailable=gateOperationAvailable(gameState),coop=gateAvailable?gate:basin,stations=gateAvailable?GATE_STATIONS:BASIN_STATIONS;
   (gateAvailable?basin:gate).reset();coop.update(this.players,commands,p=>this.worldObjects.target(p),dt);
+  // Normal cooperation wins a same-frame tie: its idempotent commit runs first.
+  const active=i=>this.personalRainclouds?.isActive(i)===true;
+  this.rainBasin?.update(this.players,active,dt);if(this.rainBasinRing)drawRainBasinRing(this.rainBasinRing,this.rainBasin,gameState,this.players,active);ui.badLuckReminder?.render(ui);
   this.basinVisuals.update(basin.active,waterwayBasinFilled(gameState),waterwayGateOpened(gameState));const g=this.basinMarker;g.clear();
   if(!basinFillingAvailable(gameState)&&!gateOperationAvailable(gameState))return;
   for(const [i,s] of stations.entries()){if(!this.players.some(p=>Math.hypot(p.x-s.x,p.y-s.y)<160))continue;const held=coop.roles.includes(i),color=held?0x86dcce:0xe6d7a4;g.lineStyle(2,color,.85).strokeEllipse(s.x,s.y,44,24);if(held)g.fillStyle(color,.22).fillEllipse(s.x,s.y,44,24);}
@@ -143,7 +148,7 @@ export class WorldScene extends Phaser.Scene {
   if(!status&&!this.def.mushroomEncounter&&this.def.id==='woodland'&&this.players.some(p=>Math.abs(p.x-2800)<340&&p.y>4000&&p.y<4430))status='Mushroom gate locked · approach Mushroom or gate: P1 E / P2 Enter / A or Cross → Developer Preview';
   if(!status&&this.previewSession)status='DEVELOPER PREVIEW · no progression unlocks · M: forest map';
   if(!status&&this.campCoop?.status())status=this.campCoop.status();
-  if(this.basinCoop?.status())status=this.basinCoop.status();if(this.gateCoop?.status())status=this.gateCoop.status();
+  if(this.basinCoop?.status())status=this.basinCoop.status();if(this.gateCoop?.status())status=this.gateCoop.status();if(this.rainBasin?.status()&&!this.basinCoop?.active)status=this.rainBasin.status();
   ui.setStatus(status);this.campMarker.clear();if(this.campCoop?.enabled())this.campCoop.stations.forEach((p,i)=>{const ready=this.campCoop.ready.includes(i);this.campMarker.lineStyle(3,ready?0xcbe3a0:0xe4d7a3,.8).strokeEllipse(p.x,p.y,32,18);this.campMarker.fillStyle(ready?0xcbe3a0:0xe4d7a3,.14).fillEllipse(p.x,p.y,32,18);});if(portal){this.travel(portal);return;}
   if(this.def.final&&!gameState.completed){this.finalTime=playersInZone(this.players,this.def.final).every(Boolean)?this.finalTime+dt:0;if(this.finalTime>.5){this.saveSession();gameState.completed=true;stopPlayers(this.players);ui.show('end');}}
  }

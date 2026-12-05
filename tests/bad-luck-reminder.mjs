@@ -6,7 +6,7 @@ globalThis.document={createElement:node};
 const tracker=node('aside'),registry=new ReminderRegistry(),reminder=new BadLuckReminder(tracker,registry);
 const state={quests:{records:{test:{status:'active',flags:{stage:true}}}},areas:{},players:[{combatMisfortune:0},{combatMisfortune:0}]};
 const ui={state,sessionMode:'normal',def:{id:'test-room'},scene:{players:[]},paused:false,dialogue:{active:false}};
-assert.equal(reminderRegistry.stages.size,1);
+assert.equal(reminderRegistry.stages.size,2);
 {
  const hazel={status:'active',flags:{mailCompleted:true,mailDiscoverySeen:true}};
  const productionState={quests:{records:{hazel_undelivered_letter:hazel}},players:[{combatMisfortune:0},{combatMisfortune:0}]};
