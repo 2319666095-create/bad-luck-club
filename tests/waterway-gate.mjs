@@ -9,18 +9,30 @@ import {createWoodland} from '../src/world/PlayableWorld.js';
 import {buildRuntimeGeometry} from '../src/world/geometry.js';
 import {PLAYER_SIZE,canOccupy,TETHER} from '../src/systems/physics.js';
 import {movePlayers} from '../src/systems/MovementController.js';
+import {EXPLORATION} from '../src/systems/ExplorationConfig.js';
 import {InputManager} from '../src/input/InputManager.js';
 import {GATE_STATIONS,WaterwayGateCooperation,waterwayGateDialogue,isGateStation} from '../src/systems/WaterwayGateCooperation.js';
-import {waterwayVisualState,waterwayLayers,createBasinFillingVisuals} from '../src/world/WaterwayEnvironment.js';
+import {waterwayVisualState,waterwayLayers,createBasinFillingVisuals,WATERWAY_PREVIEW_START} from '../src/world/WaterwayEnvironment.js';
 import {promptLabel} from '../src/ui/Presentation.js';
 const wood=createWoodland(),map=JSON.parse(fs.readFileSync(new URL('../levels/chapter/woodland.tmj',import.meta.url))),geometry=buildRuntimeGeometry(wood,map);
 const storage={value:null,setItem(k,v){this.value=v},getItem(){return this.value}};
 for(const reverse of [false,true]){
- const state=new GameState(),world=new WorldObjects(wood,state,geometry,[]),players=(reverse?[...GATE_STATIONS].reverse():GATE_STATIONS).map((s,index)=>({...s,...PLAYER_SIZE,index}));
+ const state=new GameState(),world=new WorldObjects(wood,state,geometry,[]),players=(reverse?[...WATERWAY_PREVIEW_START].reverse():WATERWAY_PREVIEW_START).map((s,index)=>({...s,...PLAYER_SIZE,index}));
  const input=new InputManager(null,()=>[]),event=code=>({code,preventDefault(){}}),hold=i=>input.onDown(event(i?'Enter':'KeyE')),release=i=>input.onUp(event(i?'Enter':'KeyE'));
  const session=new DialogueSession();let completions=0;
  const coop=new WaterwayGateCooperation(state,{complete:()=>{completions++;assert.equal(drizzleQuestStage(state),DRIZZLE_STAGES.RETURN);assert(saveLocal(state,storage));assert(session.open(waterwayGateDialogue(),0));}});
  const tick=(n=1)=>{for(let i=0;i<n;i++){const f=input.poll();world.beginFrame(players);movePlayers(players,f.players,.04,world.solids(),TETHER);coop.update(players,f.players,p=>world.target(p),.04);}};
+ // Use real keydown/keyup events and the exact movement controller along the approved geometry.
+ const keys=[{left:'KeyA',right:'KeyD',up:'KeyW',down:'KeyS'},{left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'}];
+ const walk=(i,goal)=>{
+  const body=players[i],other=players[1-i],solids=world.solids(),start=[Math.round(body.x),Math.round(body.y)],end=[goal.x,goal.y].join(','),queue=[start],parents=new Map([[start.join(','),null]]);
+  const allowed=(x,y)=>x>=3480&&x<=5580&&y>=3000&&y<=3900&&Math.abs(x-other.x)<=TETHER.x&&Math.abs(y-other.y)<=TETHER.y&&canOccupy({x,y,...PLAYER_SIZE},[...solids,other]);
+  for(let n=0;n<queue.length&&!parents.has(end);n++){const [x,y]=queue[n];for(const [a,b]of [[x+20,y],[x-20,y],[x,y+20],[x,y-20]]){const k=a+','+b;if(parents.has(k)||!allowed(a,b)||!allowed((a+x)/2,(b+y)/2))continue;parents.set(k,x+','+y);queue.push([a,b]);}}
+  assert(parents.has(end),'route unavailable '+i+' '+end);const steps=[];for(let k=end;parents.get(k)!==null;k=parents.get(k))steps.unshift(k.split(',').map(Number));
+  for(const [x,y]of steps){const dx=x-body.x,dy=y-body.y,axis=Math.abs(dx)>Math.abs(dy)?'x':'y',dist=axis==='x'?dx:dy,code=keys[i][axis==='x'?(dist>0?'right':'left'):(dist>0?'down':'up')];input.onDown(event(code));let rem=Math.abs(dist)/EXPLORATION.speed;
+   while(rem>1e-8){const dt=Math.min(.04,rem);const f=input.poll();world.beginFrame(players);movePlayers(players,f.players,dt,world.solids(),TETHER);rem-=dt;}input.onUp(event(code));assert(Math.hypot(x-body.x,y-body.y)<.1,'live movement did not reach station path');}
+ };
+ const left=reverse?1:0;walk(1-left,GATE_STATIONS[1]);walk(left,GATE_STATIONS[0]);
  world.beginFrame(players);for(const p of players){assert(canOccupy(p,world.solids()));assert(!isGateStation(world.target(p)));}
  assert(!completeWaterwayGate(state));state.quests.activate(DRIZZLE_QUEST);state.quests.flag(DRIZZLE_QUEST,'stage',DRIZZLE_STAGES.FILL);
  assert(!completeWaterwayGate(state));for(const p of players)assert(!isGateStation(world.target(p)));
