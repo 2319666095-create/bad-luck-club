@@ -47,3 +47,36 @@
 .a2-hp-bar i { display: block; height: 100%; background: #c6d58b; }
 .production .inputs .a2-vitals [id$=-misfortune] { margin-top: 3px; }
 .a2-vitals .fortune-segment { flex: 0 1 8px; min-width: 0; }
+
+/* HUD-specific windows into the approved full-resolution OP.04–05 artwork. */
+.a2-player { position: relative; align-items: center; }
+.a2-head {
+  display: block;
+  overflow: hidden;
+  mask-image: linear-gradient(black 82%, transparent 100%);
+  filter: drop-shadow(0 1px 1px #211811a0);
+}
+.a2-name { display: block; margin-bottom: 1px; }
+.a2-hp-row, .a2-luck-row {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2px, .25vw, 4px);
+  font: 600 clamp(10px, .9vw, 14px)/1 'A2 Caveat', cursive;
+}
+.a2-hp-bar i { background: url('./a2/HP_Fill.svg') left center / 100% 100% no-repeat; }
+.production .inputs .a2-vitals .a2-luck-meter {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: clamp(.5px, .1vw, 2px);
+  margin: 0;
+}
+.a2-luck-meter i {
+  height: clamp(5px, .53vw, 9px);
+  background: linear-gradient(90deg, #bd97ca var(--segment-fill, 0%), #493d4e 0);
+  mask: url('./a2/Luck_Segment.svg') center / 100% 100%;
+}
+.a2-raincloud { position: absolute; top: 0; right: 0; width: 17px; height: 17px; }
+@media (max-width: 600px) {
+  .a2-hp-row, .a2-luck-row { grid-template-columns: 1.2rem minmax(0, 1fr); }
+}
