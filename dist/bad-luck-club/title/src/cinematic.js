@@ -24,7 +24,7 @@ export function playCinematic(asset, preferences) {
   const label = element('span', 'Hold E / Enter to Skip', hint);
   const recovery = element('div', undefined, dialog);
   recovery.className = 'film-recovery'; recovery.hidden = true;
-  const message = element('p', 'The opening could not play. Please retry.', recovery);
+  const message = element('p', asset.failureMessage ?? 'The opening could not play. Please retry.', recovery);
   const inputs = new AbortController();
   const held = new Set();
   const skip = new HoldSkip();
@@ -55,7 +55,7 @@ export function playCinematic(asset, preferences) {
       failed = true; video.pause(); held.clear(); skip.reset();
       console.error('[BLC cinematic]', { error: String(error), code: video.error?.code, media: asset.src, time: video.currentTime, readyState: video.readyState });
       recovery.hidden = false; hint.hidden = true;
-      message.textContent = 'The opening could not play. Please retry.';
+      message.textContent = asset.failureMessage ?? 'The opening could not play. Please retry.';
       retry.focus();
     }
     async function start() {
@@ -66,7 +66,7 @@ export function playCinematic(asset, preferences) {
       try { await video.play(); } catch(error) { if (current === attempt) fail(error); }
     }
     const retry = button(recovery, 'Retry Cinematic', start);
-    button(recovery, 'Continue to Game', () => finish('error'));
+    button(recovery, asset.recoveryLabel ?? 'Continue to Game', () => finish('error'));
     video.onplaying = () => {
       if (closed || failed) return;
       lastAdvance = performance.now();

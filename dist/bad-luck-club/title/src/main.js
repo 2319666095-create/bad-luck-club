@@ -21,6 +21,18 @@ const opening = {
   src: new URL('../assets/BLC_Opening_Cinematic_WEB.mp4', import.meta.url).href,
 };
 
+const ending = {
+  title: 'Ending Cinematic',
+  src: new URL('../assets/BLC_Ending_Cinematic_WEB.mp4', import.meta.url).href,
+  failureMessage: 'The ending could not play. Please retry.',
+  recoveryLabel: 'Return to Main Menu',
+};
+
+// The hosted integration preview exposes only the read-only film test.
+// Keep the existing local gate for all developer gameplay destinations.
+const hostedFilmTest = location.hostname === 'bad-luck-club-integration-preview.independentpanel.chatgpt.site'
+  && new URLSearchParams(location.search).get('dev') === '1';
+
 
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
@@ -134,6 +146,25 @@ async function start(mode, { overwrite = false, destination } = {}) {
     button(body, 'Back', closePanel);
   } finally {
     actionPending = false;
+  }
+}
+
+// Future chapter completion may call this after the gameplay session ends.
+// Playback itself never creates a session or writes progress.
+export async function playEndingCinematic() {
+  if (actionPending || !menuAvailable) return;
+  actionPending = true;
+  viewing = true;
+  menuAvailable = false;
+  closePanel();
+  stage.classList.add('menu-departing');
+  void syncMusic();
+  try {
+    return await playCinematic(ending, preferences);
+  } finally {
+    viewing = false;
+    actionPending = false;
+    showMenu();
   }
 }
 
@@ -253,15 +284,16 @@ setInterval(() => {
   previousButtons = pressed;
 }, 85);
 
-if (development) {
+if (development || hostedFilmTest) {
   const developer = document.getElementById('developer-test');
   developer.hidden = false;
   developer.onclick = () => {
     const body = panel('Developer Test', 'wide');
-    element('p', 'Launch the current game scenes using development save routing.', body);
+    if (development) element('p', 'Launch the current game scenes using development save routing.', body);
     const list = element('div', undefined, body);
     list.id = 'developer-list';
-    for (const destination of destinations) {
+    button(list, 'Ending Cinematic Test', playEndingCinematic);
+    for (const destination of development ? destinations : []) {
       button(list, destination[0], () => start('developer', { destination }));
     }
     button(body, 'Back', closePanel);
