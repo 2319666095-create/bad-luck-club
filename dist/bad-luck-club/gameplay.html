@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#202830"><meta name="description" content="Bad Luck Club: an illustrated adventure for two local players."><title>Bad Luck Club — Moss Scene Completion</title><link rel="stylesheet" href="/bad-luck-club/src/style.css"><link rel="stylesheet" href="/bad-luck-club/src/ui/theme.css"><script type="importmap">{"imports":{"phaser":"/bad-luck-club/phaser-wrapper.js"}}</script></head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#202830"><meta name="description" content="Bad Luck Club: an illustrated adventure for two local players."><title>Bad Luck Club — Moss Scene Completion</title><link rel="stylesheet" href="/bad-luck-club/src/style.css"><link rel="stylesheet" href="/bad-luck-club/src/ui/theme.css"><link rel="stylesheet" href="/bad-luck-club/src/ui/a2-player-hud.css"><script type="importmap">{"imports":{"phaser":"/bad-luck-club/phaser-wrapper.js"}}</script></head>
 <body>
 <div id="game" tabindex="-1" aria-label="Bad Luck Club game. Player 1 WASD and E. Player 2 arrows and Enter."></div>
 <div id="hud">
@@ -7,7 +7,30 @@
  <nav class="tools" aria-label="Game tools"><button id="map-button" title="Area map (M)">Map <kbd>M</kbd></button><button id="inventory-button" title="Shared inventory (I)">Inventory <kbd>I</kbd></button><button id="controls-button" title="Controls (H)">Controls <kbd>H</kbd></button><button id="fullscreen-button" title="Fullscreen (F)">Fullscreen <kbd>F</kbd></button><button id="pause-button" title="Pause (Esc)">Pause <kbd>Esc</kbd></button></nav>
  <div id="battle-enemy" hidden><b>Grumpy Mushroom</b><progress id="battle-enemy-health" aria-label="Grumpy Mushroom health"></progress></div>
  <div id="status" role="status"></div>
- <div class="inputs" aria-label="Party status"><article class="bird-status"><div class="hud-portrait" id="p1-portrait"></div><div class="bird-vitals"><b>Pip</b><span id="p1-input"></span><span id="p1-health"></span><span id="p1-misfortune"></span><span id="p1-passives"></span></div></article><article class="bird-status"><div class="hud-portrait" id="p2-portrait"></div><div class="bird-vitals"><b>Peb</b><span id="p2-input"></span><span id="p2-health"></span><span id="p2-misfortune"></span><span id="p2-passives"></span></div></article></div>
+ <div class="inputs" aria-label="Party status">
+  <div class="a2-player-hud">
+   <section class="a2-player" aria-label="Pip">
+    <svg class="a2-head" role="img" aria-label="Pip portrait" viewBox="54 13 136 137">
+     <image href="./src/ui/a2/pip_head.png" width="260" height="250"/>
+    </svg>
+    <div class="a2-vitals">
+     <b class="a2-name">Pip</b><span id="p1-input"></span>
+     <div class="a2-hp-row"><span aria-hidden="true">HP</span><div class="a2-hp-bar" id="p1-health" role="meter"><i aria-hidden="true"></i></div></div>
+     <span id="p1-misfortune"></span><span id="p1-passives"></span>
+    </div>
+   </section>
+   <section class="a2-player" aria-label="Peb">
+    <svg class="a2-head" role="img" aria-label="Peb portrait" viewBox="31 27 132 132">
+     <image href="./src/ui/a2/peb_head.png" width="260" height="250"/>
+    </svg>
+    <div class="a2-vitals">
+     <b class="a2-name">Peb</b><span id="p2-input"></span>
+     <div class="a2-hp-row"><span aria-hidden="true">HP</span><div class="a2-hp-bar" id="p2-health" role="meter"><i aria-hidden="true"></i></div></div>
+     <span id="p2-misfortune"></span><span id="p2-passives"></span>
+    </div>
+   </section>
+  </div>
+ </div>
  <aside id="map-panel" class="hidden"><div class="map-heading"><b id="map-title">Area map</b><button id="close-map" aria-label="Close area map">×</button></div><span id="map-region" hidden></span><canvas id="minimap" width="520" height="460" aria-label="Current area map"></canvas><div id="map-legend"></div><p><span class="map-key">●</span> P1 / P2 &nbsp; <span class="portal-key">□</span> Travel &nbsp; <span class="gate-key">━</span> Closed gate</p></aside>
 </div>
 <div id="item-notification" class="hidden" role="status"></div><div id="toast" role="status" class="hidden"></div>

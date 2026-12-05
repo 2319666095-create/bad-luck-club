@@ -1,0 +1,49 @@
+@font-face {
+  font-family: A2 Caveat;
+  src: url('./a2/Caveat-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* A2 Showcase player layout, portrait crops, font and HP colors. */
+.a2-player-hud {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vw, 23px);
+  width: clamp(228px, 30.4vw, 490px);
+  max-width: calc(100vw - 20px);
+  color: #f3e5cd;
+  pointer-events: none;
+}
+.a2-player {
+  display: grid;
+  grid-template-columns: clamp(32px, 4.3vw, 69px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(4px, .5vw, 8px);
+  min-width: 0;
+  background: radial-gradient(ellipse, #1d1816dc 28%, transparent 75%);
+  text-shadow: 0 1px 4px #211811;
+}
+.a2-head { width: 100%; height: clamp(34px, 4.6vw, 74px); }
+.a2-vitals { min-width: 0; }
+.a2-name { font: 600 clamp(16px, 1.8vw, 29px)/1 'A2 Caveat', cursive; }
+.a2-hp-row {
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, .35vw, 6px);
+  min-height: 14px;
+  font: 600 clamp(10px, .9vw, 14px)/1 'A2 Caveat', cursive;
+}
+.production .inputs .a2-hp-bar {
+  display: block;
+  flex: 1;
+  height: clamp(3px, .44vw, 7px);
+  min-height: 0;
+  margin: 0;
+  background: #574d43;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.a2-hp-bar i { display: block; height: 100%; background: #c6d58b; }
+.production .inputs .a2-vitals [id$=-misfortune] { margin-top: 3px; }
+.a2-vitals .fortune-segment { flex: 0 1 8px; min-width: 0; }

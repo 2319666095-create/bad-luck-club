@@ -1,5 +1,6 @@
 import {CHAPTER_REGIONS,chapterRegionAt} from '../world/ChapterRegions.js';
 import {UI_THEME,dialogueMode,renderPortrait,renderStatus,statusValues} from './Presentation.js';
+import {renderPlayerHealth} from './PlayerHealth.js';
 import {TravelJournal} from './TravelJournal.js';
 import {CARD_ART_URL,CARDS,equipped} from '../cards/CardData.js';
 import {createNibGreeting} from '../systems/NibCatalog.js';
@@ -35,7 +36,6 @@ export class GameUI {
   click('fullscreen-button',()=>this.fullscreen());click('menu-fullscreen',()=>this.fullscreen());click('keep-exploring',()=>this.show(null));
   document.getElementById('map-panel').classList.remove('hidden');
   document.getElementById('map-panel').classList.add('compact-map');
-  for(const [i,name] of ['Pip','Peb'].entries())renderPortrait(document.getElementById(`p${i+1}-portrait`),name);
   // Mouse input has no player identity. Dialogue advances only via the owner's bound inputs.
   for(const id of ['restart','restart-end'])click(id,()=>{this.dialogue.reset();this.panelReturn=null;this.show(null);this.onRestart?.();});
  }
@@ -134,7 +134,7 @@ export class GameUI {
   if(key!==this.questTrackerKey){this.questTrackerKey=key;setText('quest-count',String(entries.filter(q=>q.status==='active').length));const list=document.getElementById('quest-list');list.replaceChildren();if(!entries.length){const empty=document.createElement('p');empty.textContent='No accepted quests yet.';list.append(empty);}for(const q of entries){const item=document.createElement('article');item.className=q.status;const title=document.createElement('strong');title.textContent=(q.status==='completed'?'✓ ':'◆ ')+q.title;const detail=document.createElement('p');detail.textContent=q.detail;item.append(title,detail);list.append(item);}}
   setText('session-save-mode',this.sessionMode==='developer'?'Developer Test — saves are isolated from Continue.':'Normal game — Continue uses this save.');
   if(this.mode==='controls'){const m=this.state.moss;setText('moss-encounter-state',m?`Moss save: first meeting ${m.firstEncounterSeen?'completed':'pending'} · fall ${m.accidentSeen?'seen':'pending'} · repair ${m.repairQuest} · accident ${m.bumpSeen?'already applied':'not applied'}. Both entrances use this same save.`:'Moss: first meeting pending. Both entrances use this same save.');}
-  setText('quest-objective',this.scene?.tutorial?this.scene.tutorial.hint(this.scene.inputFrame?.players):this.scene?.battle?'Dodge the warnings and peck during openings':this.def?.mushroomEncounter?'Follow the northern trail together · Mushroom Gate opens after victory.':this.def?.review?(this.def.id==='registration'?'Learn: move → inspect terminal → approach exit together. Trial Pass and cooperative gate tutorial pending.':'Peck / Fire / Wind locked · tutorial pending. M: map · H: controls.'):receiptObjective(this.state));this.state.players.forEach((p,i)=>{const b=this.scene?.battle?.birds[i];setText(`p${i+1}-passives`,[...equipped(this.state,i,'exploration'),...equipped(this.state,i,'fate')].map(c=>CARDS[c.cardId].name).join(' · '));const {hp,fortune}=statusValues(p,b);renderStatus(document.getElementById(`p${i+1}-health`),hp,5,'feather',`${p.name??(i?'Peb':'Pip')}: ${hp} of 5 feathers${b&&!b.hp?', recovering':''}`);renderStatus(document.getElementById(`p${i+1}-misfortune`),fortune,15,'fortune-segment',`Misfortune: ${fortune} of 15`);});
+  setText('quest-objective',this.scene?.tutorial?this.scene.tutorial.hint(this.scene.inputFrame?.players):this.scene?.battle?'Dodge the warnings and peck during openings':this.def?.mushroomEncounter?'Follow the northern trail together · Mushroom Gate opens after victory.':this.def?.review?(this.def.id==='registration'?'Learn: move → inspect terminal → approach exit together. Trial Pass and cooperative gate tutorial pending.':'Peck / Fire / Wind locked · tutorial pending. M: map · H: controls.'):receiptObjective(this.state));this.state.players.forEach((p,i)=>{const b=this.scene?.battle?.birds[i];setText(`p${i+1}-passives`,[...equipped(this.state,i,'exploration'),...equipped(this.state,i,'fate')].map(c=>CARDS[c.cardId].name).join(' · '));const {fortune}=statusValues(p,b);renderPlayerHealth(document.getElementById(`p${i+1}-health`),p,b);renderStatus(document.getElementById(`p${i+1}-misfortune`),fortune,15,'fortune-segment',`Misfortune: ${fortune} of 15`);});
   if(['woodland','nib-shop'].includes(this.def?.id)){const q=entries.find(q=>q.id==='a_merchants_favor');if(q)setText('quest-objective',q.title+': '+q.detail);}
   const enemy=this.scene?.battle?.enemy,enemyHud=document.getElementById('battle-enemy');
   enemyHud.hidden=!enemy;

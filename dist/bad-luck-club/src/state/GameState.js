@@ -1,10 +1,12 @@
 import { SharedInventory } from './SharedInventory.js';
 import { QuestSystem,CAMP_LEAD } from './QuestSystem.js';
+export const PLAYER_MAX_HP = 5;
+
 export class GameState {
  constructor(){this.reset();}
  reset(){
   this.players=[{id:'pip',name:'PIP',color:0xe5c751,distance:0,interactions:0,misfortune:25},{id:'peb',name:'PEB',color:0x72b5d9,distance:0,interactions:0,misfortune:25}];
-  this.players.forEach(p=>{p.hp=5;p.combatMisfortune=0;});this.sharedCards={};this.moss=null;this.cardGuide={};this.cardCopies=[];this.personalItems=[{},{}];this.luckyPennies=0;this.checkpoint=null;this.resumePending=false;
+  this.players.forEach(p=>{p.hp=PLAYER_MAX_HP;p.combatMisfortune=0;});this.sharedCards={};this.moss=null;this.cardGuide={};this.cardCopies=[];this.personalItems=[{},{}];this.luckyPennies=0;this.checkpoint=null;this.resumePending=false;
   this.inventory=new SharedInventory();this.quests=new QuestSystem();this.visited=new Set();this.areas={};this.current='forest';this.completed=false;
  }
  area(id){return this.areas[id]??(this.areas[id]={solved:false,crates:{},objects:{}});}
