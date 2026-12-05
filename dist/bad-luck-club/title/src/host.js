@@ -14,7 +14,7 @@ export const hasValidSave = () => {
 };
 
 // Each game session owns an isolated document and all its Phaser and DOM listeners.
-export function createGameHost(onReturn) {
+export function createGameHost(onReturn, onAudio = () => {}) {
   let active = null;
 
   function remove() {
@@ -62,6 +62,9 @@ export function createGameHost(onReturn) {
             clearTimeout(timer);
             frame.contentWindow.focus();
             resolve();
+            break;
+          case 'blc:audio':
+            if (launchSent) onAudio(event.data);
             break;
           case 'blc:return':
             clearTimeout(timer);

@@ -19,7 +19,7 @@ export class PersonalRainclouds {
    const i=bird.index;
    if(!this.isActive(i)){this.remove(i);continue;}
    let g=this.views.get(i);
-   if(!g){g=this.scene.add.graphics().setDepth(8050);this.views.set(i,g);}
+   if(!g){g=this.scene.add.graphics().setDepth(8050);this.views.set(i,g);if(time>0)this.scene.audioCue?.('badLuck');}
    const sprite=bird.sprite,prompt=bird.prompt;
    const head=(sprite?.y??bird.y)-((sprite?.displayHeight??70)*(sprite?.originY??1));
    const promptTop=prompt?.visible&&prompt.text?prompt.y-(prompt.height??30)/2:Infinity;

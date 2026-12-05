@@ -37,9 +37,4 @@ export function drawRegistrationGate(g,opening=0,active=[false,false]){
  }}
  for(let i=0;i<2;i++){const xx=i?770:350;line(g,xx,398,x+(i?156:-156),315,0x778f82,3);g.fillStyle(active[i]||opening>0?0xc4db8e:0x536b69);g.fillCircle(xx,392,6);}
 }
-export function gateChime(scene){
- try{const context=scene.sound?.context;if(!context)return;
- const play=()=>{if(context.state!=='running')return;const now=context.currentTime;for(const [i,f] of [330,440,660].entries()){const o=context.createOscillator(),gain=context.createGain();o.type='triangle';o.frequency.value=f;gain.gain.setValueAtTime(0,now+i*.12);gain.gain.linearRampToValueAtTime(.09,now+i*.12+.02);gain.gain.exponentialRampToValueAtTime(.001,now+i*.12+.4);o.connect(gain);gain.connect(context.destination);o.start(now+i*.12);o.stop(now+i*.12+.45);o.onended=()=>{o.disconnect();gain.disconnect();};}};
- if(context.state==='running')play();else context.resume().then(play).catch(()=>{});
- }catch{}
-}
+export function gateChime(scene){scene.audioCue?.('gate');}

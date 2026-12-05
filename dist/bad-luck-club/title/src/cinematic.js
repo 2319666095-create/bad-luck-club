@@ -1,7 +1,7 @@
 import { element, button } from './panels.js';
 import { HoldSkip } from './hold-skip.js';
 
-export function playCinematic(asset, preferences) {
+export function playCinematic(asset, preferences, onAudible = () => {}) {
   const dialog = element('dialog', undefined, document.body);
   dialog.className = 'cinematic cinematic-enter';
   dialog.setAttribute('aria-label', asset.title);
@@ -16,6 +16,7 @@ export function playCinematic(asset, preferences) {
   video.setAttribute('controlslist', 'nodownload nofullscreen noremoteplayback');
   video.preload = 'auto';
   video.volume = preferences.master;
+  video.muted = true;
   video.oncontextmenu = e => e.preventDefault();
   const hint = element('div', undefined, dialog);
   hint.className = 'film-skip';
@@ -61,6 +62,7 @@ export function playCinematic(asset, preferences) {
     async function start() {
       const current = ++attempt;
       failed = false; recovery.hidden = true; hint.hidden = false;
+      video.muted = !transitionDone;
       held.clear(); skip.reset(); lastAdvance = performance.now(); lastTime = 0;
       video.src = asset.src; video.load();
       try { await video.play(); } catch(error) { if (current === attempt) fail(error); }
@@ -70,7 +72,7 @@ export function playCinematic(asset, preferences) {
     video.onplaying = () => {
       if (closed || failed) return;
       lastAdvance = performance.now();
-      if (!transitionDone && !primed) { primed = true; video.pause(); }
+      if (!transitionDone && !primed) { primed = true; video.pause(); video.currentTime = 0; }
       else dialog.classList.add('film-playing');
     };
     video.onended = () => finish('ended');
@@ -112,6 +114,8 @@ export function playCinematic(asset, preferences) {
     setTimeout(() => {
       if (closed) return;
       transitionDone = true;
+      onAudible();
+      video.muted = false;
       dialog.classList.remove('cinematic-enter');
       if (!failed) video.play().catch(fail);
     }, 1200);

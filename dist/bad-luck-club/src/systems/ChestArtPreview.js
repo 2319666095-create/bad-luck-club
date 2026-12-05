@@ -12,21 +12,8 @@ export function setChestArtOpen(scene,open){
 // The illustrated chest has two approved frames, so a short grounded squash
 // bridges them without moving the collision box, anchor, or contact shadow.
 function chestSound(scene,action){
- const c=scene.sound?.context;
- if(!c||c.state!=='running'||scene.sound.mute)return;
- const volume=Math.max(0,Math.min(1,scene.sound.volume??1));
- if(!volume)return;
- const notes=action==='claim'?[660,880,1100]:action==='open'?[190,315]:[260,130];
- try{
-  for(const [i,f] of notes.entries()){
-   const o=c.createOscillator(),g=c.createGain(),at=c.currentTime+i*.065;
-   o.type=action==='claim'?'sine':'triangle';
-   o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(action==='claim'?f*1.025:f*.63,at+.075);
-   g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(.038*volume,at+.012);g.gain.exponentialRampToValueAtTime(.001,at+.13);
-   o.connect(g);g.connect(c.destination);o.start(at);o.stop(at+.15);
-   o.onended=()=>{o.disconnect();g.disconnect();};
-  }
- }catch{/* unsupported or interrupted audio must never block interaction */}
+ const cue={claim:'pickup',open:'chestOpen',close:'chestClose'}[action];
+ if(cue)scene.audioCue?.(cue);
 }
 function rewardSparkles(scene,view){
  if(!scene.add?.circle||!scene.tweens?.add)return;

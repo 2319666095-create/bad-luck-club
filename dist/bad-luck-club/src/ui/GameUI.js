@@ -1,3 +1,4 @@
+import {gameAudio} from '../audio/GameAudio.js';
 import {CHAPTER_REGIONS,chapterRegionAt} from '../world/ChapterRegions.js';
 import {UI_THEME,dialogueMode,renderPortrait} from './Presentation.js';
 import {renderPlayerLuck} from './PlayerLuck.js';
@@ -43,9 +44,14 @@ export class GameUI {
  }
  get paused(){return this.mode!==null&&(this.mode!=='dialogue'||this.dialogue.blocking);}
  show(mode){
-  const wasPaused=this.paused;
+  const wasPaused=this.paused,previous=this.mode;
   if(!mode&&this.dialogue.active)mode='dialogue';
-  this.mode=mode;this.menuDirection=0;this.menuRepeatAt=0;
+  this.mode=mode;
+  if(mode!==previous){
+   if(mode==='inventory')gameAudio('cue','bookOpen');
+   else if(previous==='inventory')gameAudio('cue','bookClose');
+  }
+  this.menuDirection=0;this.menuRepeatAt=0;
   if(wasPaused||this.paused)this.input.clear(true);
   this.input.captureDialogue=mode==='dialogue';this.input.captureUI=Boolean(mode);
   this.badLuckReminder.render(this);
@@ -133,7 +139,10 @@ export class GameUI {
    result={dialogue:createNibGreeting(this.state,notify,t=>this.shop.open(t),d=>this.startDialogue(d,player.index),location)};saveLocal(this.state);
   }
   if(result.preview){this.show('preview');return;}
-  if(result.notification)this.notify(result.notification);
+  if(result.notification){
+   this.notify(result.notification);
+   if(result.chestAction!=='claim'&&result.target?.source?.type!=='breakable')gameAudio('cue','pickup');
+  }
   if(result.feedback){
    const actor=result.target?.source;
    const name=actor?.id==='mushroom'?'Mushroom':actor?.label?.split(' · ')[0];

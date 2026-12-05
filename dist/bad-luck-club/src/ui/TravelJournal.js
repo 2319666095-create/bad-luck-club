@@ -1,3 +1,4 @@
+import {gameAudio} from '../audio/GameAudio.js';
 import {mossState,MOSS_PARTS} from '../systems/MossRepair.js';
 import {CAMP_JOURNAL,journalPages} from '../systems/CampInvestigation.js';
 import {CATALOG,NIB_QUEST,itemChange,useItem} from '../systems/NibCatalog.js';
@@ -63,6 +64,7 @@ export class TravelJournal {
   if(selected!==undefined)button.setAttribute('aria-pressed',String(selected));
   button.addEventListener('click',()=>{
    action();
+   gameAudio('cue',persist&&!key.startsWith('use:')?'equip':key.startsWith('tab:')||key.startsWith('document:')?'page':'uiMove');
    if(persist&&!this.preview)saveLocal(this.state);
    this.render(true);
    const next=Array.from(document.querySelectorAll('#inventory-view button:enabled'));

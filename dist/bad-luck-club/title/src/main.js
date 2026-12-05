@@ -1,3 +1,4 @@
+import { AudioDirector } from './audio.js';
 import { createGameHost, development, destinations, hasValidSave } from './host.js';
 import { panel, closePanel, element, button } from './panels.js';
 import { playCinematic, withGameFade } from './cinematic.js';
@@ -5,7 +6,6 @@ import { instructions, credits } from './content.js';
 
 const defaults = Object.freeze({ master: 1, music: .38, enabled: false, subtitles: false, motion: true });
 const storageKey = 'blc.menu.preferences.v1';
-const host = createGameHost(showMenu);
 const stage = document.querySelector('#stage');
 const music = document.querySelector('#music');
 const sound = document.querySelector('#sound');
@@ -14,7 +14,14 @@ let preferences = { ...defaults };
 let viewing = false;
 let actionPending = false;
 let menuAvailable = true;
-let musicAttempt = 0;
+const audio = new AudioDirector(music, preferences);
+const host = createGameHost(showMenu, message => {
+  if (viewing) return;
+  if (message.action === 'music' && ['forest','interior','mystery','combat','boss'].includes(message.value)) audio.setState(message.value);
+  else if (message.action === 'environment' && ['forest','interior','water','rain'].includes(message.value)) audio.setEnvironment(message.value);
+  else if (message.action === 'cue') audio.cue(message.value);
+  else if (message.action === 'unlock') audio.unlock();
+});
 const newButton = document.querySelector('[data-panel=new]');
 const opening = {
   title: 'Opening Cinematic',
@@ -45,7 +52,7 @@ function audioState() {
 }
 
 function applyPreferences() {
-  music.volume = preferences.master * preferences.music;
+  audio.configure(preferences);
   document.body.classList.toggle('still', !preferences.motion);
 }
 
@@ -54,19 +61,17 @@ function savePreferences() {
   applyPreferences();
 }
 
-async function syncMusic() {
-  const attempt = ++musicAttempt;
-  if (!preferences.enabled || viewing || !menuAvailable) music.pause();
-  else {
-    try {
-      if (music.ended) music.currentTime = 0;
-      await music.play();
-    } catch {
-      // The browser may require a click following a reload.
-    }
-  }
-  if (attempt === musicAttempt) audioState();
+function syncMusic() {
+  audio.configure(preferences);
+  audioState();
 }
+
+document.addEventListener('pointerdown', event => { if (event.isTrusted) audio.unlock(); }, {capture:true});
+document.addEventListener('keydown', event => { if (event.isTrusted) audio.unlock(); }, {capture:true});
+document.addEventListener('click', event => {
+  if (!menuAvailable || viewing || !event.target.closest('button') || event.target.closest('.audio-test')) return;
+  audio.cue('uiConfirm');
+}, {capture:true});
 
 for (const event of ['play', 'pause', 'ended']) music.addEventListener(event, audioState);
 music.addEventListener('error', () => {
@@ -74,7 +79,7 @@ music.addEventListener('error', () => {
   sound.setAttribute('aria-pressed', 'false');
 });
 sound.onclick = () => {
-  preferences.enabled = music.paused || music.ended;
+  preferences.enabled = !preferences.enabled || music.paused || music.ended;
   savePreferences();
   void syncMusic();
 };
@@ -89,6 +94,8 @@ function availableSave() {
 
 function showMenu() {
   menuAvailable = true;
+  audio.stopEffects();
+  audio.setState('menu');
   stage.hidden = false;
   stage.classList.remove('menu-departing');
   availableSave();
@@ -110,22 +117,15 @@ async function start(mode, { overwrite = false, destination } = {}) {
   actionPending = true;
   closePanel();
   menuAvailable = false;
-  if (mode !== 'fresh') { stage.hidden = true; void syncMusic(); }
-  else {
-    stage.classList.add('menu-departing');
-    const originalVolume = music.volume, fadeStart = performance.now();
-    const fadeMusic = now => {
-      music.volume = originalVolume * Math.max(0, 1 - (now - fadeStart) / 1000);
-      if (now - fadeStart < 1000) requestAnimationFrame(fadeMusic);
-      else { music.pause(); applyPreferences(); audioState(); }
-    };
-    requestAnimationFrame(fadeMusic);
-  }
+  audio.stopEffects();
+  audio.setState(mode === 'fresh' ? 'cinematic' : 'loading', 480);
+  if (mode !== 'fresh') stage.hidden = true;
+  else stage.classList.add('menu-departing');
   try {
     if (mode === 'fresh') {
       viewing = true;
       try {
-        await playCinematic(opening, preferences);
+        await playCinematic(opening, preferences, () => audio.setState('cinematic',0));
       } finally {
         viewing = false;
       }
@@ -156,9 +156,10 @@ async function playMenuCinematic(asset) {
   menuAvailable = false;
   closePanel();
   stage.classList.add('menu-departing');
-  void syncMusic();
+  audio.stopEffects();
+  audio.setState('cinematic',480);
   try {
-    return await playCinematic(asset, preferences);
+    return await playCinematic(asset, preferences, () => audio.setState('cinematic',0));
   } finally {
     viewing = false;
     actionPending = false;
@@ -189,7 +190,7 @@ function creditsPanel() {
     });
   }
   element('h2', 'Attribution', body);
-  const musicCredit = element('p', '“Windswept” — Kevin MacLeod (incompetech.com). Edited excerpt. Creative Commons Attribution 4.0. ', body);
+  const musicCredit = element('p', '“Windswept” — Kevin MacLeod (incompetech.com). Edited excerpt for menu and forest exploration. Creative Commons Attribution 4.0. ', body);
   const license = element('a', 'License', musicCredit);
   license.href = 'https://creativecommons.org/licenses/by/4.0/';
   element('p', 'DejaVu Serif — Bitstream Vera / DejaVu license. Approved Bad Luck Club cover artwork, logo and films are project assets.', body);
@@ -216,7 +217,7 @@ function showSettings() {
   slider('Master Volume', 'master');
   slider('Music Volume', 'music');
   element('p', 'Peck: Pip Q / J · Peb Numpad . · Controller X / Square', body);
-  element('p', 'These volume controls apply to the menu and opening film. Gameplay volume and separate narration and effects channels are pending.', body);
+  element('p', 'Master Volume also controls gameplay effects and the films. Music Volume adjusts the menu and game soundtrack.', body);
   toggle('Prefer subtitles when available', 'subtitles');
   element('small', 'The approved films have no separate subtitle tracks in this build.', body);
   toggle('Gentle atmosphere', 'motion');
@@ -255,12 +256,14 @@ function navigate(direction) {
   const current = controls.indexOf(document.activeElement);
   const target = current < 0 ? (direction < 0 ? controls.length - 1 : 0)
     : (current + direction + controls.length) % controls.length;
+  if (controls[target] !== document.activeElement) audio.cue('uiMove');
   controls[target].focus();
 }
 
 document.addEventListener('keydown', (event) => {
   const dialog = document.querySelector('dialog[open]');
-  if (!menuAvailable || (dialog && !dialog.querySelector('#developer-list'))) return;
+  if (!menuAvailable || (dialog && !dialog.querySelector('#developer-list, .audio-test'))) return;
+  if (event.target instanceof HTMLSelectElement) return;
   if (['ArrowDown', 'ArrowUp'].includes(event.key)) {
     event.preventDefault();
     navigate(event.key === 'ArrowDown' ? 1 : -1);
@@ -286,6 +289,43 @@ setInterval(() => {
 
 document.getElementById('developer-test').hidden = !development;
 
+function showAudioTest(){
+  const body=panel('Audio Test');
+  const controls=element('section',undefined,body);
+  controls.className='audio-test';
+  const select=element('select',undefined,controls);
+  select.setAttribute('aria-label','Audio to preview');
+  const samples=[
+    ['Music · Windswept','music'],['Gameplay · Gate chime','gate'],['Gameplay · Moss tool clatter','clatter'],
+    ['Gameplay · Chest opening','chestOpen'],['Gameplay · Chest closing','chestClose'],['Gameplay · Item pickup','pickup'],
+    ['Gameplay · Peck','peck'],['Gameplay · Hit','hit'],['Gameplay · Mushroom landing','mushroomImpact'],
+    ['Gameplay · Mushroom Spray','spray'],['Gameplay · Victory','victory'],['Gameplay · Defeat','defeat'],
+    ['Gameplay · Raincloud appears','badLuck'],['Gameplay · Door','door'],['UI · Navigation','uiMove'],['UI · Confirm','uiConfirm'],
+    ['UI · Open journal','bookOpen'],['UI · Close journal','bookClose'],['UI · Journal page','page'],['UI · Equip card','equip']
+  ];
+  for(const [label,id] of samples)element('option',label,select).value=id;
+  const status=element('p','Environmental ambience recordings are unavailable.',controls);
+  const stop=()=>{audio.setState('audition',0);audio.stopEffects();};
+  const close=()=>{
+    stop();
+    if(menuAvailable&&!viewing)audio.setState('menu');
+  };
+  audio.setState('audition',0);audio.stopEffects();
+  const dialog=body.closest('dialog');
+  const back=()=>{dialog.removeEventListener('close',close);close();showDeveloperHub();};
+  dialog.addEventListener('close',close,{once:true});
+  button(controls,'Play',()=>{
+    stop();audio.unlock();
+    const id=select.value;
+    if(id==='music'){
+      if(!preferences.enabled||!preferences.master||!preferences.music){status.textContent='Enable Music and raise its volume to audition Windswept.';return;}
+      audio.setState('forest',0);
+    }else if(!audio.cue(id)){status.textContent='Check Master Volume, then press Play again if audio is still starting.';return;}
+    status.textContent='Playing '+select.selectedOptions[0].textContent+'.';
+  });
+  button(controls,'Stop',()=>{stop();status.textContent='Preview stopped.';});
+  button(controls,'Back to Developer Test',back);
+}
 function showDeveloperHub() {
   if (!development) return;
   const body = panel('Developer Test', 'wide');
@@ -297,6 +337,7 @@ function showDeveloperHub() {
     recoveryLabel: 'Return to Main Menu',
   }));
   button(list, 'Ending Cinematic Test', playEndingCinematic);
+  button(list, 'Audio Test', showAudioTest);
   for (const destination of destinations) {
     button(list, destination[0], () => start('developer', { destination }));
   }

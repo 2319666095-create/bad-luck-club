@@ -6,7 +6,6 @@ import {overlaps} from '../systems/physics.js';
 import {FATE_CARD_ART} from '../cards/CardArtwork.js';
 import {battleVortex} from '../combat/BattleVortex.js';
 import {encounterState,battleSnapshot,INTRO_LINES,ENCOUNTER_ZONE} from '../combat/MushroomEncounter.js';
-import {gateChime} from '../world/RegistrationScenery.js';
 export class MushroomForestScene extends WorldScene {
  init(data={}){super.init(data);this.battleReturn=data.battleReturn??null;}
  create(){
@@ -25,7 +24,7 @@ export class MushroomForestScene extends WorldScene {
   this.renderLayers.track('Grumpy Mushroom',actor);
   if(this.battleReturn?.outcome==='won'){
    this.transitioning=true;
-   battleVortex(this,{reverse:true,onComplete:()=>{this.transitioning=false;gateChime(this);ui.startDialogue({name:'NEW CARD ACQUIRED',reward:'poison_mushroom',cancelable:false,lines:[`${FATE_CARD_ART.poison_mushroom.name} ×2 — ${FATE_CARD_ART.poison_mushroom.description}`],onComplete:()=>ui.say(`New cards acquired! Open your Journal to equip them. [${input.icon(0,'inventory')}] / [${input.icon(1,'inventory')}]`,8000)},0);}});
+   battleVortex(this,{reverse:true,onComplete:()=>{this.transitioning=false;ui.startDialogue({name:'NEW CARD ACQUIRED',reward:'poison_mushroom',cancelable:false,lines:[`${FATE_CARD_ART.poison_mushroom.name} ×2 — ${FATE_CARD_ART.poison_mushroom.description}`],onComplete:()=>ui.say(`New cards acquired! Open your Journal to equip them. [${input.icon(0,'inventory')}] / [${input.icon(1,'inventory')}]`,8000)},0);}});
   }else if(this.retryRequired)ui.say('Both birds fell. Pre-battle state restored. Approach together and press E / Enter / A to retry.',10000);
  }
  enterDeveloperPreview(){if(this.def.developer)super.enterDeveloperPreview();}

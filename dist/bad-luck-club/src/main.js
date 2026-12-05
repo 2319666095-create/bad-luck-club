@@ -1,3 +1,4 @@
+import { gameAudio } from './audio/GameAudio.js';
 import {DIALOGUE_PREVIEW} from './ui/DialoguePreview.js';
 import {BOOK_INVENTORY_PREVIEW} from './ui/BookInventoryPreview.js';
 import {FORGOTTEN_CAMP} from './world/ForgottenCamp.js';
@@ -28,6 +29,9 @@ validateMaps();
 const startup=await receiveLaunch(gameState);
 if(!startup)return;
 ui.sessionMode=startup.mode;
+const unlockAudio=event=>{if(event.isTrusted)gameAudio('unlock');};
+window.addEventListener('pointerdown',unlockAudio,{capture:true});
+window.addEventListener('keydown',unlockAudio,{capture:true});
 const query=new URLSearchParams(window.location.search),developer=false;
 const legacy=false; // Startup selection owns entry; URL flags never override normal progress.
 const woodland=createWoodland();

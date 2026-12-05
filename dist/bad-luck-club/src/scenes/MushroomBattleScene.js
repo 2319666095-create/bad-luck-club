@@ -20,7 +20,7 @@ export class MushroomBattleScene extends WorldScene {
   this.cardPreview=ui.sessionMode==='developer'&&this.entry===COMBAT_CARD_PREVIEW
    ?attachCombatCardPreview(this,()=>Date.now(),gameState.selectedCardSlots):null;
   const cardOptions={
-   peckClosesHand:!this.cardPreview,
+   peckClosesHand:!this.cardPreview,cue:this.audioCue,
    targets:()=>[{...this.battle.enemy,id:'grumpy-mushroom',kind:'enemy'}],
    solids:()=>this.geometry.solids,
    hit:(_target,damage)=>{if(damage>0)this.battle.damageEnemy(damage);},
@@ -57,8 +57,15 @@ export class MushroomBattleScene extends WorldScene {
    const commands=active?this.cardSystem.process(frame.players,this.battle.birds.map(bird=>bird.hp>0)):frame.players;
    if(!active)this.cardSystem.close();
    if(!this.cardPreview){
+    const oldPeck=this.battle.birds.map(b=>b.peck);
+    const oldHp=this.battle.birds.map(b=>b.hp);
+    const oldEnemyHp=this.battle.enemy.hp,oldPhase=this.battle.enemy.phase;
     this.battle.tick(dt,commands);
     this.cardSystem.tick(dt);
+    const hit=this.battle.enemy.hp<oldEnemyHp||this.battle.birds.some((b,i)=>b.hp<oldHp[i]);
+    if(hit)this.audioCue('hit');
+    else if(this.battle.birds.some((b,i)=>b.peck>oldPeck[i]))this.audioCue('peck');
+    if(oldPhase!==this.battle.enemy.phase&&this.battle.enemy.phase==='recovery'&&this.battle.enemy.attack!=='spore')this.audioCue('mushroomImpact');
    }
   }
   if(consumed||this.transitioning||this.battle.outcome)this.cardSystem.close();
@@ -79,6 +86,7 @@ export class MushroomBattleScene extends WorldScene {
    this.outcomeElapsed=(this.outcomeElapsed??0)+dt;stopPlayers(this.players);
    if(this.outcomeElapsed>=(this.battle.outcome==='won'?.7:1.2)){
     this.handledOutcome=true;
+    this.audioCue(this.battle.outcome==='won'?'victory':'defeat');
     if(this.battle.outcome==='won')ui.startDialogue({presentation:'bubble',cancelable:false,lines:VICTORY_LINES,onComplete:()=>this.returnToForest('won')},0);
     else this.returnToForest('lost');
    }else if(this.battle.outcome==='lost')ui.setStatus('Both birds are down. Returning to the clearing…');
