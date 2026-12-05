@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/bad-luck-reminder.mjs tests/drizzle-art.mjs tests/drizzle-dev-shortcut.mjs tests/drizzle-hut-art.mjs tests/drizzle-interior-art.mjs tests/drizzle-quest.mjs tests/hazel-watermark.mjs tests/wayfinder-art.mjs tests/drizzle-chest-interaction.mjs tests/waterway-layout.mjs tests/waterway-environment.mjs tests/waterway-investigation.mjs tests/waterway-basin.mjs tests/waterway-gate.mjs tests/waterway-raincloud.mjs tests/drizzle-completion.mjs"
+    "test": "node --test tests/bad-luck-reminder.mjs tests/drizzle-art.mjs tests/drizzle-dev-shortcut.mjs tests/drizzle-hut-art.mjs tests/drizzle-interior-art.mjs tests/drizzle-quest.mjs tests/hazel-watermark.mjs tests/wayfinder-art.mjs tests/drizzle-chest-interaction.mjs tests/waterway-layout.mjs tests/waterway-environment.mjs tests/waterway-investigation.mjs tests/waterway-basin.mjs tests/waterway-gate.mjs tests/waterway-raincloud.mjs tests/drizzle-completion.mjs tests/eastern-woods-e2e.mjs"
   },
   "engines": {
     "node": ">=22"
   }
 }
+
