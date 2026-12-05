@@ -4,6 +4,7 @@ import {TravelJournal} from './TravelJournal.js';
 import {CARD_ART_URL,CARDS,equipped} from '../cards/CardData.js';
 import {createNibGreeting} from '../systems/NibCatalog.js';
 import {hazelDialogue} from '../systems/HazelEncounter.js';
+import {saveRouting} from '../state/SaveRouting.js';
 import {drizzleDialogue} from '../systems/DrizzleEncounter.js';
 import {NibShopPanel} from './NibShopPanel.js';
 import {BadLuckReminder} from './BadLuckReminder.js?v=e6-1';
@@ -82,7 +83,7 @@ export class GameUI {
  handleResult(result,player){
   if(result.drizzleGreeting){
    if(this.dialogue.active)return;
-   const d=drizzleDialogue(this.state,result.drizzleGreeting,message=>this.notify(message));
+   const d=drizzleDialogue(this.state,result.drizzleGreeting,message=>this.notify(message),()=>saveRouting.enabled&&Boolean(saveRouting.storage())&&saveLocal(this.state),definition=>this.startDialogue(definition,player.index));
    if(d)this.startDialogue(d,player.index);
    return;
   }
@@ -127,7 +128,7 @@ export class GameUI {
   clearTimeout(this.toastTimer);document.getElementById('toast').classList.add('hidden');this.mapTime=0;
  }
  say(text,duration=6000){setText('toast',text);document.getElementById('toast').classList.remove('hidden');clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>document.getElementById('toast').classList.add('hidden'),duration);}
- notify(text){const el=document.getElementById('item-notification');el.classList.remove('hazel-reward');if(text.startsWith('Quest Rewards:')){el.classList.add('hazel-reward');el.replaceChildren();const icon=document.createElement('img');icon.src='/bad-luck-club/assets/wayfinders_compass.png';icon.alt="Wayfinder's Compass";const body=document.createElement('div');body.textContent="Quest Rewards | Wayfinder's Compass ×1 | Lucky Pennies +20";const desc=document.createElement('small');desc.textContent='An old compass that responds to forgotten trail markings.';body.append(desc);el.append(icon,body);}else setText('item-notification',text);el.classList.remove('hidden');clearTimeout(this.itemTimer);this.itemTimer=setTimeout(()=>el.classList.add('hidden'),text.startsWith('Quest Rewards:')?6500:4000);}
+ notify(text){const el=document.getElementById('item-notification');el.classList.remove('hazel-reward');if(text.startsWith('Quest Rewards:')){el.classList.add('hazel-reward');el.replaceChildren();const icon=document.createElement('img');const charm=text.includes("Waterkeeper's Charm");icon.src=charm?'/bad-luck-club/assets/waterkeepers_charm.webp':'/bad-luck-club/assets/wayfinders_compass.png';icon.alt=charm?"Waterkeeper's Charm":"Wayfinder's Compass";const body=document.createElement('div');body.textContent=charm?"Quest Complete | Waterkeeper's Charm ×1 | Lucky Pennies +20":"Quest Rewards | Wayfinder's Compass ×1 | Lucky Pennies +20";const desc=document.createElement('small');desc.textContent=charm?'A small charm from Drizzle, honoring those who helped restore the balance of the Eastern Woods.':'An old compass that responds to forgotten trail markings.';body.append(desc);el.append(icon,body);}else setText('item-notification',text);el.classList.remove('hidden');clearTimeout(this.itemTimer);this.itemTimer=setTimeout(()=>el.classList.add('hidden'),text.startsWith('Quest Rewards:')?6500:4000);}
  renderState(){
   this.badLuckReminder.render(this);
   const entries=questEntries(this.state),key=JSON.stringify(entries);
