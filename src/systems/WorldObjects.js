@@ -1,5 +1,6 @@
 import {encounterState} from '../combat/MushroomEncounter.js';
 import {drizzleInvited} from './DrizzleEncounter.js';
+import {registerWaterwayInvestigation} from './WaterwayInvestigation.js';
 import { MUSHROOM_GATE_REASON, abilityFeedback } from './Onboarding.js';
 import { InteractionSystem } from './InteractionSystem.js';
 import { pushCrate, overlaps } from './physics.js';
@@ -10,7 +11,7 @@ import {mailAvailable,mailFlags} from './HazelMail.js';
 import {routeAvailable} from './HazelRoute.js';
 import {campObjectIds,CAMP_MARKER,CAMP_MARKER_BASE,markerStage,finalBoxAvailable} from './CampInvestigation.js';
 export class WorldObjects {
- constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
+ constructor(def,state,geometry,crates,{waterwayInvestigation=true}={}){this.waterwayInvestigation=waterwayInvestigation;this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
  status(id){return this.state.object(this.def.id,id);}
  get chestData(){return this.def.id==='drizzle-hut'?this.state.areas?.['drizzle-hut']?.objects?.['drizzle-chest']:undefined;}
  get chestOpen(){return this.chestData?.open===true;}
@@ -51,6 +52,7 @@ export class WorldObjects {
    else if(message)add(p,{interact:()=>({success:true,feedback:p.doorPortal?'Enter building: bring BOTH birds to the marked doorway.':`${p.label??'Object'}: ${message}${this.def.review&&['building','burrow','treehouse','shelter','workshop'].includes(p.kind)?' Entry unavailable: interiors are pending.':''}`})},{prompt:p.doorPortal?'Enter · both birds':p.id?.endsWith('-door')?'Branch entrance · pending':p.id?.includes('gate')?'Inspect gate · cooperate':this.def.review&&['building','burrow','treehouse','shelter'].includes(p.kind)?'Inspect building · entry pending':'Inspect'});
   }
   if(this.def.id==='woodland'){
+   if(this.waterwayInvestigation)registerWaterwayInvestigation(this.registry,this.state);
    const log=this.def.props.find(p=>p.id==='camp-fallen-log');
    for(const [station,point] of (log?.stations??[]).entries()){const target={id:`camp-log-station-${station}`,x:point.x,y:point.y,w:44,h:38,range:75,priority:20,source:{id:`camp-log-station-${station}`},prompt:'Help move log',available:()=>Boolean(this.campCoop?.enabled()),actions:{interact:player=>this.campCoop?.confirm(player,station)??{success:false}}};this.registry.register(target);}
   }

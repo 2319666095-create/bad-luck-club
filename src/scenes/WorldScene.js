@@ -1,7 +1,7 @@
 import {preloadChapterTerrain} from '../world/ChapterTerrain.js?v=e34a-20261204-2';
 import {shopState,NIB_QUEST} from '../systems/NibCatalog.js';
 import {preloadArt,registerArt} from '../art/ArtAssets.js';
-import {promptLabel} from '../ui/Presentation.js?v=e333b-1';
+import {promptLabel} from '../ui/Presentation.js?v=e51-1';
 import {equipped} from '../cards/CardData.js';
 import {CardSystem} from '../cards/CardSystem.js';
 import {attachCardPresentation} from '../cards/CardPresentation.js';
@@ -15,7 +15,7 @@ import { CooperativeGate } from '../systems/CooperativeGate.js';
 import { CameraController } from '../systems/CameraController.js';
 import { TransitionSystem, playersInZone } from '../systems/TransitionSystem.js';
 import { movePlayers, stopPlayers } from '../systems/MovementController.js';
-import { WorldObjects } from '../systems/WorldObjects.js?v=e333c-1';
+import { WorldObjects } from '../systems/WorldObjects.js?v=e51-1';
 import { buildRuntimeGeometry } from '../world/geometry.js?v=e442d-1';
 import { createPlaceholderBirds, GreyboxRenderer } from '../world/GreyboxRenderer.js?v=e333a-1';
 import { gameState, input, ui, inputDiagnostics } from '../runtime.js';
@@ -44,7 +44,7 @@ export class WorldScene extends Phaser.Scene {
   if(gameState.resumePending&&gameState.checkpoint?.scene===def.id){const positions=gameState.checkpoint.positions;if(Array.isArray(positions)&&positions.length===2&&positions.every((p,i)=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&canOccupy({...this.players[i],...p},this.geometry.solids)))this.players.forEach((p,i)=>Object.assign(p,positions[i]));gameState.resumePending=false;}
   this.puzzle=def.puzzle?new CooperativeGate(def.puzzle.plates):null;if(this.puzzle)this.puzzle.solved=this.areaState.solved;
   this.crates=(def.crates??[]).map(c=>({...c,...(this.areaState.crates[c.id]??{})}));
-  this.worldObjects=new WorldObjects(def,gameState,this.geometry,this.crates);this.worldObjects.beginFrame(this.players);this.interactions=this.worldObjects.registry;
+  this.worldObjects=new WorldObjects(def,gameState,this.geometry,this.crates,{waterwayInvestigation:!this.waterwayLayoutOnly});this.worldObjects.beginFrame(this.players);this.interactions=this.worldObjects.registry;
   this.waterwayCollisionActive=def.id==='woodland'&&!this.waterwayMarkerPreview;
   if(this.waterwayCollisionActive)this.waterwayCollisionReport={count:verifyWaterwayMovement(this.worldObjects.solids()),movementFrames:0};
   if(def.id==='drizzle-hut'&&!this.chestPreviewOnly)setChestArtOpen(this,this.worldObjects.chestOpen);
