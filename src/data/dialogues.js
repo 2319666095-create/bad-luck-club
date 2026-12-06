@@ -1,5 +1,37 @@
 import { RECEIPT_QUEST } from '../state/QuestSystem.js';
+const basementDocuments = {
+ 'basement-trial-pass': {
+  name:'Trial Pass',
+  lines:[
+   'A Fate Exchange seal is stamped beside the word TRIAL. The space for the bearer’s name is too worn to read.',
+   {speaker:'Pip',text:'So someone was allowed in.'},
+   {speaker:'Peb',text:'That’s all the pass tells us.'},
+  ],
+ },
+ 'basement-records': {
+  name:'Old Records',
+  lines:[
+   'The ledger lists luck transfers in pairs. A gain in one account is matched by a loss in another.',
+   {speaker:'Peb',text:'Two accounts for one transfer.'},
+   {speaker:'Pip',text:'I wonder if they showed both birds the same page.'},
+  ],
+ },
+ 'basement-survival-rules': {
+  name:'Survival Rules',
+  lines:[
+   'An ink-stained rule is underlined twice: If you lose sight of your companion, go back to the last place you were together.',
+   {speaker:'Pip',text:'Back to the last place. I can remember that.'},
+   {speaker:'Peb',text:'Let’s try staying in sight first.'},
+  ],
+ },
+};
+
 export function dialogueFor(id,state){
+ if(Object.hasOwn(basementDocuments,id)){
+  const areaId='moss-basement';
+  if(state.areas[areaId]?.objects?.[id]?.read===true)return null;
+  return {...basementDocuments[id],sharedAdvance:true,onComplete:()=>{state.object(areaId,id).read=true;}};
+ }
  const q=state.quests.get(RECEIPT_QUEST);
  if(id==='archives-table'){
   if(q.status==='not_discovered')return {name:'Archive Reading Table',lines:['A ledger lists transfers between luck accounts. Most numbers mean nothing to you yet.','A matching receipt would help. Try the old grove in the Crooked Forest.']};

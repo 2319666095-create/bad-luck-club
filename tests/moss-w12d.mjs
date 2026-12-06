@@ -45,7 +45,11 @@ for(const destination of MOSS_PREVIEW_DESTINATIONS){
   }
   walk(0,ANCHORS.left);walk(1,ANCHORS.right);walk(0,{x:600,y:445});walk(1,ANCHORS.left);walk(0,ANCHORS.right);
  }
- walk(0,{x:895,y:340});walk(1,{x:985,y:340});const transitions=new TransitionSystem(def.portals);assert(!transitions.request(def.portals[0].id,[players[0]]));assert.equal(transitions.request(def.portals[0].id,players).target,'moss-ground');
+ const exit=def.portals[0],offset=Math.min(45,exit.w/2-12);
+ walk(0,{x:exit.x-offset,y:exit.y});walk(1,{x:exit.x+offset,y:exit.y});
+ const transitions=new TransitionSystem(def.portals);
+ assert(!transitions.request(exit.id,[players[0]]));
+ assert.equal(transitions.request(exit.id,players).target,'moss-ground');
  input.destroy();assert(players.every(p=>canOccupy(p,world.solids())));
 }
 console.log('PASS W1.2D: eight isolated destinations, static states, paired keyboard paths and return portal · '+frames+' movement frames');

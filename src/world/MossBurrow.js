@@ -1,3 +1,4 @@
+import {basementFurniture,basementInvestigations} from './BasementArt.js';
 import {registerApprovedAttic} from './MossAtticArt.js';
 import {GROUND_FLOOR,MOTOR,HATCH,LIFT,GROUND_ROPE,GROUND_PEG} from './MossGroundArt.js';
 const pair=(x,y)=>[{x:x-45,y},{x:x+45,y}];
@@ -32,7 +33,7 @@ export function mossFloors(developer=false){
  ],
  objects:[{id:'moss-rope-pickup',type:'pickup',item:'spare_rope',...GROUND_ROPE,w:32,h:25},{id:'moss-peg-pickup',type:'pickup',item:'wooden_peg',...GROUND_PEG,w:28,h:20}]};
  const attic={...base,id:'moss-attic',name:"Moss’s Burrow · Attic",objective:'Explore maps and machinery. Both birds use the lift to return; final repair puzzle is pending.',entries:{lift:pair(940,470)},portals:[door('lift-down',940,340,'moss-ground','attic','LIFT TO GROUND FLOOR')],landmarks:[{x:620,y:720,title:'ATTIC · MAPS & MACHINERY'}],props:[prop('old-maps','desk',350,320,160,75,'OLD MAPS','Faded forest routes and loose papers. Placeholder records.'),prop('attic-crates','crate',260,650,110,100,'STACKED CRATES','Abandoned equipment in dusty crates.'),prop('attic-equipment','shelf',460,650,90,80,'OLD EQUIPMENT','Bent shafts and empty tool cases.'),prop('attic-mechanism','gear',700,300,120,90,'BASEMENT CONTROL · PENDING','A mechanical linkage runs down toward the basement hatch. The final repair puzzle is not implemented.') ]};
- const basement={...base,id:'moss-basement',name:"Moss’s Burrow · Basement Archive",objective:'DEVELOPER NAVIGATION PREVIEW · inspect records, then return together. No unlocks or rewards.',entries:{hatch:pair(940,470)},portals:[door('basement-return',940,340,'moss-ground','basement','RETURN TO GROUND FLOOR')],landmarks:[{x:640,y:720,title:'BASEMENT ARCHIVE · DEVELOPER PREVIEW'}],props:[prop('archive-shelf-a','shelf',250,340,70,200,'OLD SHELVES','Dusty storage boxes and unindexed files.'),prop('archive-shelf-b','shelf',440,250,140,60,'RECORD BOXES','Historical records await a later story pass.'),prop('trial-record','desk',600,480,150,80,'FATE EXCHANGE · OLD TRIAL DOCUMENT','Placeholder: an old trial record bearing the Fate Exchange seal. No quest, item or reward is granted.'),prop('archive-boxes','crate',350,650,100,65,'STORAGE BOXES','Faded archive labels.')]};
+ const basement={...base,rooms:[[2,8,12,3]],id:'moss-basement',name:"Moss’s Burrow · Basement Archive",objective:'Inspect the documents if you wish, then return together via the ladder.',entries:{hatch:[{x:184,y:786},{x:224,y:786}]},portals:[door('basement-return',204,712,'moss-ground','basement','CLIMB TO GROUND FLOOR',{w:76,h:92})],landmarks:[{x:640,y:720,title:'BASEMENT ARCHIVE'}],props:[...basementFurniture,...basementInvestigations]};
  return [ground,registerApprovedAttic(attic),basement];
 }
 export function connectMoss(def){
