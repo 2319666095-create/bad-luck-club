@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mossFloors,connectMoss} from '../src/world/MossBurrow.js';
 import {woodlandForReview} from '../src/world/Chapter2A.js';
 import {buildGeometry} from '../src/world/geometry.js';
-import {PLAYER_SIZE,canOccupy,overlaps} from '../src/systems/physics.js';
+import {PLAYER_SIZE,canOccupy,moveBody,overlaps} from '../src/systems/physics.js';
 import {TransitionSystem} from '../src/systems/TransitionSystem.js';
 import {WorldObjects} from '../src/systems/WorldObjects.js';
 import {GameState} from '../src/state/GameState.js';
@@ -84,4 +84,17 @@ test('Basement investigations are reachable and only return inspection feedback'
  }
  assert.deepEqual(state.inventory.counts,{});
  assert.equal(state.completed,false);
+});
+
+
+test('Basement side paths stop at the painted floor edge',()=>{
+ const basement=mossFloors()[2],geometry=buildGeometry(basement);
+ assert(!canOccupy(body({x:650,y:550}),geometry.solids));
+ for(const x of [204,1090]){
+  const bird=body({x,y:715});
+  assert(canOccupy(bird,geometry.solids));
+  for(let step=0;step<40;step++)moveBody(bird,0,-5,geometry.solids);
+  assert(bird.y<715,'The side aisle is walkable');
+  assert(bird.y-bird.h/2>=640,'The bird cannot enter the painted backdrop');
+ }
 });
