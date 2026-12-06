@@ -15,7 +15,10 @@ export class WorldObjects {
   const add=(o,actions,extra={})=>this.registry.register({...o,source:o,range:85,available:()=>this.visible(o),actions,...extra});
   for(const p of this.def.props){
    const message=p.message??(p.kind==='building'?'This building has no public entrance. The Exchange Branch and Old Archives welcome visitors.':null);
-   if(p.dialogue)add(p,{interact:()=>({success:true,dialogue:dialogueFor(p.dialogue,this.state)})},{prompt:p.kind==='manager'?'Talk to Manager':'Read records'});
+   if(p.dialogue)add(p,{interact:()=>{
+    const dialogue=dialogueFor(p.dialogue,this.state);
+    return dialogue?{success:true,dialogue}:{success:true,feedback:`${p.label}: ${message}`};
+   }},{prompt:p.kind==='document'?`Inspect ${p.label}`:p.kind==='manager'?'Talk to Manager':'Read records'});
    else if(message)add(p,{interact:()=>({success:true,feedback:p.doorPortal?'Enter building: bring BOTH birds to the marked doorway.':`${p.label??'Object'}: ${message}${this.def.review&&['building','burrow','treehouse','shelter','workshop'].includes(p.kind)?' Entry unavailable: interiors are pending.':''}`})},{prompt:p.doorPortal?'Enter · both birds':p.id?.endsWith('-door')?'Branch entrance · pending':p.id?.includes('gate')?'Inspect gate · cooperate':this.def.review&&['building','burrow','treehouse','shelter'].includes(p.kind)?'Inspect building · entry pending':'Inspect'});
   }
   for(const portal of this.def.portals??[])if(portal.interactive)add(portal,{interact:()=>({success:true,travel:portal.id})},{prompt:portal.label+' · both birds + interact',range:35});

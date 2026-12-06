@@ -6,10 +6,10 @@ const textures = {
 };
 
 export const basementInvestigations = [
- {id:'basement-trial-pass', x:570, y:785, w:80, h:24, label:'Trial Pass', message:'A worn pass bearing a stamped seal.'},
- {id:'basement-records', x:715, y:785, w:100, h:24, label:'Old Records', message:'A stack of bound archive records.'},
- {id:'basement-survival-rules', x:855, y:785, w:74, h:24, label:'Survival Rules', message:'A scroll listing survival rules.'},
-].map(prop => ({...prop, kind:'document', solid:false}));
+ {id:'basement-trial-pass', x:570, y:785, w:80, h:24, label:'Trial Pass', message:'You’ve already read the pass.'},
+ {id:'basement-records', x:715, y:785, w:100, h:24, label:'Old Records', message:'You’ve already read the records.'},
+ {id:'basement-survival-rules', x:855, y:785, w:74, h:24, label:'Survival Rules', message:'You’ve already read the rules.'},
+].map(prop => ({...prop, kind:'document', dialogue:prop.id, solid:false}));
 
 export const basementFurniture = [
  {id:'basement-worktable', x:659, y:689, w:826, h:152},

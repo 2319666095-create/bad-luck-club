@@ -7,6 +7,10 @@ import {PLAYER_SIZE,canOccupy,moveBody,overlaps} from '../src/systems/physics.js
 import {TransitionSystem} from '../src/systems/TransitionSystem.js';
 import {WorldObjects} from '../src/systems/WorldObjects.js';
 import {GameState} from '../src/state/GameState.js';
+import {DialogueSession} from '../src/systems/DialogueSession.js';
+import {loadLocal,saveLocal} from '../src/state/LocalSave.js';
+import {startSession,TEST_DESTINATIONS} from '../src/startup/StartupSession.js';
+import {DEV_SAVE,NORMAL_SAVE,SaveRouting} from '../src/state/SaveRouting.js';
 import {route} from './helpers/navigation.js';
 const defs=[connectMoss(woodlandForReview(false)),...mossFloors(true)];
 const body=p=>({...p,...PLAYER_SIZE});
@@ -68,24 +72,62 @@ test('an incomplete party never satisfies interactive entry',()=>{
  const def=mossFloors()[0],system=new TransitionSystem(def.portals);assert.equal(system.request('lift-up',[]),null);assert.equal(system.request('lift-up',[body({x:940,y:340})]),null);
 });
 
-test('Basement investigations are reachable and only return inspection feedback',()=>{
- const basement=mossFloors()[2],state=new GameState(),geometry=buildGeometry(basement);
- const world=new WorldObjects(basement,state,geometry,[]);
- for(const id of ['basement-trial-pass','basement-records','basement-survival-rules']){
-  const prop=basement.props.find(candidate=>candidate.id===id);
+test('Basement documents are optional, cancellable, and independently saved after completion',()=>{
+ const basement=mossFloors()[2],geometry=buildGeometry(basement);
+ const documents=basement.props.filter(prop=>prop.dialogue);
+ assert.deepEqual(documents.map(p=>p.label),['Trial Pass','Old Records','Survival Rules']);
+ const state=new GameState();
+ state.area('moss-attic').balance={completed:true};
+ state.area('moss-ground').basementUnlocked=true;
+ const progression=structuredClone({attic:state.areas['moss-attic'],ground:state.areas['moss-ground'],quests:state.quests.records,items:state.inventory.counts});
+ const storage=new Map();
+ const adapter={getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)};
+ assert(saveLocal(state,adapter)); // Existing v1 saves have no investigation fields.
+ const normalSave=storage.get(NORMAL_SAVE);
+ const destination=TEST_DESTINATIONS.find(row=>row[1]===basement.id);
+ const session=new DialogueSession();
+ const inspect=(current,prop)=>{
   const player=body({x:prop.x,y:prop.y+50});
-  assert(!geometry.solids.some(solid=>solid.id===id));
   assert(canOccupy(player,geometry.solids));
+  const world=new WorldObjects(basement,current,geometry,[]);
+  assert.equal(world.registry.objects.filter(object=>object.id===prop.id).length,1);
   world.beginFrame([player]);
   const result=world.act(player);
-  assert.equal(result.targetId,id);
-  assert.equal(result.feedback,`${prop.label}: ${prop.message}`);
-  assert.equal(result.travel,undefined);
+  assert.equal(result.targetId,prop.id);
+  return result;
+ };
+ const finish=(result,owner)=>{
+  assert(session.open(result.dialogue,owner));
+  while(session.active)assert(session.advance(1-owner));
+ };
+ const devRouting=new SaveRouting(()=>adapter);
+ devRouting.select('developer');
+ for(const count of [0,1,3]){
+  const current=new GameState();
+  assert(loadLocal(current,adapter));
+  const first=inspect(current,documents[0]);
+  assert(session.open(first.dialogue,0));
+  assert(session.cancel(0));
+  assert(inspect(current,documents[0]).dialogue);
+  for(const [i,prop] of documents.slice(0,count).entries())finish(inspect(current,prop),i%2);
+  assert(saveLocal(current,devRouting));
+  assert(storage.has(DEV_SAVE));
+  const reloaded=new GameState();
+  startSession(reloaded,'developer',{storage:adapter,destination});
+  for(const [i,prop] of documents.entries()){
+   const result=inspect(reloaded,prop);
+   if(i<count){assert.equal(result.feedback,`${prop.label}: ${prop.message}`);assert.equal(result.dialogue,undefined);}
+   else assert.equal(result.dialogue.name,prop.label);
+  }
+  const exit=basement.portals[0],players=portalPair(exit);
+  const world=new WorldObjects(basement,reloaded,geometry,[]);
+  world.beginFrame(players);
+  assert.equal(new TransitionSystem(basement.portals).request(world.act(players[0]).travel,players),exit);
+  assert.deepEqual({attic:reloaded.areas['moss-attic'],ground:reloaded.areas['moss-ground'],quests:reloaded.quests.records,items:reloaded.inventory.counts},progression);
+  assert.equal(reloaded.completed,false);
+  assert.equal(storage.get(NORMAL_SAVE),normalSave);
  }
- assert.deepEqual(state.inventory.counts,{});
- assert.equal(state.completed,false);
 });
-
 
 test('Basement side paths stop at the painted floor edge',()=>{
  const basement=mossFloors()[2],geometry=buildGeometry(basement);
