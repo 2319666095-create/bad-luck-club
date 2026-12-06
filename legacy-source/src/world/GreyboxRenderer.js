@@ -1,3 +1,4 @@
+import {drawBasementArt} from './BasementArt.js';
 import {drawChapterTerrain} from './ChapterTerrain.js';
 import {captureLayer,RenderLayers} from './RenderLayers.js';
 import {layoutSources,objectOwner} from './RenderOwnership.js';
@@ -39,9 +40,9 @@ export function createPlaceholderBirds(scene){
 }
 function label(scene,x,y,text,size,color,depth,origin=.5){const visible=new URLSearchParams(globalThis.location?.search??'').has('labels');return scene.add.text(x,y,text,{fontFamily:'Arial, sans-serif',fontSize:`${size}px`,fontStyle:'bold',color,align:'center',lineSpacing:5}).setOrigin(.5,origin).setDepth(depth).setVisible(visible);}
 export class GreyboxRenderer {
- constructor(scene,def,geometry){scene.renderLayers=new RenderLayers();this.scene=scene;this.def=def;scene.chapterTerrain=drawChapterTerrain(scene);this.geometry=geometry;this.theme=THEMES[def.kind];this.occluders=scene.illustratedMap?.occluders??[];this.layoutSources=layoutSources(scene.mossLayout);captureLayer(scene,'Terrain / room shell',()=>this.drawGround());captureLayer(scene,'Legacy / fallback vegetation',()=>this.drawWalls());captureLayer(scene,'Authored props / furniture',()=>this.drawProps());this.occluders.push(...drawMossLayout(scene,scene.mossLayout));captureLayer(scene,'Portal structures',()=>this.drawPortals());this.plateGraphics=scene.add.graphics().setDepth(-800);this.gateGraphics=scene.add.graphics();scene.renderLayers.track('Puzzle state',this.plateGraphics);scene.renderLayers.track('Puzzle state',this.gateGraphics);}
+ constructor(scene,def,geometry){scene.renderLayers=new RenderLayers();this.scene=scene;this.def=def;scene.chapterTerrain=def.id!=='moss-basement'&&drawChapterTerrain(scene);this.geometry=geometry;this.theme=THEMES[def.kind];this.occluders=scene.illustratedMap?.occluders??[];this.layoutSources=layoutSources(scene.mossLayout);captureLayer(scene,'Terrain / room shell',()=>this.drawGround());captureLayer(scene,'Legacy / fallback vegetation',()=>this.drawWalls());captureLayer(scene,'Authored props / furniture',()=>this.drawProps());this.occluders.push(...drawMossLayout(scene,scene.mossLayout));captureLayer(scene,'Portal structures',()=>this.drawPortals());this.plateGraphics=scene.add.graphics().setDepth(-800);this.gateGraphics=scene.add.graphics();scene.renderLayers.track('Puzzle state',this.plateGraphics);scene.renderLayers.track('Puzzle state',this.gateGraphics);}
  drawGround(){
-  const {scene,geometry,theme,def}=this;if(def.illustratedInterior){drawNpcRoom(scene,def,geometry);return;}if(isBurrow(def)){this.occluders.push(...drawInteriorRoom(scene,def,geometry));return;}if(scene.chapterTerrain)return;const g=scene.add.graphics().setDepth(-10000);g.fillStyle(theme.wall);g.fillRect(0,0,geometry.width,geometry.height);
+  const {scene,geometry,theme,def}=this;if(def.id==='moss-basement'){drawBasementArt(scene,geometry);return;}if(def.illustratedInterior){drawNpcRoom(scene,def,geometry);return;}if(isBurrow(def)){this.occluders.push(...drawInteriorRoom(scene,def,geometry));return;}if(scene.chapterTerrain)return;const g=scene.add.graphics().setDepth(-10000);g.fillStyle(theme.wall);g.fillRect(0,0,geometry.width,geometry.height);
   if(def.kind==='forest'){g.destroy();drawForestGround(scene,def,geometry);}
   else for(const cell of geometry.cells){const [x,y]=cell.split(',').map(Number);g.fillStyle(theme.floor);g.fillRect(x*TILE,y*TILE,TILE,TILE);}
   for(const mark of def.landmarks){label(scene,mark.x,mark.y,mark.title,15,theme.ink,-1000).setAlpha(.8);if(mark.subtitle)label(scene,mark.x,mark.y+22,mark.subtitle,10,theme.ink,-1000).setAlpha(.6);}
@@ -63,7 +64,7 @@ export class GreyboxRenderer {
  }
  drawProps(){
   const {scene,def}=this;
-  if(scene.illustratedMap||def.battle)return;
+  if(scene.illustratedMap||def.battle||def.id==='moss-basement')return;
   for(const p of def.props){
    if(p.paintedGround||this.layoutSources.has(p.id))continue;
    // Legacy decorative trunk footprints are still part of collision.
@@ -121,7 +122,7 @@ export class GreyboxRenderer {
   }
  }
  drawPortals(){
-  if(this.def.tutorial)return;
+  if(this.def.tutorial||this.def.id==='moss-basement')return;
   if(this.def.illustratedInterior){for(const p of this.def.portals)this.occluders.push(...drawNpcPortal(this.scene,p));return;}
   if(isBurrow(this.def)){for(const p of this.def.portals)this.occluders.push(...drawInteriorPortal(this.scene,p));return;}
   const g=this.scene.add.graphics().setDepth(-900);

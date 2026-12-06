@@ -1,3 +1,4 @@
+import {preloadBasementArt} from '../world/BasementArt.js';
 import {preloadChapterTerrain} from '../world/ChapterTerrain.js';
 import {layoutGeometry} from '../world/MossLayout.js';
 import {preloadArt,registerArt} from '../art/ArtAssets.js';
@@ -22,7 +23,7 @@ import { gameState, input, ui, inputDiagnostics } from '../runtime.js';
 export class WorldScene extends Phaser.Scene {
  constructor(def){super(def.id);this.def=def;}
  init(data={}){this.previewSession=Boolean(data.forestPreview);this.fadeArrival=Boolean(data.fadeArrival);this.entry=data.entry??this.bootEntry??Object.keys(this.def.entries)[0];}
- preload(){preloadChapterTerrain(this);preloadArt(this);}
+ preload(){preloadChapterTerrain(this);preloadArt(this);preloadBasementArt(this);}
  create(){
   registerArt(this);
   const def=this.def;this.mossLayout=['woodland','forgotten-camp'].includes(def.id)?this.cache.tilemap.get('ground-map-'+def.id)?.data:null;this.geometry=layoutGeometry(buildGeometry(def),this.mossLayout);this.areaState=gameState.area(def.id);gameState.visit(def.id);

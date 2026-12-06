@@ -62,3 +62,21 @@ test('forest → ground → attic → ground → developer basement → ground �
 test('an incomplete party never satisfies interactive entry',()=>{
  const def=mossFloors()[0],system=new TransitionSystem(def.portals);assert.equal(system.request('lift-up',[]),null);assert.equal(system.request('lift-up',[body({x:940,y:340})]),null);
 });
+
+test('Basement investigations are reachable and only return inspection feedback',()=>{
+ const basement=mossFloors()[2],state=new GameState(),geometry=buildGeometry(basement);
+ const world=new WorldObjects(basement,state,geometry,[]);
+ for(const id of ['basement-trial-pass','basement-records','basement-survival-rules']){
+  const prop=basement.props.find(candidate=>candidate.id===id);
+  const player=body({x:prop.x,y:prop.y+50});
+  assert(!geometry.solids.some(solid=>solid.id===id));
+  assert(canOccupy(player,geometry.solids));
+  world.beginFrame([player]);
+  const result=world.act(player);
+  assert.equal(result.targetId,id);
+  assert.equal(result.feedback,`${prop.label}: ${prop.message}`);
+  assert.equal(result.travel,undefined);
+ }
+ assert.deepEqual(state.inventory.counts,{});
+ assert.equal(state.completed,false);
+});
