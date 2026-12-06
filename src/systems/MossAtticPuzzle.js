@@ -17,9 +17,9 @@ export function registerAtticInteractions(model,registry,{players,commands,targe
  const add=(id,point,prompt,available=()=>!model.data.completed)=>registry.register({id,...point,w:0,h:0,range:75,prompt,exclusive:true,available,actions:{interact:p=>{
   const result=model.act(p.index,id,players(),commands(),target);onChange(result);return result;
  }}});
- add('attic-stabilizer',A.stabilizer,'Hold �� stabilizer');
+ add('attic-stabilizer',A.stabilizer,'Hold - stabilizer');
  for(const [i,n]of ATTIC_WEIGHTS.entries())add('approved-weight-'+n,A.weights[i],`Pick up / return ${n}`,p=>!model.data.completed&&(model.data.locations[n]==='home'||model.carrying(p.index)===n));
- add('attic-pan-left',A.left,'Left pan �� place / take weight');add('attic-pan-right',A.right,'Right pan �� place / take weight');
+ add('attic-pan-left',A.left,'Left pan - place / take weight');add('attic-pan-right',A.right,'Right pan - place / take weight');
 }
 const near=(p,q,r=65)=>Math.hypot(p.x-q.x,p.y-q.y)<=r;
 export class MossAtticPuzzle{
@@ -74,5 +74,5 @@ export class MossAtticPuzzle{
  }
  homeSolid(n){const i=ATTIC_WEIGHTS.indexOf(n),x=[637,716,798,881][i],w=[48,52,56,60][i];return {id:'approved-weight-'+n,...sourcePoint(x,600),w:w*1280/1402,h:26*1280/1402};}
  syncSolids(geometry){geometry.solids=geometry.solids.filter(s=>!s.id?.startsWith('approved-weight-')).concat(ATTIC_WEIGHTS.filter(n=>this.data.locations[n]==='home').map(n=>this.homeSolid(n)));}
- status(){const [l,r]=this.totals();return this.data.completed?'Basement hatch unlocked. Both birds can return by lift.':`${l} / ${r} �� ${this.holder===null?'One bird holds the stabilizer; the other loads the pans.':'Stabilizer held.'}${this.wet.progress>0?' Rain wets the worn mechanism...':''}`;}
+ status(){const [l,r]=this.totals();return this.data.completed?'Basement hatch unlocked. Both birds can return by lift.':`${l} / ${r} - ${this.holder===null?'One bird holds the stabilizer; the other loads the pans.':'Stabilizer held.'}${this.wet.progress>0?' Rain wets the worn mechanism...':''}`;}
 }

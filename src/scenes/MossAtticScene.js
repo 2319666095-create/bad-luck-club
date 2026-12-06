@@ -36,14 +36,14 @@ export class MossAtticScene extends WorldScene{
    this.weightLabels[i].setPosition(view.x,view.y-(loc==='home'?12:10)).setVisible(!m.data.completed||loc!=='home');
   });
   v.get('stabilizer').setRotation(m.holder===null?0:-.04);
-  const [a,b]=m.totals();this.balanceHint.setText(m.data.completed?'Basement released':`${a} / ${b}${m.holder===null?' �� Hold stabilizer':' �� Stable'}`);
+  const [a,b]=m.totals();this.balanceHint.setText(m.data.completed?'Basement released':`${a} / ${b}${m.holder===null?' - Hold stabilizer':' - Stable'}`);
  }
  update(time,delta){
   super.update(time,delta);if(!this.atticPuzzle||this.transitioning)return;
   const m=this.atticPuzzle;
   if(ui.paused){m.holder=null;m.wet.reset();}
   else if(m.tick(this.players,this.inputFrame.players,delta/1000,i=>this.personalRainclouds?.isActive(i)===true,p=>this.worldObjects.target(p)?.id==='attic-stabilizer')){
-   this.saveSession();gateChime(this);ui.say(m.data.route==='normal'?'Balanced! The basement hatch releases.':'The rain wets the worn mechanism. It slips level �� the basement hatch releases!');
+   this.saveSession();gateChime(this);ui.say(m.data.route==='normal'?'Balanced! The basement hatch releases.':'The rain wets the worn mechanism. It slips level - the basement hatch releases!');
   }
   m.syncSolids(this.geometry);this.paintPuzzle();if(!ui.paused)ui.setStatus(m.status());
  }
@@ -61,7 +61,7 @@ export class MossGroundPuzzleScene extends MossLiftScene{
   super.create();const hatch=this.worldObjects.registry.objects.find(o=>o.id==='basement-hatch');if(!hatch)return;
   const unlocked=()=>atticComplete(gameState);
   const portal=atticBasementPortal(this.def,gameState);if(portal)this.transitions.portals=[...this.transitions.portals,portal];
-  hatch.prompt=unlocked()?'Enter basement together':'Basement hatch �� locked';hatch.range=115;
+  hatch.prompt=unlocked()?'Enter basement together':'Basement hatch - locked';hatch.range=115;
   hatch.actions.interact=()=>unlocked()?{success:true,travel:'attic-basement-entry'}:{success:true,feedback:'The attic balance controls this hatch.'};
  }
 }
