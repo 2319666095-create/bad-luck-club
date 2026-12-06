@@ -31,6 +31,7 @@ export function questEntries(state){
   if(id===HAZEL_QUEST){title='The Undelivered Letter';detail=q.flags.routeDiscoverySeen?'Report your findings to Hazel.':q.flags.routeCompleted?'Speak to Hazel about the reconstructed route.':q.flags.mailDiscoverySeen?'Reconstruct the old route.':q.flags.mailCompleted?'Speak to Hazel about the triangle-marked letter.':q.flags.mailIntroSeen?'Match the letters with their destinations.':q.flags.indoorIntroSeen?'Investigate the Mail Shelf and Route Board.':"Enter Hazel's Treehouse.";}
   if(id==='a_merchants_favor'){title="A Merchant's Favor";const n=nibCoins(state).length;detail=n===3?'Return all three coins to Nib (3/3).':`Find Lucky Clover Coins in Western Woods (${n}/3).`;}
   if(id===RECEIPT_QUEST){title='A Damaged Receipt';detail=q.flags.verified?'Deliver the Archive Note to the records keeper.':'Take the Damaged Receipt to the Old Archives.';}
+  if(id==='moss_attic_balance'){title="Moss's Attic Balance";detail='Hold the stabilizer while your friend balances the four weights. The basement hatch is the reward.';}
   if(id==='moss_broken_lift'){title="Moss's Broken Lift";const n=['rusty_wrench','spare_rope','wooden_peg'].filter(part=>state.moss?.installed?.[part]).length;detail=n===3?'Hold both workshop handles together.':`Find and install the lift parts (${n}/3 installed).`;}
   return {id,title,detail:q.status==='completed'?'Completed':detail||'Continue the quest.',status:q.status};
  }).sort((a,b)=>Number(a.status==='completed')-Number(b.status==='completed'));

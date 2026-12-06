@@ -4,7 +4,7 @@ import {createWoodland} from './world/PlayableWorld.js?v=e442d-1';
 import {previewDef,isMossPreviewEntry} from './world/MossArtPreview.js';
 import {chooseStartup} from './startup/StartupMenu.js?v=w12d';
 import {MossIntroduction} from './systems/MossIntroduction.js';
-import {MossLiftScene} from './scenes/MossLiftScene.js?v=w12d3-bg';
+import {MossAtticScene,MossGroundPuzzleScene} from './scenes/MossAtticScene.js';
 import {MossScene} from './scenes/MossScene.js?v=e6-1';
 import {saveLocal} from './state/LocalSave.js';
 import {MushroomForestScene} from './scenes/MushroomForestScene.js';
@@ -30,7 +30,7 @@ const query=new URLSearchParams(window.location.search),developer=false;
 const legacy=false; // Startup selection owns entry; URL flags never override normal progress.
 const woodland=createWoodland();
 const mossPreview=startup.mode==='developer'&&isMossPreviewEntry(startup.entry);
-const burrowScenes=mossFloors(startup.mode==='developer'&&query.get('devBurrow')==='1'&&!mossPreview).map(def=>def.id==='moss-ground'?new MossLiftScene(def):new WorldScene(mossPreview&&def.id===startup.scene?previewDef(def,startup.entry):def));
+const burrowScenes=mossFloors(startup.mode==='developer'&&query.get('devBurrow')==='1'&&!mossPreview).map(def=>def.id==='moss-ground'?new MossGroundPuzzleScene(def):def.id==='moss-attic'&&!mossPreview?new MossAtticScene(def):new WorldScene(mossPreview&&def.id===startup.scene?previewDef(def,startup.entry):def));
 const opening=startup.scene;
 document.body.classList.add('production');
 document.body.classList.toggle('debug-tools',query.has('debug'));
