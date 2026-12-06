@@ -1,0 +1,79 @@
+@import url('./hazel-mail.css');
+/* Visual Pass 01A. Foundation tokens; approved portraits remain external assets. */
+@font-face{font-family:'Patrick Hand';src:url('/bad-luck-club/fonts/PatrickHand-Regular.ttf') format('truetype');font-display:swap;font-weight:400}
+@font-face{font-family:Kalam;src:url('/bad-luck-club/fonts/Kalam-Bold.ttf') format('truetype');font-display:swap;font-weight:700}
+:root{--ink:#302d29;--paper:#f2ead7;--paper-shade:#e5dec5;--forest:#536b50;--olive:#92945a;--rust:#a85639;--mist:#6a808b;--font-body:'Patrick Hand',sans-serif;--font-display:Kalam,'Patrick Hand',sans-serif;--text-small:clamp(15px,1.2vw,18px);--text-body:clamp(19px,1.6vw,23px);--text-dialogue:clamp(23px,2.2vw,32px);--text-title:clamp(25px,2.3vw,34px);--space:8px;--outline:2px solid var(--ink);--panel-width:1120px;--hud-width:255px;--portrait-width:clamp(100px,13vw,180px);--dialogue-height:25vh;font-family:var(--font-body);color:var(--paper);color-scheme:light}
+button,kbd{font-family:var(--font-body)}button:focus-visible{outline:3px solid var(--rust);outline-offset:3px}h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:0}h2{font-size:var(--text-title)}h3{font-size:var(--text-body)}
+.production .tools{display:none}.production .inputs{width:var(--hud-width);max-width:46vw;left:18px;top:18px;padding:0;gap:8px;background:none;border:0;transform:none}.bird-status{display:flex;gap:10px;align-items:center;width:100%;padding:8px 12px 8px 8px;background:var(--paper);color:var(--ink);border:var(--outline);border-radius:3px 11px 4px 7px;box-shadow:2px 3px 0 #302d2940}.bird-status:nth-child(2){border-radius:8px 3px 8px 4px}.hud-portrait{width:45px;height:60px;flex-shrink:0;display:grid;place-items:center;font:700 30px var(--font-display);background:var(--paper-shade);color:var(--rust);border-right:2px solid currentColor;border-radius:45% 20% 35% 10%}.hud-portrait[data-character=Peb]{color:var(--mist)}.hud-portrait img{width:100%;height:100%;object-fit:contain}.bird-vitals{flex:1;min-width:0}.bird-vitals>b{font:700 17px var(--font-display);line-height:1}.production .inputs [id$=-health],.production .inputs [id$=-misfortune]{display:flex;gap:4px;margin:3px 0 0;min-height:0}.feather{display:block;width:22px;height:17px;border:1px solid var(--ink);border-radius:85% 12% 75% 10%;transform:rotate(-13deg);position:relative;background:var(--rust)}.feather:after{content:'';position:absolute;left:3px;bottom:4px;width:17px;height:1px;background:var(--ink);transform:rotate(-26deg)}.bird-status:nth-child(2) .feather{background:var(--mist)}.feather.empty{opacity:.25!important;background:transparent!important}.production .inputs [id$=-misfortune]{gap:2px;margin-top:7px}.fortune-segment{height:8px;width:8px;display:block;border:1px solid #756681;transform:skew(-8deg);background:transparent}.fortune-segment.full{background:#756681}.fortune-segment.half{background:linear-gradient(90deg,#756681 50%,transparent 50%)}.production .inputs [id$=-passives]{display:block;font-size:14px;line-height:1.15;max-width:165px;white-space:normal}.production .inputs [id$=-passives]:empty{display:none}
+#map-panel{top:18px;right:18px;bottom:auto;width:min(430px,calc(100vw - 36px));background:var(--paper);color:var(--ink);border:var(--outline);border-radius:8px 3px 12px 4px;padding:12px;max-height:calc(100vh - 36px);overflow:auto}#map-panel.compact-map{width:clamp(125px,16vw,195px);padding:5px;pointer-events:none;overflow:hidden}.compact-map .map-heading,.compact-map #map-legend,.compact-map>p{display:none}.compact-map #minimap{margin:0}#minimap{border-radius:4px 8px 3px 6px}.map-heading{font-family:var(--font-display);font-size:18px}#map-legend{font-size:16px;color:var(--forest)}#map-panel>p{font-size:15px;color:var(--forest)}
+#menu{background:#1d281e77}.menu-card{background:var(--paper);color:var(--ink);border:var(--outline);border-radius:4px 10px 3px 8px;box-shadow:5px 7px 0 #18211955;width:560px;padding:24px 30px}.menu-card p{font-size:var(--text-body);line-height:1.4;color:var(--ink)}.menu-card .muted,#device-list{font-size:var(--text-small);color:var(--forest)}.menu-card h3,.controls-grid b{color:var(--forest)}.menu-card button{font-size:var(--text-body);background:var(--paper-shade);color:var(--ink);border:1px solid #666749;border-radius:3px 7px 2px 5px;line-height:1.3;padding:10px 14px}.menu-card button:hover,.menu-card button:focus-visible{background:#d5d6b6}.menu-card button.primary{background:var(--forest);color:var(--paper)}.menu-card a{color:var(--forest);font-size:var(--text-small)}
+#dialogue-view{left:50%;bottom:20px;width:min(900px,calc(100vw - 40px));padding:20px 28px;max-height:48vh;background:var(--paper);color:var(--ink);border:var(--outline);border-radius:4px 11px 3px 9px;box-shadow:3px 5px 0 #302d2944;overflow:auto}#dialogue-view #dialogue-speaker{font-family:var(--font-display);font-size:var(--text-title);color:var(--rust);margin:0 0 4px;line-height:1.3}#dialogue-view #dialogue-text,.production #dialogue-text{font-family:var(--font-body);font-size:var(--text-dialogue)!important;line-height:1.25;color:var(--ink);margin:0;min-height:0}#dialogue-view #dialogue-owner,.production #dialogue-owner{font:400 18px var(--font-body)!important;line-height:1.2;text-align:right;margin:8px 0 0;color:var(--forest)}#dialogue-view #dialogue-progress,#dialogue-view button{display:none}.dialogue-portrait{display:none}
+#dialogue-view.important-dialogue{width:min(var(--panel-width),calc(100vw - 40px));min-height:var(--dialogue-height);max-height:60vh;padding:20px 28px 18px calc(var(--portrait-width) + 42px);border-radius:7px 3px 12px 4px}#dialogue-view.important-dialogue .dialogue-portrait{display:grid;place-items:center;position:absolute;left:18px;top:20px;bottom:20px;width:var(--portrait-width);color:var(--olive);font:700 clamp(60px,8vw,100px) var(--font-display);border-right:2px solid #92945a80;background:#e5dec560;border-radius:40% 8% 25% 3%;overflow:hidden}.dialogue-portrait img{width:100%;height:100%;object-fit:contain}.dialogue-portrait[data-character=Pip]{color:var(--rust)!important}.dialogue-portrait[data-character=Peb]{color:var(--mist)!important}
+#dialogue-choices{display:grid;gap:8px;margin-top:12px}#dialogue-choices:empty{display:none}#dialogue-choices>div{font:400 clamp(20px,1.8vw,26px)/1.25 var(--font-body);padding:8px 14px;border:1px solid #70694e;border-radius:3px 7px 2px 5px;background:var(--paper-shade);color:var(--ink)}#dialogue-choices>div[aria-selected=true]{border:2px solid var(--ink);background:var(--forest);color:var(--paper);box-shadow:2px 2px 0 #302d2940}
+#dialogue-view.speech-bubble{width:min(360px,calc(100vw - 24px));max-height:calc(100vh - 24px);padding:14px 18px;border-radius:16px 12px 14px 3px;background:var(--paper)}#dialogue-view.speech-bubble #dialogue-speaker{font-size:20px}#dialogue-view.speech-bubble #dialogue-text{font-size:clamp(21px,1.8vw,25px)!important;line-height:1.2}.speech-bubble .dialogue-portrait{display:none}#dialogue-view.speech-bubble[data-speaker=Peb]{border-color:var(--mist)}#dialogue-view.speech-bubble[data-speaker=Peb] #dialogue-speaker{color:var(--mist)}
+#inventory-view p,#inventory-view h3{color:var(--ink)}#inventory-items h3{font-size:var(--text-body);color:var(--forest)}#inventory-view button{font-size:var(--text-body);border-radius:3px 6px 2px 4px}#inventory-view #journal-owner{font-size:var(--text-small)}#journal-tabs button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}#inventory-items{max-height:48vh}#inventory-items article{padding:12px 6px}.fan-card span{font-family:var(--font-body);font-size:14px}.card-fan small{font-family:var(--font-body);font-size:16px;white-space:nowrap}
+#status,.production #status,#toast,#item-notification{font:400 var(--text-body)/1.25 var(--font-body);background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:3px 7px 2px 5px;box-shadow:2px 3px 0 #302d2930}.production #status{bottom:18px}.production #toast{bottom:65px;max-width:min(600px,90vw)}#item-notification{top:20px;max-width:40vw}#menu.dialogue-mode~#toast{display:none}
+@media(max-width:650px){:root{--hud-width:205px;--portrait-width:70px}.production .inputs{left:10px;top:10px;max-width:51vw}.bird-status{padding:6px;gap:6px}.hud-portrait{width:32px;height:48px;font-size:23px}.feather{width:18px;height:14px}.feather:after{width:13px}.fortune-segment{width:6px;height:7px}.bird-vitals>b{font-size:15px}#map-panel{right:10px;top:10px}#dialogue-view.important-dialogue{width:calc(100vw - 20px);bottom:10px;padding:14px 16px 12px 100px;max-height:65vh}#dialogue-view.important-dialogue .dialogue-portrait{left:12px;top:14px;bottom:14px;font-size:46px}#dialogue-view #dialogue-speaker{font-size:24px}.menu-card{padding:18px}.journal-party{grid-template-columns:1fr}}
+@media(max-height:550px){.bird-status{padding:4px 8px}.hud-portrait{height:40px}.production .inputs{gap:4px}#dialogue-view.important-dialogue{bottom:10px;padding-top:12px;padding-bottom:10px;max-height:75vh}#dialogue-view #dialogue-text{font-size:23px!important}#dialogue-choices{gap:5px;margin-top:8px}#dialogue-choices>div{padding:5px 10px;font-size:20px}#dialogue-view #dialogue-speaker{font-size:23px}}
+body:has(#menu.dialogue-mode:not(.hidden)) #toast,body:has(#menu.dialogue-mode:not(.hidden)) #status{visibility:hidden}
+
+/* Shared reference-conditioned atlas: the same Moss design is used in world and dialogue. */
+.hud-portrait.has-art{width:52px;height:52px;flex-shrink:0;border:0;border-radius:0;background-color:transparent;background-repeat:no-repeat}
+#dialogue-view.important-dialogue .dialogue-portrait.has-art{height:var(--portrait-width);bottom:auto;top:22px;background-color:transparent;background-repeat:no-repeat;border:0;border-radius:0}
+
+#startup-menu{position:fixed;inset:0;z-index:100;background:#263b30;display:grid;place-items:center;padding:20px;overflow:auto}#startup-menu .menu-card{max-height:90vh;overflow:auto}#startup-menu button:disabled{opacity:.4;cursor:default}
+
+#battle-enemy {
+ position:absolute;
+ top:18px;
+ left:50%;
+ transform:translateX(-50%);
+ width:min(35vw,400px);
+ padding:5px 10px 8px;
+ border:1px solid var(--ink);
+ border-radius:7px 4px 8px 4px;
+ background:var(--paper);
+ color:var(--ink);
+ text-align:center;
+ font:700 clamp(14px,2vw,21px) var(--font-display);
+}
+#battle-enemy progress {
+ display:block;
+ width:100%;
+ height:12px;
+ accent-color:#a84e36;
+}
+
+body.mushroom-battle :is(#map-panel,#map-button,#menu-map){display:none!important}
+#map-region:not([hidden]){display:block;text-align:center;font-family:"Patrick Hand",cursive;line-height:1.15;margin:2px 0 5px}
+#map-panel.compact-map #map-region{font-size:clamp(12px,1.15vw,16px)}
+
+/* Nib's merchant portrait appears in the compact in-world dialogue bubble. */
+#quest-tracker{position:absolute;right:18px;top:38vh;width:clamp(175px,22vw,290px);max-height:44vh;overflow:auto;pointer-events:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:8px 4px 10px 4px;padding:8px 12px;font:16px/1.2 var(--font-body);box-shadow:2px 3px 0 #302d2935}
+#quest-tracker summary{cursor:pointer;font:700 20px var(--font-display);color:var(--forest)}#quest-count{float:right;color:var(--rust)}
+#quest-list article{border-top:1px solid #b8ac91;padding:7px 0}#quest-list p{margin:4px 0;font-size:15px}#quest-list .completed{opacity:.65}#quest-list .completed strong{color:var(--forest)}
+body:has(#map-panel:not(.compact-map)) #quest-tracker{visibility:hidden}
+#dialogue-view.important-dialogue[data-speaker=Nib] .dialogue-portrait.has-art{height:var(--portrait-width);width:var(--portrait-width);top:22px;bottom:auto;padding:0;box-sizing:border-box;overflow:hidden;display:grid;place-items:center}
+#dialogue-view[data-speaker=Nib] .dialogue-portrait img{display:block;position:absolute;inset:0;width:100%;height:100%;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center top}
+#dialogue-view.important-dialogue[data-speaker=Hazel] .dialogue-portrait.has-art{height:var(--portrait-width);max-height:calc(100% - 44px);width:var(--portrait-width);top:22px;bottom:auto;padding:0;box-sizing:border-box;overflow:hidden;display:grid;place-items:center}
+#dialogue-view[data-speaker=Hazel] .dialogue-portrait img{display:block;position:absolute;inset:0;width:100%;height:100%;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center top}
+@media(max-width:650px){#quest-tracker{right:10px;top:35vh;width:165px;padding:6px 8px;font-size:14px}#quest-tracker summary{font-size:16px}#quest-list p{font-size:13px}}
+#quest-tracker{position:static;box-sizing:border-box;width:100%;max-height:min(200px,30vh);overflow:auto;margin:0;flex-shrink:0;overflow-wrap:anywhere}
+body:has(#map-panel:not(.compact-map)) #quest-tracker{visibility:visible}
+body:has(#menu.dialogue-mode:not(.hidden)) #quest-tracker{max-height:min(100px,15vh)}
+body:has(#shop-view:not(.hidden)) #menu .menu-card{width:min(860px,94vw);max-height:90vh;overflow:auto}
+#shop-view nav{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#shop-view nav button{width:auto;margin:2px;padding:7px 10px}
+.shop-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+#shop-view button[aria-pressed=true]{background:var(--forest);color:var(--paper)}#shop-view button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:650px){.shop-columns{grid-template-columns:1fr}.shop-shelf{max-height:32vh;overflow:auto}}
+#dialogue-view.speech-bubble[data-speaker=Nib]{padding-left:92px;min-height:82px}
+#dialogue-view.speech-bubble[data-speaker=Nib] .dialogue-portrait.has-art{display:grid;place-items:center;position:absolute;left:12px;top:10px;bottom:10px;width:68px;height:auto;flex:none;padding:3px;box-sizing:border-box;background:transparent;border:0;overflow:hidden}
+/* One journal leaf, directly below the quest log; independent of its scroll box. */
+.bad-luck-reminder{position:relative;display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:8px;box-sizing:border-box;width:320px;max-width:min(46vw,calc(100vw - 36px));flex:none;padding:12px 16px 12px 10px;background:radial-gradient(ellipse at 18% 15%,#fff8e6a0,transparent 65%),repeating-linear-gradient(116deg,#b8a47b08 0 1px,transparent 1px 5px),var(--paper);border:1px solid #b7a58570;border-radius:5px 12px 7px 10px / 9px 5px 13px 5px;box-shadow:1px 3px 6px #302d2940,inset 0 0 12px #b3a37b26;pointer-events:none;font:16px/1.25 var(--font-body);color:var(--ink);opacity:1;transition:opacity 220ms ease,display 220ms allow-discrete}
+.bad-luck-reminder::after{content:'';position:absolute;right:8px;top:-2px;width:12px;height:26px;background:#8b7196;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);box-shadow:inset 2px 0 #d6c2db4d;pointer-events:none}
+.bad-luck-reminder[hidden]{display:none;opacity:0}
+@starting-style{.bad-luck-reminder:not([hidden]){opacity:0}}
+.reminder-art{display:block;width:100%;height:auto;max-height:112px;object-fit:contain;align-self:center}.reminder-copy{min-width:0;overflow-wrap:break-word}.reminder-title{display:block;padding-right:5px;font:700 17px/1.2 var(--font-display);color:#755779}
+.bad-luck-reminder p{margin:5px 0 0;font-size:16px;line-height:1.2}.bad-luck-reminder .reminder-reassurance{font-size:14px;font-style:italic;color:#654d70}
+@media(max-width:650px){.bad-luck-reminder{max-width:min(320px,calc(100vw - 20px));grid-template-columns:62px minmax(0,1fr);padding:10px 14px 10px 8px}}
+@media(prefers-reduced-motion:reduce){.bad-luck-reminder{transition:none}}

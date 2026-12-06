@@ -1,0 +1,16 @@
+{
+  "source_commit": "3ddc508484bcefb6d9d7cf33898edc84c2c62c97",
+  "scope": "Official moss-attic art user acceptance preview",
+  "entry": [
+    "Moss attic",
+    "moss-attic",
+    "lift"
+  ],
+  "runtime": "Exact source subtree except deployment-only StartupMenu uses original destination and in-memory storage adapter from existing Ground Floor preview",
+  "preserved": [
+    "E8 production root",
+    "preview/w12d Ground Floor acceptance"
+  ],
+  "save_schema_changes": false,
+  "gameplay_changes": false
+}
