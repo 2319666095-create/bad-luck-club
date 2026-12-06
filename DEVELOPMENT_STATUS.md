@@ -345,3 +345,10 @@ Play the receipt loop and all six maps in a real desktop browser, test two contr
 - Publish only preview/w12d; keep E8 root unchanged. Cache version w12d3-desk. Do not start Attic/Basement/W1.2E; await user desk recheck.
 
 - Final correction source `af41aff2244916ac7a042e8f81ebdaafca4a28db`; isolated Pages `40f5146e2aea78bd1bab198973dc4ec281f463f4`. Final diff preserves original UTF-8 labels. Pages run 47613602037: success. Actual online browser displayed the enlarged desk collider aligned to the tabletop/body. Pip (W then sustained D) and Peb (Up then sustained Right) independently stopped at the west desk edge above the former narrow collider; neither entered the painted tabletop. No browser errors/warnings. Collision diagnostics restored off. E8 root untouched (all three deployment file changes under preview/w12d). User final desk recheck remains pending.
+
+
+## W1.2D.3 Ground Floor — user acceptance passed (2026-12-06)
+
+- User confirmed the original flow and all other reviewed areas normal, reported the workbench collision issue, then explicitly confirmed the deployed correction passed inspection. Ground Floor manual acceptance is now **PASSED**; this supersedes the earlier pending Ground Floor/desk acceptance notes.
+- Accepted runtime source: `af41aff2244916ac7a042e8f81ebdaafca4a28db`. Accepted isolated Pages deployment: `40f5146e2aea78bd1bab198973dc4ec281f463f4`; successful Pages run `47613602037`. Review URL: https://2319666095-create.github.io/bad-luck-club/preview/w12d/?v=w12d3-desk . Automated and browser verification limits remain as documented; user approval is not a claim of additional automated or hardware tests.
+- Existing art, story, repair progression, saves and development history retained. E8 root remains unchanged. Documentation-only acceptance record; no new gameplay or deployment. Stop here and await the user's next instruction. Attic, Basement, balance puzzle and W1.2E have not been started.
