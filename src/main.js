@@ -13,7 +13,7 @@ import {prepareMushroomForest} from './combat/MushroomEncounter.js';
 import {RegistrationScene} from './scenes/RegistrationScene.js';
 import {connectTutorial} from './world/RegistrationClearing.js';
 import { NPC_INTERIORS, connectNpcInteriors } from './world/NpcInteriors.js';
-import { connectMoss, mossFloors } from './world/MossBurrow.js?v=w12d3';
+import { connectMoss, mossFloors } from './world/MossBurrow.js?v=w12d3-desk';
 import { woodlandForReview } from './world/Chapter2A.js';
 import Phaser from 'phaser';
 

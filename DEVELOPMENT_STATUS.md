@@ -335,3 +335,11 @@ Play the receipt loop and all six maps in a real desktop browser, test two contr
 - Node v24.22.3: W1.2D.3 focused test 3,308 actual input/movement frames, both role orders, outdoors wrench, two indoors pickups, all targets, original 1.5s hold, paired lift/forest portals and save/reload; previous W1.2D test passed. Full text snapshot 12 pass, 7 binary-dependent ENOENT blocked (not full regression). Live browser verification and deployment record follow.
 
 - Final W1.2D.3 deploy: source code `217cd75189afd51448dcc0d6daf079d7f5fae6db`, isolated Pages `5b4200ea2a4950b020bd3b191d12aed7694843be`, run 47543629785 success. Live visual: approved background rendered, old tiled/portal duplicate graphics absent, motor and repair components visible, no browser errors/warnings. Full actual live two-player interaction replay and visual acceptance remain pending; module-level movement tests verified. E8 root unchanged. Owner-account handoff in `docs/handoff/START_HERE.md`. No attic/basement or gameplay phase started.
+
+
+## W1.2D.3 — Ground Floor workbench collision correction (2026-12-06)
+
+- User manual acceptance: original flow and all other reviewed areas reported normal; right-hand writing/workbench could be walked through. Only this collision is being corrected; final desk recheck remains pending.
+- `moss-workbench` retains its ID and x=1030, width=340; its collider changes from y=690, height=78 (651–729) to y=640, height=180 (550–730), covering the painted rear tabletop and desk body. West aisle stays open. Artwork, pickups, repair logic, saves, portals and other rooms unchanged.
+- Node v24.22.3: `node --test tests/moss-ground-w12d3.mjs tests/moss-w12d.mjs`: 2 passed, 0 failed; 4,684 + 5,520 real input/movement frames. Added two-player directional tabletop probes and west-aisle checks. The new probe fails against the old collider (bird 0 enters from KeyD), passes with the correction. No full binary-asset regression claim; Git clone remains unavailable due to local DNS.
+- Publish only preview/w12d; keep E8 root unchanged. Cache version w12d3-desk. Do not start Attic/Basement/W1.2E; await user desk recheck.

@@ -21,6 +21,28 @@ for(const pair of Object.values(ground.entries)){assert(pair.every(p=>canOccupy(
 const woodland=createWoodland(),outGeo=buildRuntimeGeometry(woodland,JSON.parse(fs.readFileSync(new URL('../levels/chapter/woodland.tmj',import.meta.url))));
 const keys=[['KeyA','KeyD','KeyW','KeyS'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']],event=code=>({code,preventDefault(){}});
 let frames=0;
+// The painted rear tabletop used to be walkable above the narrow desk collider.
+// Drive each real input binding into the desk from its three exposed edges.
+for(const index of [0,1])for(const probe of [
+ {x:810,y:580,key:1,axis:'x',limit:845,sign:1},
+ {x:810,y:620,key:1,axis:'x',limit:845,sign:1},
+ {x:810,y:690,key:1,axis:'x',limit:845,sign:1},
+ {x:920,y:510,key:3,axis:'y',limit:536.5,sign:1},
+ {x:1030,y:510,key:3,axis:'y',limit:536.5,sign:1},
+ {x:1160,y:510,key:3,axis:'y',limit:536.5,sign:1},
+ {x:920,y:800,key:2,axis:'y',limit:743.5,sign:-1}
+]){
+ const state=new GameState(),world=new WorldObjects(ground,state,geo,[]),input=new InputManager(null,()=>[]);
+ const players=[0,1].map(i=>({index:i,...PLAYER_SIZE,...(i===index?{x:probe.x,y:probe.y}:{x:700,y:800})}));
+ assert(canOccupy(players[index],world.solids()));
+ const key=keys[index][probe.key];input.onDown(event(key));
+ for(let n=0;n<100;n++){world.beginFrame(players);movePlayers(players,input.poll().players,.04,world.solids(),TETHER);frames++;}
+ input.onUp(event(key));input.destroy();
+ assert(probe.sign*(players[index][probe.axis]-probe.limit)<=.01,'bird '+index+' entered painted desk from '+key);
+ assert(canOccupy(players[index],world.solids()));
+}
+for(const y of [550,580,620,660,710])assert(!canOccupy({x:1030,y,...PLAYER_SIZE},geo.solids),'painted tabletop is solid');
+for(const y of [520,580,640,700,780,815])assert(canOccupy({x:810,y,...PLAYER_SIZE},geo.solids),'west desk aisle remains open');
 function session(def,state,geometry,entry){
  const world=new WorldObjects(def,state,geometry,[]),players=def.entries[entry].map((p,index)=>({...p,...PLAYER_SIZE,index})),input=new InputManager(null,()=>[]);
  const tick=dt=>{const frame=input.poll();world.beginFrame(players);movePlayers(players,frame.players,dt,world.solids(),TETHER);frames++;return frame.players;};

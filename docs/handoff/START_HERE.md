@@ -80,3 +80,6 @@ W1.2C approved assets 已提交。W1.2D 完成四个静态天平预览：A 空�
 
 ## 8. 给新账号的复制指令
 请读取 GitHub 仓库 2319666095-create/bad-luck-club，分支 development/moss-w12d，先看 docs/handoff/START_HERE.md、DEVELOPMENT_STATUS.md、docs/W1.2D_MOSS_ART_PREVIEW.md 以及 docs/handoff 下历史审计。我们正处于 W1.2D.3 Ground Floor 已接入并部署但未最终人工验收阶段。线上 https://2319666095-create.github.io/bad-luck-club/preview/w12d/ 。请先确认分支与 Pages 最新提交、完整素材可用、原 Moss 故事与存档，继承已有工程，不重建、不替换 E8 正式根页面、不提前进入 Attic/Basement/任何新玩法。按我接下来给你的要求执行，未明确要求请勿自动修改代码。 
+
+## 9. 2026-12-06 人工验收与书桌碰撞修复
+用户确认原流程及其余部分正常，仅右侧书桌可穿过。修复 `moss-workbench` 为 (1030,640),340×180，覆盖桌面；原 (1030,690),340×78 过窄。保留家具美术与其他逻辑。两项专项测试通过（4,684 + 5,520 帧）；旧配置会触发新增穿桌测试失败。仅更新 preview/w12d，缓存号 w12d3-desk；待用户复查此书桌后再确认 Ground Floor 最终验收，不推进后续阶段。
