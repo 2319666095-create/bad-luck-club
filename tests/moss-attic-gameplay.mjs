@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {GameState} from '../src/state/GameState.js';
 import {MossAtticPuzzle,ATTIC_WEIGHTS,ATTIC_RAIN,ATTIC_QUEST,atticComplete,atticBasementPortal,registerAtticInteractions} from '../src/systems/MossAtticPuzzle.js';
 import {TransitionSystem} from '../src/systems/TransitionSystem.js';
+import {InputManager} from '../src/input/InputManager.js';
 import {APPROVED_ATTIC_ANCHORS as A} from '../src/world/MossAtticArt.js';
 import {mossFloors} from '../src/world/MossBurrow.js';
 import {buildRuntimeGeometry} from '../src/world/geometry.js';
@@ -9,6 +10,13 @@ import {WorldObjects} from '../src/systems/WorldObjects.js';
 import {saveLocal,loadLocal} from '../src/state/LocalSave.js';
 import {PLAYER_SIZE,canOccupy} from '../src/systems/physics.js';
 let checks=0;const check=(value,message)=>{assert(value,message);checks++;};
+{
+ const input=new InputManager(null,()=>[]),event=code=>({code,preventDefault(){}});
+ input.onDown(event('KeyE'));check(input.poll().players[0].interactHeld,'existing P1 held input');
+ check(input.poll().players[0].interactHeld,'hold survives pulse consumption');
+ input.onUp(event('KeyE'));check(!input.poll().players[0].interactHeld,'release clears hold');
+ input.onDown(event('Enter'));check(input.poll().players[1].interactHeld,'existing P2 held input');input.destroy();
+}
 function setup(){
  const state=new GameState(),model=new MossAtticPuzzle(state),def=mossFloors()[1],geometry=buildRuntimeGeometry(def,null),world=new WorldObjects(def,state,geometry,[]);
  const players=[{index:0,...PLAYER_SIZE,...A.stabilizer},{index:1,...PLAYER_SIZE,x:900,y:640}],commands=[{},{}];
@@ -20,6 +28,12 @@ function setup(){
  const pickup=(i,n)=>{at(i,{x:A.weights[ATTIC_WEIGHTS.indexOf(n)].x,y:A.weights[ATTIC_WEIGHTS.indexOf(n)].y+38});check(act(i,'approved-weight-'+n).success,'pickup '+n);};
  const place=(i,side)=>{at(i,A[side]);return act(i,'attic-pan-'+side);};
  return {state,model,players,commands,geometry,world,target,tick,at,act,pickup,place};
+}
+{
+ const s=setup(),n=2;s.at(0,{...A.weights[0],y:A.weights[0].y+38});s.at(1,{...A.weights[0],y:A.weights[0].y-45});
+ const target=s.world.registry.objects.find(o=>o.id==='approved-weight-'+n);s.world.beginFrame(s.players);
+ check(s.world.registry.execute(s.players[0],'interact',{},target).success,'first same-frame pickup');
+ check(!s.world.registry.execute(s.players[1],'interact',{},target).success&&s.model.carrying(0)===n&&!s.model.carrying(1),'same-frame pickup cannot duplicate');
 }
 for(const reverse of [false,true]){
  const s=setup();s.commands[0]={interactHeld:true};
