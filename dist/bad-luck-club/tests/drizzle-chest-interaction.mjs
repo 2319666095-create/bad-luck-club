@@ -85,7 +85,7 @@ assert(animateChestAction(scene,{chestOpen:true,chestAction:'open'}));assert.equ
 assert(animateChestAction(scene,{chestOpen:true,chestAction:'claim'}));assert.equal(art.key,'drizzle_storage_chest_open');
 assert.equal(sparkles.length,5);assert.equal(pending.length,5);
 while(pending.length)pending.shift().onComplete();assert(sparkles.every(dot=>dot.destroyed));
-animateChestAction(scene,{chestOpen:false,chestAction:'close'});assert.deepEqual(cues,['chestOpen','chestClose','chestOpen','pickup','chestClose']);
+animateChestAction(scene,{chestOpen:false,chestAction:'close'});assert.deepEqual(cues,['chestOpen','chestClose','chestOpen','chestClaim','chestClose']);
 pending.shift().onComplete();pending.shift().onComplete();assert.equal(art.key,'drizzle_storage_chest');
 delete scene.tweens;assert(animateChestAction(scene,{chestOpen:true,chestAction:'open'}));assert.equal(art.key,'drizzle_storage_chest_open','safe no-tween fallback');
 assert.equal(animateChestAction({},{}),false);

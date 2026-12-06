@@ -59,13 +59,15 @@ export class MushroomBattleScene extends WorldScene {
    if(!this.cardPreview){
     const oldPeck=this.battle.birds.map(b=>b.peck);
     const oldHp=this.battle.birds.map(b=>b.hp);
+    const oldLuck=this.battle.birds.map(b=>b.misfortune);
     const oldEnemyHp=this.battle.enemy.hp,oldPhase=this.battle.enemy.phase;
     this.battle.tick(dt,commands);
     this.cardSystem.tick(dt);
-    const hit=this.battle.enemy.hp<oldEnemyHp||this.battle.birds.some((b,i)=>b.hp<oldHp[i]);
-    if(hit)this.audioCue('hit');
+    if(this.battle.enemy.hp<oldEnemyHp)this.audioCue('hit');
     else if(this.battle.birds.some((b,i)=>b.peck>oldPeck[i]))this.audioCue('peck');
-    if(oldPhase!==this.battle.enemy.phase&&this.battle.enemy.phase==='recovery'&&this.battle.enemy.attack!=='spore')this.audioCue('mushroomImpact');
+    if(this.battle.birds.some((b,i)=>b.hp<oldHp[i]))this.audioCue('damage');
+    if(this.battle.birds.some((b,i)=>b.misfortune>oldLuck[i]))this.audioCue('badLuckRise');
+    if(oldPhase!==this.battle.enemy.phase&&this.battle.enemy.phase==='recovery')this.audioCue(this.battle.enemy.attack==='spore'?'mushroomSpores':'mushroomImpact');
    }
   }
   if(consumed||this.transitioning||this.battle.outcome)this.cardSystem.close();

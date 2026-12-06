@@ -1,6 +1,9 @@
 const windswept=new URL('../../title/assets/Windswept.mp3',import.meta.url).href;
-export const MUSIC=Object.freeze({menu:windswept,forest:windswept,interior:null,mystery:null,combat:null,boss:null});
-export const AMBIENCE=Object.freeze({forest:null,interior:null,water:null,rain:null});
+const asset=name=>new URL('../../assets/audio/'+name+'.mp3',import.meta.url).href;
+export const MUSIC=Object.freeze({menu:windswept,forest:windswept,interior:asset('music/interior'),mystery:asset('music/mystery'),combat:asset('music/combat'),boss:asset('music/boss')});
+export const AMBIENCE=Object.freeze({forest:asset('ambience/forest'),interior:asset('ambience/interior'),water:asset('ambience/water'),rain:asset('ambience/rain')});
+export const MUSIC_NAMES={forest:'Windswept',interior:'Folk Round',mystery:'Reign Supreme',combat:'Run Amok',boss:'Reign'};
+export const AMBIENCE_NAMES={forest:'Forest ambience',interior:'Indoor wind',water:'Flowing water',rain:'Rain'};
 
 export function musicForScene(def){
  if(def.battle)return 'combat';
@@ -9,22 +12,20 @@ export function musicForScene(def){
  return 'forest';
 }
 
-// Reuse the original registration, Moss and storage chest sequences.
+// Original project cues retained for gates, tools, doors and chests.
 const open={notes:[190,315],type:'triangle',interval:.065,decay:.15,bend:.63,level:.038};
 const close={...open,notes:[260,130]};
 const claim={...open,notes:[660,880,1100],type:'sine',bend:1.025};
 const gate={notes:[330,440,660],type:'triangle',interval:.12,decay:.45,bend:1,level:.09};
+const cue=(name,level)=>({source:asset('cues/'+name),level});
 export const CUES=Object.freeze({
  gate,clatter:{notes:[640,310,870],type:'triangle',interval:.065,decay:.10,bend:.65,level:.045},
- chestOpen:open,chestClose:close,pickup:claim,door:{...open,level:.025},
- uiMove:{...close,notes:close.notes.slice(0,1),level:.018,decay:.075},
- uiConfirm:{...open,notes:open.notes.slice(1),level:.025,decay:.1},
- bookOpen:{...open,level:.024},bookClose:{...close,level:.022},page:{...close,notes:close.notes.slice(0,1),level:.021,decay:.075},
- equip:{...claim,notes:claim.notes.slice(0,2),level:.024},
- peck:{...close,notes:close.notes.slice(0,1),level:.027,decay:.07},
- hit:{...open,notes:close.notes.slice(1),level:.034,decay:.115},
- mushroomImpact:{...close,notes:close.notes.slice(1),level:.048},
- victory:{...gate,level:.052},defeat:{...close,level:.025},
- spray:{...open,notes:open.notes.slice(1),level:.023,decay:.12},
- badLuck:{...close,notes:close.notes.slice(1),level:.019,decay:.14},
+ chestOpen:open,chestClose:close,chestClaim:claim,door:{...open,level:.025},
+ uiMove:cue('ui-move',.15),uiConfirm:cue('ui-confirm',.21),
+ bookOpen:cue('book-open',.27),bookClose:cue('book-close',.23),page:cue('page',.26),
+ equip:cue('equip',.27),pickup:cue('pickup',.27),
+ peck:cue('peck',.23),hit:cue('hit',.38),damage:cue('damage',.35),
+ mushroomImpact:cue('mushroom-impact',.45),mushroomSpores:cue('spray',.30),
+ spray:cue('spray',.32),badLuckRise:cue('bad-luck-rise',.19),badLuck:cue('raincloud',.23),
+ victory:cue('victory',.36),defeat:cue('defeat',.35),
 });

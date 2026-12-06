@@ -12,7 +12,7 @@ export function setChestArtOpen(scene,open){
 // The illustrated chest has two approved frames, so a short grounded squash
 // bridges them without moving the collision box, anchor, or contact shadow.
 function chestSound(scene,action){
- const cue={claim:'pickup',open:'chestOpen',close:'chestClose'}[action];
+ const cue={claim:'chestClaim',open:'chestOpen',close:'chestClose'}[action];
  if(cue)scene.audioCue?.(cue);
 }
 function rewardSparkles(scene,view){

@@ -3,6 +3,7 @@ import { AMBIENCE, CUES, MUSIC } from '../../src/audio/Catalog.js';
 export class AudioBed {
  constructor(asset){
   this.seed=asset;
+  this.seedSource=asset?.src;
   this.voices=new Map();
   this.volume=0;
   this.frame=0;
@@ -13,9 +14,13 @@ export class AudioBed {
    this.render();
    return;
   }
+  if(source&&!this.voices.has(source)&&this.voices.size>1){
+   for(const [url,voice] of this.voices)if(url!==this.source){voice.media.pause();this.voices.delete(url);}
+  }
   this.source=source;
   if(source&&!this.voices.has(source)){
-   const media=this.seed&&!this.voices.size?this.seed:new Audio();
+   this.seedSource??=source;
+   const media=this.seed&&source===this.seedSource?this.seed:new Audio();
    if(media.src!==source)media.src=source;
    media.loop=true;
    media.volume=0;
@@ -49,7 +54,10 @@ export class AudioBed {
   if(this.voices.size)this.frame=requestAnimationFrame(t=>this.render(t));
  }
  wake(){
-  for(const [url,{media}] of this.voices)if(url===this.source&&media.paused)media.play().catch(()=>{});
+  for(const [url,voice] of this.voices){
+   if(url!==this.source||!voice.media.paused||voice.starting)continue;
+   voice.starting=voice.media.play().catch(()=>{}).finally(()=>{voice.starting=null;});
+  }
  }
  stop(){this.set(null,0,0);}
 }
@@ -61,13 +69,15 @@ export class AudioDirector {
   this.preferences=preferences;
   this.recent=new Map();
   this.notes=new Set();
+  this.buffers=new Map();
+  this.effectsEpoch=0;
   this.state='menu';
  }
  configure(preferences=this.preferences,fade=550){
   this.preferences=preferences;
   const {master,music,enabled}=preferences;
   this.music.set(enabled?MUSIC[this.state]:null,master*music,fade);
-  this.ambience.set(AMBIENCE[this.environment],master*.22,fade);
+  this.ambience.set(AMBIENCE[this.environment],master*.20,fade);
   if(this.effects)this.effects.gain.value=master;
   this.music.wake();
   this.ambience.wake();
@@ -76,6 +86,9 @@ export class AudioDirector {
   this.state=state;
   this.environment=null;
   this.configure(this.preferences,fade);
+ }
+ enterScene(state,environment){
+  this.state=state;this.environment=environment;this.configure();
  }
  setEnvironment(environment){
   this.environment=environment;
@@ -89,6 +102,7 @@ export class AudioDirector {
     this.effects=this.context.createGain();
     this.effects.gain.value=this.preferences.master;
     this.effects.connect(this.context.destination);
+    for(const cue of Object.values(CUES))if(cue.source)void this.loadSample(cue.source).catch(()=>{});
    }catch{}
   }
   if(this.context?.state==='suspended')void this.context.resume().catch(()=>{});
@@ -99,8 +113,9 @@ export class AudioDirector {
   const cue=Object.hasOwn(CUES,id)?CUES[id]:null,c=this.context;
   if(!cue||c?.state!=='running'||!this.effects||!this.preferences.master||this.state==='cinematic')return false;
   const now=c.currentTime;
-  if(now-(this.recent.get(id)??-Infinity)<.09||this.notes.size+cue.notes.length>12)return false;
+  if(now-(this.recent.get(id)??-Infinity)<.09||this.notes.size+(cue.notes?.length??1)>9)return false;
   this.recent.set(id,now);
+  if(cue.source)return this.playSample(cue,now);
   for(const [index,frequency] of cue.notes.entries()){
    const note=c.createOscillator(),gain=c.createGain(),time=now+index*cue.interval;
    note.type=cue.type;
@@ -116,7 +131,38 @@ export class AudioDirector {
   }
   return true;
  }
+ loadSample(source){
+  if(!this.buffers.has(source)){
+   const decode=fetch(source).then(result=>{
+    if(!result.ok)throw new Error('Audio unavailable');
+    return result.arrayBuffer();
+   }).then(data=>this.context.decodeAudioData(data)).catch(error=>{
+    this.buffers.delete(source);
+    throw error;
+   });
+   this.buffers.set(source,decode);
+  }
+  return this.buffers.get(source);
+ }
+ async playSample(cue,now){
+  const epoch=this.effectsEpoch;
+  try{
+   const buffer=await this.loadSample(cue.source);
+   const c=this.context;
+   if(this.effectsEpoch!==epoch||this.state==='cinematic'||!this.preferences.master||this.notes.size>=5)return false;
+   if(this.state!=='audition'&&c.currentTime-now>.35)return false;
+   const note=c.createBufferSource(),gain=c.createGain();
+   note.buffer=buffer;
+   gain.gain.value=cue.level;
+   note.connect(gain);gain.connect(this.effects);
+   this.notes.add(note);
+   note.onended=()=>{this.notes.delete(note);note.disconnect();gain.disconnect();};
+   note.start();
+   return true;
+  }catch{return false;}
+ }
  stopEffects(){
+  this.effectsEpoch++;
   for(const note of this.notes)note.stop();
   this.notes.clear();this.recent.clear();
  }

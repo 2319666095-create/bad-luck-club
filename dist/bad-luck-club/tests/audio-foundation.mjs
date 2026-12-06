@@ -20,13 +20,13 @@ test('same asset plays once and category changes use a bounded crossfade',()=>{
  bed.set('forest.mp3',.2);
  bed.wake();
  assert.equal(menu.plays,1);
- assert.equal(menu.volume,.2);
+ assert(Math.abs(menu.volume-.2)<1e-9);
  bed.set('interior.mp3',.4,100);
  bed.wake();
  const incoming=bed.voices.get('interior.mp3');
  bed.render(incoming.start+50);
- assert.equal(menu.volume,.2);
- assert.equal(incoming.media.volume,.2);
+ assert(Math.abs(menu.volume-.2)<1e-9);
+ assert(Math.abs(incoming.media.volume-.2)<1e-9);
  bed.render(incoming.start+101);
  assert(menu.paused);
  assert.equal(bed.voices.size,1);
@@ -35,7 +35,7 @@ test('same asset plays once and category changes use a bounded crossfade',()=>{
  assert.equal(bed.voices.size,0);
 });
 
-test('master volume, music toggle, missing beds and cinematics isolate playback',()=>{
+test('master volume, music toggle, category transitions and cinematics isolate playback',()=>{
  const media=new Media();
  const audio=new AudioDirector(media,{master:.5,music:.4,enabled:true});
  audio.setState('menu',0);
@@ -52,8 +52,8 @@ test('master volume, music toggle, missing beds and cinematics isolate playback'
  audio.setState('cinematic',0);
  assert.equal(audio.cue('gate'),false);
  assert.equal(audio.ambience.voices.size,0);
- assert.equal(MUSIC.boss,null);
- assert.equal(AMBIENCE.rain,null);
+ assert.match(MUSIC.boss,/music\/boss\.mp3$/);
+ assert.match(AMBIENCE.rain,/ambience\/rain\.mp3$/);
  assert.equal(musicForScene({id:'drizzle-hut'}),'interior');
  assert.equal(musicForScene({id:'forgotten-camp'}),'mystery');
  assert.equal(musicForScene({id:'mushroom',battle:true}),'combat');
@@ -77,4 +77,24 @@ test('effect bus respects master mute, coalesces repeats and cancels preview not
  director.stopEffects();
  assert.equal(director.notes.size,0);
  assert.equal(stopped,6);
+});
+
+test('ambience stays independent of music mute and pending cue cannot outlive Stop',async()=>{
+ const audio=new AudioDirector(new Media(),{master:.6,music:.4,enabled:false});
+ audio.enterScene('forest','water');
+ assert.equal(audio.music.voices.size,0);
+ assert.equal(audio.ambience.source,AMBIENCE.water);
+ audio.enterScene('interior','interior');
+ assert.equal(audio.ambience.source,AMBIENCE.interior);
+ audio.setState('cinematic',0);
+ assert.equal(audio.ambience.voices.size,0);
+ audio.setState('audition',0);
+ let resolve;
+ audio.loadSample=()=>new Promise(r=>{resolve=r;});
+ audio.context={currentTime:2,state:'running',createBufferSource(){throw new Error('Cancelled sample played');}};
+ audio.effects={};
+ const pending=audio.cue('peck');
+ audio.stopEffects();
+ resolve({});
+ assert.equal(await pending,false);
 });

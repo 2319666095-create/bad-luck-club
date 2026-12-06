@@ -1,3 +1,5 @@
+import {MUSIC_NAMES,AMBIENCE_NAMES} from '../../src/audio/Catalog.js';
+import {AUDIO_CREDITS} from '../../src/audio/Attribution.js';
 import { AudioDirector } from './audio.js';
 import { createGameHost, development, destinations, hasValidSave } from './host.js';
 import { panel, closePanel, element, button } from './panels.js';
@@ -18,7 +20,8 @@ const audio = new AudioDirector(music, preferences);
 const host = createGameHost(showMenu, message => {
   if (viewing) return;
   if (message.action === 'music' && ['forest','interior','mystery','combat','boss'].includes(message.value)) audio.setState(message.value);
-  else if (message.action === 'environment' && ['forest','interior','water','rain'].includes(message.value)) audio.setEnvironment(message.value);
+  else if(message.action==='scene'&&Object.hasOwn(MUSIC_NAMES,message.value?.music))audio.enterScene(message.value.music,message.value.environment);
+  else if (message.action === 'environment' && (message.value===null||Object.hasOwn(AMBIENCE_NAMES,message.value))) audio.setEnvironment(message.value);
   else if (message.action === 'cue') audio.cue(message.value);
   else if (message.action === 'unlock') audio.unlock();
 });
@@ -190,9 +193,13 @@ function creditsPanel() {
     });
   }
   element('h2', 'Attribution', body);
-  const musicCredit = element('p', '“Windswept” — Kevin MacLeod (incompetech.com). Edited excerpt for menu and forest exploration. Creative Commons Attribution 4.0. ', body);
-  const license = element('a', 'License', musicCredit);
-  license.href = 'https://creativecommons.org/licenses/by/4.0/';
+  for(const {title,creator,url,license,licenseUrl,changes} of AUDIO_CREDITS){
+    const row=element('p',undefined,body);
+    element('a',title,row).href=url;
+    row.append(' — '+creator+'. '+changes+' ');
+    if(licenseUrl)element('a',license,row).href=licenseUrl;
+    else row.append(license);
+  }
   element('p', 'DejaVu Serif — Bitstream Vera / DejaVu license. Approved Bad Luck Club cover artwork, logo and films are project assets.', body);
   button(body, 'Back', closePanel);
 }
@@ -296,16 +303,20 @@ function showAudioTest(){
   const select=element('select',undefined,controls);
   select.setAttribute('aria-label','Audio to preview');
   const samples=[
-    ['Music · Windswept','music'],['Gameplay · Gate chime','gate'],['Gameplay · Moss tool clatter','clatter'],
-    ['Gameplay · Chest opening','chestOpen'],['Gameplay · Chest closing','chestClose'],['Gameplay · Item pickup','pickup'],
-    ['Gameplay · Peck','peck'],['Gameplay · Hit','hit'],['Gameplay · Mushroom landing','mushroomImpact'],
+    ...Object.entries(MUSIC_NAMES).map(([key,name])=>['Music · '+name,'music:'+key]),
+    ...Object.entries(AMBIENCE_NAMES).map(([key,name])=>['Ambience · '+name,'ambience:'+key]),
+    ['Gameplay · Gate chime','gate'],['Gameplay · Moss tool clatter','clatter'],
+    ['Gameplay · Chest opening','chestOpen'],['Gameplay · Chest closing','chestClose'],['Gameplay · Chest supplies','chestClaim'],['Gameplay · Item pickup','pickup'],
+    ['Gameplay · Peck','peck'],['Gameplay · Hit','hit'],['Gameplay · Player damage','damage'],['Gameplay · Mushroom landing','mushroomImpact'],['Gameplay · Mushroom spores','mushroomSpores'],
     ['Gameplay · Mushroom Spray','spray'],['Gameplay · Victory','victory'],['Gameplay · Defeat','defeat'],
-    ['Gameplay · Raincloud appears','badLuck'],['Gameplay · Door','door'],['UI · Navigation','uiMove'],['UI · Confirm','uiConfirm'],
+    ['Gameplay · Bad Luck increases','badLuckRise'],['Gameplay · Raincloud appears','badLuck'],['Gameplay · Door','door'],['UI · Navigation','uiMove'],['UI · Confirm','uiConfirm'],
     ['UI · Open journal','bookOpen'],['UI · Close journal','bookClose'],['UI · Journal page','page'],['UI · Equip card','equip']
   ];
   for(const [label,id] of samples)element('option',label,select).value=id;
-  const status=element('p','Environmental ambience recordings are unavailable.',controls);
-  const stop=()=>{audio.setState('audition',0);audio.stopEffects();};
+  const status=element('p','Select a sound to audition.',controls);
+  status.setAttribute('role','status');
+  let attempt=0;
+  const stop=()=>{attempt++;audio.setState('audition',0);audio.stopEffects();};
   const close=()=>{
     stop();
     if(menuAvailable&&!viewing)audio.setState('menu');
@@ -314,14 +325,21 @@ function showAudioTest(){
   const dialog=body.closest('dialog');
   const back=()=>{dialog.removeEventListener('close',close);close();showDeveloperHub();};
   dialog.addEventListener('close',close,{once:true});
-  button(controls,'Play',()=>{
+  button(controls,'Play',async()=>{
     stop();audio.unlock();
-    const id=select.value;
-    if(id==='music'){
-      if(!preferences.enabled||!preferences.master||!preferences.music){status.textContent='Enable Music and raise its volume to audition Windswept.';return;}
-      audio.setState('forest',0);
-    }else if(!audio.cue(id)){status.textContent='Check Master Volume, then press Play again if audio is still starting.';return;}
-    status.textContent='Playing '+select.selectedOptions[0].textContent+'.';
+    const current=attempt,id=select.value,label=select.selectedOptions[0].textContent;
+    const [kind,name]=id.split(':');
+    if(!preferences.master){status.textContent='Raise Master Volume to preview.';return;}
+    if(kind==='music'){
+      if(!preferences.enabled||!preferences.music){status.textContent='Enable Music and raise Music Volume to preview.';return;}
+      audio.setState(name,0);
+    }else if(kind==='ambience')audio.setEnvironment(name);
+    else{
+      const playing=await audio.cue(id);
+      if(current!==attempt)return;
+      if(!playing){status.textContent='Audio could not start. Press Play to retry.';return;}
+    }
+    status.textContent='Playing '+label+'.';
   });
   button(controls,'Stop',()=>{stop();status.textContent='Preview stopped.';});
   button(controls,'Back to Developer Test',back);

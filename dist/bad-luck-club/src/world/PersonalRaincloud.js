@@ -7,7 +7,7 @@ export const hasPersonalRaincloud=player=>player?.combatMisfortune>=15&&clampCom
 // A scene owns its graphics; normal and tutorial activation share one view per bird.
 export class PersonalRainclouds {
  constructor(scene,state,players){
-  this.scene=scene;this.state=state;this.players=players;this.views=new Map();this.disposed=false;
+  this.scene=scene;this.state=state;this.players=players;this.views=new Map();this.disposed=false;this.lastLuck=state.players.map(player=>player.combatMisfortune??0);
   this.update=this.update.bind(this);this.destroy=this.destroy.bind(this);
   scene.events.on('postupdate',this.update);
   scene.events.once('shutdown',this.destroy);scene.events.once('destroy',this.destroy);
@@ -16,7 +16,9 @@ export class PersonalRainclouds {
  update(time=0){
   if(this.disposed)return;
   for(const bird of this.players){
-   const i=bird.index;
+   const i=bird.index,luck=this.state.players[i]?.combatMisfortune??0;
+   if(!this.scene.def?.battle&&luck>this.lastLuck[i]&&(this.views.has(i)||!this.isActive(i)))this.scene.audioCue?.('badLuckRise');
+   this.lastLuck[i]=luck;
    if(!this.isActive(i)){this.remove(i);continue;}
    let g=this.views.get(i);
    if(!g){g=this.scene.add.graphics().setDepth(8050);this.views.set(i,g);if(time>0)this.scene.audioCue?.('badLuck');}
