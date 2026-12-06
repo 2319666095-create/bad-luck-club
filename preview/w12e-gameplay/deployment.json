@@ -1,0 +1,19 @@
+{
+  "source_commit": "d35f1e4e91b53d6de11886ee5326701674b3bfc0",
+  "stage": "W1.2D.7",
+  "entry": "Moss attic",
+  "approved_master": "assets/environments/moss-attic-final/approved-master.webp",
+  "approved_sha256": "a04a94900103607926d51c7edf6776b355eed2d8225c05324cd5acd128be0755",
+  "source_dimensions": [
+    1402,
+    1122
+  ],
+  "reconstructionMaxChannelDifference": 0,
+  "previewStorage": "existing in-memory adapter",
+  "preserved": [
+    "production root",
+    "preview/w12d",
+    "preview/w12d6",
+    "preview/w12d6-r2"
+  ]
+}
