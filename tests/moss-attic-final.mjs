@@ -8,7 +8,7 @@ import {GameState} from '../src/state/GameState.js';
 import {WorldObjects} from '../src/systems/WorldObjects.js';
 import {InputManager} from '../src/input/InputManager.js';
 import {movePlayers} from '../src/systems/MovementController.js';
-import {PLAYER_SIZE,TETHER,canOccupy} from '../src/systems/physics.js';
+import {PLAYER_SIZE,TETHER,canOccupy,moveBody} from '../src/systems/physics.js';
 import {TransitionSystem} from '../src/systems/TransitionSystem.js';
 import {EXPLORATION} from '../src/systems/ExplorationConfig.js';
 import {saveLocal,loadLocal} from '../src/state/LocalSave.js';
@@ -36,7 +36,19 @@ assert.equal(createHash('sha256').update(bytes).digest('hex'),APPROVED_ART.sourc
 assert.equal(bytes.length,236102);
 assert.equal(APPROVED_ART.scale,1280/1402);assert.equal(APPROVED_ART.width,1402);assert.equal(APPROVED_ART.height,1122);
 const keys=[['KeyA','KeyD','KeyW','KeyS'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']],event=code=>({code,preventDefault(){}});
-const reserved=[APPROVED_ATTIC_ANCHORS.left,APPROVED_ATTIC_ANCHORS.right,APPROVED_ATTIC_ANCHORS.stabilizer,...APPROVED_ATTIC_ANCHORS.weights];
+const reserved=[APPROVED_ATTIC_ANCHORS.left,APPROVED_ATTIC_ANCHORS.right,APPROVED_ATTIC_ANCHORS.stabilizer,...APPROVED_ATTIC_ANCHORS.weights.map(p=>({...p,y:p.y+45}))];
+// Both birds stop on every side of every weight, including a long movement step.
+const weightSolids=geo.solids.filter(s=>s.id?.startsWith('approved-weight-'));
+assert.equal(weightSolids.length,4);
+for(const index of [0,1])for(const solid of weightSolids){
+ assert(!canOccupy({...solid,...PLAYER_SIZE},geo.solids));
+ for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){
+  const body={index,...PLAYER_SIZE,x:solid.x-dx*100,y:solid.y-dy*100};
+  moveBody(body,dx*200,dy*200,[solid]);
+  assert(canOccupy(body,[solid]));
+  assert((solid.x-body.x)*dx+(solid.y-body.y)*dy>0,'cannot cross weight '+solid.id);
+ }
+}
 let frames=0;
 for(const order of [[0,1],[1,0]]){
  const state=new GameState(),world=new WorldObjects(attic,state,geo,[]),input=new InputManager(null,()=>[]);
