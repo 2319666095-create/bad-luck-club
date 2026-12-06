@@ -1,4 +1,4 @@
-import {usesAtticArt} from './MossAtticArt.js';
+import {usesAtticArt,drawAtticLift} from './MossAtticArt.js';
 import {drawChapterTerrain} from './ChapterTerrain.js?v=w12d3-bg';
 import {captureLayer,RenderLayers} from './RenderLayers.js';
 import {layoutSources,objectOwner} from './RenderOwnership.js';
@@ -146,6 +146,7 @@ export class GreyboxRenderer {
  }
  drawPortals(){
   if(this.def.mossGroundArt)return;
+  if(usesAtticArt(this.def)){for(const p of this.def.portals)this.occluders.push(...drawAtticLift(this.scene,p));return;}
   if(this.def.id==='nib-shop'||this.def.id==='hazel-treehouse')return;
   if(this.def.tutorial)return;
   if(this.def.illustratedInterior){for(const p of this.def.portals)this.occluders.push(...drawNpcPortal(this.scene,p));return;}
