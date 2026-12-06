@@ -1,3 +1,5 @@
+import {preloadFateEffects} from '../cards/FateEffects.js';
+import {attachFateCombatLab,FATE_COMBAT_LAB} from '../combat/FateCombatLab.js';
 import {CardSystem} from '../cards/CardSystem.js';
 import {attachCardEffects} from '../cards/CardEffects.js';
 import {attachCombatCardHud} from '../cards/CombatCardHud.js';
@@ -14,16 +16,20 @@ import {gameState,input,ui,inputDiagnostics} from '../runtime.js';
 export class MushroomBattleScene extends WorldScene {
  constructor(){super(MUSHROOM_ARENA);}
  init(data={}){super.init(data);this.snapshot=data.snapshot;}
+ preload(){super.preload();preloadFateEffects(this);}
+ createBattle(){return new MushroomBattle(this.players,this.snapshot?.players??gameState.players,this.geometry.solids);}
  create(){
-  super.create();this.outcomeElapsed=0;this.battle=new MushroomBattle(this.players,this.snapshot?.players??gameState.players,this.geometry.solids);
+  super.create();this.outcomeElapsed=0;this.battle=this.createBattle();
+  this.lab=ui.sessionMode==='developer'&&this.entry===FATE_COMBAT_LAB?attachFateCombatLab(this,gameState):null;
   this.enemyView=this.add.image(0,0,'pass-grumpy.webp').setOrigin(.5,1);this.shadows=mushroomShadows(this,0,0);this.effectsView=this.add.graphics().setDepth(-400);this.feedbackView=this.add.graphics().setDepth(8500);
   this.cardPreview=ui.sessionMode==='developer'&&this.entry===COMBAT_CARD_PREVIEW
    ?attachCombatCardPreview(this,()=>Date.now(),gameState.selectedCardSlots):null;
   const cardOptions={
    peckClosesHand:!this.cardPreview,cue:this.audioCue,
-   targets:()=>[{...this.battle.enemy,id:'grumpy-mushroom',kind:'enemy'}],
+   combat:this.battle,
+   targets:()=>this.lab?[this.battle.enemy,this.lab.dummy]:[this.battle.enemy],
    solids:()=>this.geometry.solids,
-   hit:(_target,damage)=>{if(damage>0)this.battle.damageEnemy(damage);},
+   hit:(target,damage)=>{if(damage>0)this.battle.damageEnemy(damage,target);},
   };
   if(this.cardPreview){
    cardOptions.visualOnly=true;
@@ -62,7 +68,7 @@ export class MushroomBattleScene extends WorldScene {
     const oldLuck=this.battle.birds.map(b=>b.misfortune);
     const oldEnemyHp=this.battle.enemy.hp,oldPhase=this.battle.enemy.phase;
     this.battle.tick(dt,commands);
-    this.cardSystem.tick(dt);
+    if(!this.battle.outcome)this.cardSystem.tick(dt);
     if(this.battle.enemy.hp<oldEnemyHp)this.audioCue('hit');
     else if(this.battle.birds.some((b,i)=>b.peck>oldPeck[i]))this.audioCue('peck');
     if(this.battle.birds.some((b,i)=>b.hp<oldHp[i]))this.audioCue('damage');
@@ -71,7 +77,9 @@ export class MushroomBattleScene extends WorldScene {
    }
   }
   if(consumed||this.transitioning||this.battle.outcome)this.cardSystem.close();
+  if(this.battle.outcome||this.transitioning){this.cardSystem.clearEffects();this.battle.birds.forEach(bird=>delete bird.guard);}
   this.renderCards();
+  this.lab?.render(dt);
   this.renderCardHud(!this.battle.outcome&&!this.transitioning&&(this.cardPreview?.active??true),frame.players);
   inputDiagnostics.update(input,this.players);
   this.players.forEach((p,i)=>{const b=this.battle.birds[i];p.render(time,p.moving);
@@ -83,6 +91,7 @@ export class MushroomBattleScene extends WorldScene {
   this.shadows.contact.setPosition(e.x,e.y).setAlpha(Math.max(0,1-hop*4));
   const g=this.feedbackView;g.clear();drawBattleEffects(this.effectsView,this.battle,g);
   this.players.forEach((p,i)=>{if(!this.battle.birds[i].hp)drawStars(g,p.x,p.y-50,time/1000);});
+  if(this.lab){if(!consumed)ui.setStatus(this.battle.outcome?'Reset the arena to test again.':'Fate Card Combat Lab · isolated test state');return;}
   if(!this.cardPreview&&!consumed&&!this.transitioning)ui.setStatus(e.phase==='warning'?{hop:'Angry Hop · move away from the ring!',spore:'Spore Puff · keep clear of the clouds.',stomp:'Tantrum Stomp · step outside the ring!'}[e.attack]:e.phase==='recovery'?'Mushroom is recovering · a safe opening to attack.':`Dodge, then peck · Pip [${input.icon(0,'peck')}] · Peb [${input.icon(1,'peck')}]`);
   if(this.battle.outcome&&!this.handledOutcome&&!consumed&&!this.transitioning){
    this.outcomeElapsed=(this.outcomeElapsed??0)+dt;stopPlayers(this.players);

@@ -113,3 +113,33 @@
 @media (prefers-reduced-motion: reduce) {
   .combat-card-hud,.combat-card { transition: none; }
 }
+
+.fate-combat-lab {
+ position: fixed;
+ z-index: 42;
+ top: 15%;
+ left: 50%;
+ transform: translateX(-50%);
+ width: max-content;
+ max-width: calc(100vw - 12px);
+ padding: .45rem .65rem;
+ border: 1px solid #796e56;
+ border-radius: .15rem .35rem .2rem .4rem;
+ background: #252a24ee;
+ color: #f0e3c7;
+ font: 13px/1.55 system-ui, sans-serif;
+}
+.fate-combat-lab summary { cursor: pointer; }
+.fate-combat-lab output { display: block; margin: .25rem 0; }
+.fate-combat-lab input { width: 3.5em; }
+.fate-combat-lab label, .fate-combat-lab select { margin-right: .5rem; }
+.fate-combat-lab button {
+ margin: .35rem .4rem 0 0;
+ padding: .2rem .55rem;
+ color: #f4e6c8;
+ background: #414036;
+ border: 1px solid #8b7b60;
+ border-radius: .2rem;
+ cursor: pointer;
+}
+.fate-combat-lab button:hover, .fate-combat-lab button:focus-visible { background: #59513e; }

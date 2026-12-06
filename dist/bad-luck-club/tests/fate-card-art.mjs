@@ -27,7 +27,7 @@ test('seven artwork records resolve to transparent card PNGs and editable compos
 
 test('the Mushroom victory grants two copies once, with independent equipment and v1 save restoration',()=>{
  const state=new GameState();
- assert.deepEqual(Object.keys(CARDS),['poison_mushroom']);
+ assert.deepEqual(Object.keys(CARDS).sort(),Object.keys(FATE_CARD_ART).sort());
  assert.equal(CARD_SLOTS.active,6);
  assert.equal(ensureCards(state).length,0);
  const victory={birds:[{hp:4,misfortune:1},{hp:3,misfortune:2}]};

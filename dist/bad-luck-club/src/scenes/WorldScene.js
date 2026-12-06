@@ -6,7 +6,7 @@ import {shopState,NIB_QUEST} from '../systems/NibCatalog.js';
 import {layoutGeometry} from '../world/MossLayout.js';
 import {preloadArt,registerArt} from '../art/ArtAssets.js';
 import {promptLabel} from '../ui/Presentation.js?v=e333b-1';
-import {CARDS,equipped} from '../cards/CardData.js';
+import {CARDS,activeCardSlots} from '../cards/CardData.js';
 import {CardSystem} from '../cards/CardSystem.js';
 import {attachCardEffects} from '../cards/CardEffects.js';
 import {saveLocal} from '../state/LocalSave.js';
@@ -58,7 +58,7 @@ export class WorldScene extends Phaser.Scene {
   this.ui=ui;this.campCoop=def.id==='woodland'?new CampLogCooperation(this,gameState):null;if(this.campCoop)this.worldObjects.campCoop=this.campCoop;
   this.transitions=new TransitionSystem(def.portals);this.transitioning=false;this.finalTime=0;
   this.cameraController=new CameraController(this,this.geometry,this.players);this.peckMarker=this.add.graphics().setDepth(8500);this.campMarker=this.add.graphics().setDepth(8100);ui.setArea(def);ui.setStatus('');
-  if(!def.battle){const stump=this.sporeStump=def.props.find(p=>p.id==='old-spore-stump');this.cardSystem=new CardSystem(gameState,this.players,{cue:this.audioCue,targets:()=>stump?[{...stump,kind:'environment'}]:[],solids:()=>this.worldObjects.solids(),hit:()=>{this.stumpHitUntil=this.time.now+350;}});this.renderCards=attachCardEffects(this,this.cardSystem);this.elementReady=[0,0];this.stumpReaction=this.add.graphics().setDepth(7800);}
+  if(!def.battle){const stump=this.sporeStump=def.props.find(p=>p.id==='old-spore-stump');this.cardSystem=new CardSystem(gameState,this.players,{slots:i=>activeCardSlots(gameState,i).map(copy=>copy?.cardId==='poison_mushroom'?copy:null),cue:this.audioCue,targets:()=>stump?[{...stump,kind:'environment'}]:[],solids:()=>this.worldObjects.solids(),hit:()=>{this.stumpHitUntil=this.time.now+350;}});this.renderCards=attachCardEffects(this,this.cardSystem);this.elementReady=[0,0];this.stumpReaction=this.add.graphics().setDepth(7800);}
   this.players.forEach(p=>p.render(0,false));this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);
   if(this.chestPreviewOnly)attachChestArtPreview(this,ui);
   if(this.waterwayMarkerPreview){drawWaterwayLayoutPreview(this);ui.say('E4.2 layout only · ORANGE footprint · CYAN radius · GREEN approach · no interaction or save changes',10000);}
@@ -121,7 +121,7 @@ export class WorldScene extends Phaser.Scene {
   if(this.waterwayLayoutOnly){this.worldObjects.beginFrame(this.players);movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);this.players.forEach(p=>{p.render(time,p.moving);p.prompt.setVisible(false);});this.renderer.update(this.puzzle,this.crates);this.renderer.updateObjects(this.worldObjects);this.cameraController.update(this.players,dt);ui.setStatus(this.waterwayEnvironmentPreview?'E4.4 WATERWAY · '+this.waterwayState.toUpperCase()+' · walk only · no save changes':'E4.2 LAYOUT PREVIEW · walk only · no collisions added · no save changes');return;}
   if(this.campCoop?.moving){this.campCoop.update(dt);stopPlayers(this.players);this.players.forEach(p=>p.render(time,false));this.renderer.updateObjects(this.worldObjects);this.cameraController.update(this.players,dt);ui.setStatus(this.campCoop.status());return;}
   if(this.cardSystem){
-   const canPractice=this.players.map((p,i)=>this.sporeStump&&equipped(gameState,i).length&&Math.hypot(p.x-this.sporeStump.x,p.y-this.sporeStump.y)<=CARDS.poison_mushroom.effect.range);
+   const canPractice=this.players.map((p,i)=>this.sporeStump&&this.cardSystem.slots(i).some(Boolean)&&Math.hypot(p.x-this.sporeStump.x,p.y-this.sporeStump.y)<=CARDS.poison_mushroom.effect.range);
    frame.players=this.cardSystem.process(frame.players,undefined,canPractice);
   }
   this.worldObjects.beginFrame(this.players);movePlayers(this.players,frame.players,dt,this.worldObjects.solids(),this.cameraController.limits);
@@ -151,7 +151,7 @@ export class WorldScene extends Phaser.Scene {
      const slot=copy?CARDS[copy.cardId].name:'Empty slot';
      p.prompt.setText(`Slot ${fan.index+1} · ${slot} · [${input.icon(i,'confirm')}]`).setVisible(true);
     }else if(message?.until>this.cardSystem.now())p.prompt.setText(message.text).setVisible(true);
-    else if(Math.hypot(p.x-stumpGuide.x,p.y-stumpGuide.y)<250&&!gameState.cardGuide?.used?.[i]&&equipped(gameState,i).length)p.prompt.setText(`Try your new card. [${input.icon(i,'fan')}]`).setVisible(true);
+    else if(Math.hypot(p.x-stumpGuide.x,p.y-stumpGuide.y)<250&&!gameState.cardGuide?.used?.[i]&&this.cardSystem.slots(i).some(Boolean))p.prompt.setText(`Try your new card. [${input.icon(i,'fan')}]`).setVisible(true);
    });
    this.stumpReaction.clear();if(this.stumpHitUntil>time){const stump=this.def.props.find(p=>p.id==='old-spore-stump');this.stumpReaction.lineStyle(3,0xd7b7e5,(this.stumpHitUntil-time)/350);this.stumpReaction.strokeEllipse(stump.x,stump.y-30,90,48);}if(time>(this.saveAt??0)){this.saveAt=time+3000;this.saveSession();}}
   if(this.campCoop?.update(dt)){stopPlayers(this.players);this.players.forEach(p=>p.render(time,false));this.renderer.updateObjects(this.worldObjects);this.cameraController.update(this.players,dt);ui.setStatus(this.campCoop.status());return;}

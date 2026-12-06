@@ -87,7 +87,9 @@ export function attachCombatCardHud(scene,system){
     const timer=remaining>0?remaining.toFixed(1)+'s':'';
     if(view.timer.textContent!==timer)view.timer.textContent=timer;
    });
-   const hint=command.connected===false?'Reconnect controller':fan.open?`${system.visualOnly?'Visual only':`[${command.icons?.confirm}] Cast`} · [${command.icons?.fan}] Close`:`[${command.icons?.fan}] Select`;
+   const isAlly=CARDS[copies[fan.index]?.cardId]?.targeting==='ally';
+   const targetHint=isAlly?` · Target: ${playerNames[fan.partner?1-i:i]} [${command.icons?.special}]`:'';
+   const hint=command.connected===false?'Reconnect controller':fan.open?`${system.visualOnly?'Visual only':`[${command.icons?.confirm}] Cast${targetHint}`} · [${command.icons?.fan}] Close`:`[${command.icons?.fan}] Select`;
    const selectedName=FATE_CARD_ART[copies[fan.index]?.cardId]?.name??'Empty';
    const message=system.messages[i];
    const text=`${playerNames[i]} · ${fan.index+1}/${slotCount} · ${selectedName} · ${message?.until>now?message.text:hint}`;

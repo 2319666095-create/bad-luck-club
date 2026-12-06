@@ -1,7 +1,12 @@
+import {FATE_ABILITIES} from './FateAbilities.js';
 import {FATE_CARD_ART} from './CardArtwork.js';
 
 export const CARD_SLOTS={active:6,exploration:1,fate:1};
 export const CARDS={poison_mushroom:{id:'poison_mushroom',name:FATE_CARD_ART.poison_mushroom.name,category:'active',kind:'attack_projectile',description:FATE_CARD_ART.poison_mushroom.description,cooldown:1.5,targeting:'nearest_visible',slot:'active',effect:{range:420,speed:420,projectileRadius:7,cloudRadius:58,duration:3,tick:.5,damage:2,igniteDamage:5,igniteDuration:.35,windDistance:85,windScale:1.35}}};
+for(const [id, ability] of Object.entries(FATE_ABILITIES)){
+ const {name,description}=FATE_CARD_ART[id];
+ CARDS[id]={id,name,description,category:'active',slot:'active',...ability};
+}
 const isPlayer=value=>value===0||value===1;
 const categoryFor=(state,id)=>CARDS[id]?.category??(state.cardInventoryPreview&&Object.hasOwn(FATE_CARD_ART,id)?'active':undefined);
 

@@ -1,3 +1,4 @@
+import {fateRules} from '../cards/FateAbilities.js';
 import {gameAudio} from '../audio/GameAudio.js';
 import {mossState,MOSS_PARTS} from '../systems/MossRepair.js';
 import {CAMP_JOURNAL,journalPages} from '../systems/CampInvestigation.js';
@@ -136,7 +137,7 @@ export class TravelJournal {
    art(detail,card.full,`${card.name} full card artwork`);
    const text=element(detail,'div');
    element(text,'h3',card.name);
-   element(text,'p',card.description);
+   element(text,'p',[card.description,fateRules(selected.cardId)].filter(Boolean).join(' '));
    element(text,'small',selected.slot===null?'Unequipped':`Equipped · Slot ${selected.slot+1}`);
    if(selected.slot!==null)this.button(text,'Unequip','unequip',()=>{
     unequipCard(s,selected.uid);
