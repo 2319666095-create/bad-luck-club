@@ -1,3 +1,4 @@
+import {usesAtticArt,preloadMossAttic,drawMossAttic} from './MossAtticArt.js';
 import {hd3GroundTextures} from './Hd3GroundTextures.js';
 import {CAMP_PROPS,CAMP_RESERVED_ART} from './ForgottenCamp.js';
 import {properties} from './MossLayout.js';
@@ -14,6 +15,7 @@ const chapterScenes = new Set([
 export function preloadChapterTerrain(scene) {
  if (!chapterScenes.has(scene.def.id)) return;
  if(scene.def.mossGroundArt){preloadMossGround(scene);return;}
+ if(usesAtticArt(scene.def)){preloadMossAttic(scene);return;}
  if(scene.def.id==='drizzle-hut'){
   const assets=['drizzle_hut_interior_enhanced','drizzle_storage_chest','drizzle_storage_chest_open'];
   for(const name of assets)if(!scene.textures.exists(name))scene.load.image(name,'/bad-luck-club/assets/environments/'+name+'.png');
@@ -72,6 +74,7 @@ export function preloadChapterTerrain(scene) {
 export function drawChapterTerrain(scene) {
  if (!scene.def || !chapterScenes.has(scene.def.id)) return false;
  if(scene.def.mossGroundArt)return drawMossGround(scene);
+ if(usesAtticArt(scene.def))return drawMossAttic(scene);
  if(scene.def.id==='drizzle-hut'){
   const source=scene.textures?.get('drizzle_hut_interior_enhanced')?.getSourceImage();
   scene.drizzleFinalBackground=Boolean(source&&Math.abs(source.width/source.height-16/9)<.003);

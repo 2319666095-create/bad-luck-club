@@ -23,6 +23,9 @@ export function previewDef(def,entry){
 }
 const atticFiles=['balance_base','balance_beam','balance_pan_left','balance_pan_right','stabilizer_bar','linkage_locked','linkage_released','old_maps',...WEIGHTS.map(w=>'weight_'+w.value)];
 const basementFiles=['old_trial_pass','old_records','survival_rules'];
+export function preloadAtticSprites(scene){
+ for(const name of atticFiles){const key='moss_'+name;if(!scene.textures.exists(key))scene.load.image(key,new URL('../../'+key+'.png',import.meta.url).href);}
+}
 export function preloadMossPreview(scene){
  if(!scene.def.mossArtPreview)return;
  for(const name of scene.def.id==='moss-attic'?atticFiles:basementFiles){
@@ -47,7 +50,7 @@ function sprite(scene,name,p,fit,anchor='center',depth=p.y,rotation=0,pivot){
  const key='moss_'+name,m=measured(scene,key),scale=Math.min(fit.w/m.vw,fit.h/m.vh);
  const origin=pivot??{x:(m.l+m.r)/2,y:anchor==='foot'?m.b:anchor==='top'?m.t:(m.t+m.b)/2};
  const art=scene.add.image(p.x,p.y,key).setOrigin(origin.x/m.w,origin.y/m.h).setScale(scale).setRotation(rotation).setDepth(depth);
- scene.renderLayers.track('Moss W1.2D / approved sprites',art);return {art,m,scale,origin};
+ scene.renderLayers.track(scene.def.id==='moss-attic'&&!scene.def.mossArtPreview?'Moss Attic / independent mechanism':'Moss W1.2D / approved sprites',art);return {art,m,scale,origin};
 }
 export function drawMossPreview(scene){
  const d=scene.def;if(!d.mossArtPreview)return;
@@ -57,7 +60,9 @@ export function drawMossPreview(scene){
   sprite(scene,'survival_rules',ANCHORS.rules,{w:100,h:130},'center',245);
   return;
  }
- const s=previewState(d.mossPreviewEntry);
+ drawMossBalance(scene,previewState(d.mossPreviewEntry));
+}
+export function drawMossBalance(scene,s=STATES.A,{maps=true,storedDepth=556}={}){
  sprite(scene,'balance_base',ANCHORS.base,{w:260,h:145},'foot',350);
  const beam=sprite(scene,'balance_beam',ANCHORS.beam,{w:236,h:Infinity},'center',351,s.angle,{x:384,y:128});
  // The independent rings are visibly at x132 and x635, y137 in the approved 768x256 texture.
@@ -75,6 +80,6 @@ export function drawMossPreview(scene){
  }
  sprite(scene,'stabilizer_bar',ANCHORS.stabilizer,{w:68,h:90},'foot',420);
  sprite(scene,s.released?'linkage_released':'linkage_locked',ANCHORS.linkage,{w:82,h:100},'center',246);
- sprite(scene,'old_maps',{x:ANCHORS.maps.x,y:275},{w:100,h:48},'center',360);
- for(const w of WEIGHTS)if(!placed.has(w.value))sprite(scene,'weight_'+w.value,{x:w.x,y:490},{w:w.w,h:w.h},'foot',556);
+ if(maps)sprite(scene,'old_maps',{x:ANCHORS.maps.x,y:275},{w:100,h:48},'center',360);
+ for(const w of WEIGHTS)if(!placed.has(w.value))sprite(scene,'weight_'+w.value,{x:w.x,y:490},{w:w.w,h:w.h},'foot',storedDepth);
 }
