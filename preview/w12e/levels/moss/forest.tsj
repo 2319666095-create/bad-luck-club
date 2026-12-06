@@ -1,0 +1,193 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "name": "Approved forest and workshop library",
+  "tilewidth": 565,
+  "tileheight": 512,
+  "tilecount": 10,
+  "columns": 0,
+  "objectalignment": "bottom",
+  "tiles": [
+    {
+      "id": 0,
+      "image": "assets/ground.png",
+      "imagewidth": 80,
+      "imageheight": 80,
+      "properties": [
+        {
+          "name": "frame",
+          "type": "string",
+          "value": "ground"
+        },
+        {
+          "name": "texture",
+          "type": "string",
+          "value": "guide"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "image": "assets/walkable.png",
+      "imagewidth": 80,
+      "imageheight": 80,
+      "properties": [
+        {
+          "name": "frame",
+          "type": "string",
+          "value": "walkable"
+        },
+        {
+          "name": "texture",
+          "type": "string",
+          "value": "guide"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "image": "assets/crooked.png",
+      "imagewidth": 510,
+      "imageheight": 505,
+      "properties": [
+        {
+          "name": "frame",
+          "type": "string",
+          "value": "crooked"
+        },
+        {
+          "name": "texture",
+          "type": "string",
+          "value": "forest-ink"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "image": "assets/tall.png",
+      "imagewidth": 450,
+      "imageheight": 505,
+      "properties": [
+        {
+          "name": "frame",
+          "type": "string",
+          "value": "tall"
+        },
+        {
+          "name": "texture",
+          "type": "string",
+          "value": "forest-ink"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "image": "assets/branching.png",
+      "imagewidth": 511,
+      "imageheight": 505,
+      "properties": [
+        {
+          "name": "frame",
+          "type": "string",
+          "value": "branching"
+        },
+        {
+          "name": "texture",
+          "type": "string",
+          "value": "forest-ink"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "image": "assets/sapling.png",
+      "imagewidth": 420,
+      "imageheight": 500,
+      "properties": [
+        {
+          "name": "frame",
+          "type": "string",
+          "value": "sapling"
+        },
+        {
+          "name": "texture",
+          "type": "string",
+          "value": "forest-ink"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "image": "assets/burrow.png",
+      "imagewidth": 565,
+      "imageheight": 475,
+      "properties": [
+        {
+          "name": "frame",
+          "type": "string",
+          "value": "burrow"
+        },
+        {
+          "name": "texture",
+          "type": "string",
+          "value": "forest-ink"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "image": "assets/shrub.png",
+      "imagewidth": 511,
+      "imageheight": 320,
+      "properties": [
+        {
+          "name": "frame",
+          "type": "string",
+          "value": "shrub"
+        },
+        {
+          "name": "texture",
+          "type": "string",
+          "value": "forest-ink"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "image": "assets/bench.png",
+      "imagewidth": 512,
+      "imageheight": 512,
+      "properties": [
+        {
+          "name": "frame",
+          "type": "string",
+          "value": "bench"
+        },
+        {
+          "name": "texture",
+          "type": "string",
+          "value": "workshop-ink"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "image": "assets/cart.png",
+      "imagewidth": 512,
+      "imageheight": 512,
+      "properties": [
+        {
+          "name": "frame",
+          "type": "string",
+          "value": "cart"
+        },
+        {
+          "name": "texture",
+          "type": "string",
+          "value": "workshop-ink"
+        }
+      ]
+    }
+  ]
+}
