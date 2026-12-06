@@ -19,6 +19,8 @@ export function registerApprovedAttic(def){
  authored('attic-crates','crate',219,821,118,105,'STACKED CRATES','Abandoned equipment in dusty crates.'),
  authored('attic-equipment','shelf',111,706,104,223,'OLD EQUIPMENT','Bent shafts and empty tool cases.'),
  authored('attic-mechanism','gear',769,448,210,64,'BASEMENT CONTROL · PENDING','A mechanical linkage runs down toward the basement hatch. The final repair puzzle is not implemented.'),
+ // Block each visible weight footprint independently; the rug remains walkable.
+ ...[[637,48],[716,52],[798,56],[881,60]].map(([x,w],i)=>authored('approved-weight-'+[2,3,5,6][i],'weight',x,600,w,26)),
  authored('approved-stabilizer-base','gear',458,548,98,32),
  authored('collection-globe','desk',226,686,92,72),
  authored('collection-suitcase','crate',287,758,51,90),
