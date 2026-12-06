@@ -32,6 +32,6 @@ export class Bird {
    this.sprite.setPosition(this.x,this.y+3+(moving?Math.sin(time/75)*1.5:0));
   }
   this.sprite.setFlipX(flip).setDepth(depth).setRotation(moving?Math.sin(time/90)*.018:0);
-  this.shadow.setScale(perspective).setPosition(this.x,this.y+5).setDepth(-550);this.label.setPosition(this.x,this.y-55).setDepth(8000);this.prompt.setPosition(this.x,this.y-(this.illustrated?116:82));
+  this.shadow.setScale(perspective).setPosition(this.x,this.y+(this.artScene.def?.id==='moss-basement'?3:5)).setDepth(-550);this.label.setPosition(this.x,this.y-55).setDepth(8000);this.prompt.setPosition(this.x,this.y-(this.illustrated?116:82));
  }
 }

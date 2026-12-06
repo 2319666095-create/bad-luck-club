@@ -25,7 +25,15 @@ export class CameraController {
  constructor(scene,world,players){this.scene=scene;this.world=world;this.camera=scene.cameras.main;this.center={x:players[0].x,y:players[0].y};this.resize();this.update(players,0,true);this.onResize=()=>this.resize();scene.scale.on('resize',this.onResize);scene.events.once('shutdown',()=>scene.scale.off('resize',this.onResize));}
  resize(){this.layout=cameraLayout(this.scene.scale.width,this.scene.scale.height,this.world.width,this.world.height);const margin=this.scene.def?.tutorial?480:0;this.camera.setBounds(-margin,0,this.world.width+2*margin,this.world.height);this.zoom??=this.layout.zoom;}
  update(players,dt,instant=false){
- const w=this.scene.scale.width,h=this.scene.scale.height,target=desiredZoom(w,h,this.world,players);
+ const w=this.scene.scale.width,h=this.scene.scale.height;
+ const art=this.scene.roomArtBounds;
+ if(art){
+  this.camera.removeBounds();
+  this.camera.setZoom(Math.min(w/art.width,h/art.height));
+  this.camera.centerOn(art.centerX,art.centerY);
+  return;
+ }
+ const target=desiredZoom(w,h,this.world,players);
  this.zoom=instant?target:approachZoom(this.zoom,target,dt);
  if(this.scene.def?.tutorial){
    const lowest=Math.max(...players.map(p=>p.y));

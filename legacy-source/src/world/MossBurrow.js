@@ -1,4 +1,4 @@
-import {basementInvestigations} from './BasementArt.js';
+import {basementFurniture,basementInvestigations} from './BasementArt.js';
 const pair=(x,y)=>[{x:x-45,y},{x:x+45,y}];
 const prop=(id,kind,x,y,w,h,label,message)=>({id,kind,x,y,w,h,label,message});
 const door=(id,x,y,target,entry,label,extra={})=>({id,x,y,w:210,h:100,target,entry,label,interactive:true,...extra});
@@ -11,13 +11,7 @@ export function mossFloors(developer=false){
  props:[prop('chair','chair',280,660,60,65,'WORN CHAIR','A sagging chair patched many times.'),prop('tea-table','desk',400,670,80,55,'SMALL TABLE','A chipped cup and a crooked table.'),prop('moss-workbench','desk',1010,650,150,60,'WORKBENCH','Old tools, wood offcuts and unfinished repairs. The repair puzzle is pending.'),prop('shelves','shelf',1090,220,70,90,'STORAGE SHELVES','Boxes of salvaged fittings.'),prop('ground-crates','crate',220,220,75,70,'STORAGE CRATES','Spare timber and packing straw.'),prop('ground-barrel','barrel',500,220,60,60,'BARREL','Old workshop supplies.'),prop('basement-hatch','hatch',340,280,120,65,'BASEMENT HATCH · LOCKED','Closed. A future attic puzzle will release this hatch. No puzzle is implemented yet.'),prop('lift-motor','gear',1055,340,60,70,'CARGO LIFT MOTOR','Temporary lift control: both birds stand in the marked lift area and interact.')],
  objects:[{id:'moss-rope-pickup',type:'pickup',item:'spare_rope',x:1030,y:230,w:32,h:25},{id:'moss-peg-pickup',type:'pickup',item:'wooden_peg',x:240,y:300,w:28,h:20}]};
  const attic={...base,id:'moss-attic',name:"Moss’s Burrow · Attic",objective:'Explore maps and machinery. Both birds use the lift to return; final repair puzzle is pending.',entries:{lift:pair(940,470)},portals:[door('lift-down',940,340,'moss-ground','attic','LIFT TO GROUND FLOOR')],landmarks:[{x:620,y:720,title:'ATTIC · MAPS & MACHINERY'}],props:[prop('old-maps','desk',350,320,160,75,'OLD MAPS','Faded forest routes and loose papers. Placeholder records.'),prop('attic-crates','crate',260,650,110,100,'STACKED CRATES','Abandoned equipment in dusty crates.'),prop('attic-equipment','shelf',460,650,90,80,'OLD EQUIPMENT','Bent shafts and empty tool cases.'),prop('attic-mechanism','gear',700,300,120,90,'BASEMENT CONTROL · PENDING','A mechanical linkage runs down toward the basement hatch. The final repair puzzle is not implemented.') ]};
- const basement={...base,id:'moss-basement',name:"Moss’s Burrow · Basement Archive",objective:'DEVELOPER NAVIGATION PREVIEW · inspect records, then return together. No unlocks or rewards.',entries:{hatch:pair(940,470)},portals:[door('basement-return',940,340,'moss-ground','basement','RETURN TO GROUND FLOOR')],landmarks:[{x:640,y:720,title:'BASEMENT ARCHIVE · DEVELOPER PREVIEW'}],props:[
- {id:'archive-shelf-a',x:250,y:340,w:70,h:200},
- {id:'archive-shelf-b',x:440,y:250,w:140,h:60},
- {id:'trial-record',x:600,y:480,w:150,h:80},
- {id:'archive-boxes',x:350,y:650,w:100,h:65},
- ...basementInvestigations,
- ]};
+ const basement={...base,id:'moss-basement',name:"Moss’s Burrow · Basement Archive",objective:'DEVELOPER NAVIGATION PREVIEW · inspect records, then return together. No unlocks or rewards.',entries:{hatch:pair(701,835)},portals:[door('basement-return',940,340,'moss-ground','basement','RETURN TO GROUND FLOOR')],landmarks:[{x:640,y:720,title:'BASEMENT ARCHIVE · DEVELOPER PREVIEW'}],props:[...basementFurniture,...basementInvestigations]};
  return [ground,attic,basement];
 }
 export function connectMoss(def){
