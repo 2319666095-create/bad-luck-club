@@ -1,0 +1,12 @@
+{
+  "source_commit": "d72dc5bf43961244c1412a39ccb96cb13f3cc7ca",
+  "stage": "W1.2D.6-R2",
+  "entry": "Moss attic",
+  "original_art_blob": "d53fec32103427a6965e0d20af3c6b79dc7b5b85",
+  "preserved": [
+    "production root",
+    "preview/w12d",
+    "preview/w12d6"
+  ],
+  "preview_storage": "same in-memory adapter; no schema changes"
+}
