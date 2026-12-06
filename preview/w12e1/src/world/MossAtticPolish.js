@@ -28,7 +28,7 @@ export function showAtticRainFeedback(scene,ui,persist){
  scene.atticRainFeedbackOpen=true;return true;
 }
 export function attachStationaryMoss(scene,narrative,model){
- const anchor={...sourcePoint(350,480),w:32,h:26};
+ const anchor={...sourcePoint(350,540),w:32,h:26};
  scene.dialogueActors={...scene.dialogueActors,Moss:anchor};
  const art=scene.add.image(anchor.x,anchor.y,'characters-ink','moss').setOrigin(.5,.96).setDisplaySize(154,154).setDepth(anchor.y);
  scene.renderLayers.track('Moss / stationary Old Maps desk',art);
