@@ -10,6 +10,10 @@ import {GameState} from '../src/state/GameState.js';
 import {route} from './helpers/navigation.js';
 const defs=[connectMoss(woodlandForReview(false)),...mossFloors(true)];
 const body=p=>({...p,...PLAYER_SIZE});
+const portalPair=portal=>{
+ const offset=Math.min(45,portal.w/2-12);
+ return [-offset,offset].map(dx=>body({x:portal.x+dx,y:portal.y}));
+};
 for(const def of defs)test(`${def.id}: safe separate arrivals and reachable paired portals`,()=>{
  const g=buildGeometry(def);
  for(const entry of Object.values(def.entries)){
@@ -17,7 +21,7 @@ for(const def of defs)test(`${def.id}: safe separate arrivals and reachable pair
   for(const p of entry){assert(canOccupy(body(p),g.solids),`${def.id} spawn ${JSON.stringify(p)}`);for(const portal of def.portals)assert(!overlaps(body(p),portal));}
  }
  const start=def.id==='woodland'?def.entries.start[0]:Object.values(def.entries)[0][0];
- for(const p of def.portals.filter(p=>p.interactive))for(const dx of [-45,45])assert(route(start,{x:p.x+dx,y:p.y},g.solids,g),p.id);
+ for(const p of def.portals.filter(p=>p.interactive))for(const player of portalPair(p)){assert(canOccupy(player,g.solids),p.id);assert(route(start,player,g.solids,g),p.id);}
  for(const p of def.portals){const target=defs.find(d=>d.id===p.target);if(target)assert(target.entries[p.entry]);}
 });
 test('each interior furniture item has a reachable inspection point',()=>{
@@ -25,7 +29,8 @@ test('each interior furniture item has a reachable inspection point',()=>{
 });
 test('cooperative interactive transitions require both birds and one deliberate interaction, lock after success',()=>{
  for(const def of defs)for(const portal of def.portals.filter(p=>p.interactive)){
-  const system=new TransitionSystem(def.portals),players=[body({x:portal.x-45,y:portal.y}),body({x:portal.x+45,y:portal.y+220})];
+  const system=new TransitionSystem(def.portals),players=portalPair(portal);
+  players[1].y+=220;
   assert.equal(system.request(portal.id,players),null);assert.match(system.hint,/BOTH/);
   players[1].y=portal.y;for(let i=0;i<60;i++)assert.equal(system.update(players,1/60),null);
   assert.equal(system.request(portal.id,players),portal);assert.equal(system.request(portal.id,players),null);assert.equal(system.update(players,1),null);
@@ -33,7 +38,7 @@ test('cooperative interactive transitions require both birds and one deliberate 
 });
 test('actual interaction registry returns travel intent for either player; inspection grants nothing',()=>{
  const state=new GameState();for(const def of defs){const g=buildGeometry(def),world=new WorldObjects(def,state,g,[]);
-  for(const portal of def.portals.filter(p=>p.interactive)){const players=[body({x:portal.x-45,y:portal.y}),body({x:portal.x+45,y:portal.y})];world.beginFrame(players);for(const p of players)assert.equal(world.act(p).travel,portal.id);}
+  for(const portal of def.portals.filter(p=>p.interactive)){const players=portalPair(portal);world.beginFrame(players);for(const p of players)assert.equal(world.act(p).travel,portal.id);}
  }
  assert.equal(state.completed,false);assert.equal(state.visited.size,0);
 });
@@ -51,7 +56,7 @@ test('forest → ground → attic → ground → developer basement → ground �
  const maps=Object.fromEntries(defs.map(d=>[d.id,d])),state=new GameState();state.object('woodland','existing-progress').value=42;
  let current=maps.woodland;
  for(const id of ['moss-entry','lift-up','lift-down','basement-preview','basement-return','moss-exit']){
-  const portal=current.portals.find(p=>p.id===id),players=[body({x:portal.x-45,y:portal.y}),body({x:portal.x+45,y:portal.y})];
+  const portal=current.portals.find(p=>p.id===id),players=portalPair(portal);
   const world=new WorldObjects(current,state,buildGeometry(current),[]);world.beginFrame(players);
   const intent=world.act(players[0]).travel,transition=new TransitionSystem(current.portals).request(intent,players);assert(transition);
   state.savePlayers(players);current=maps[transition.target];state.visit(current.id);

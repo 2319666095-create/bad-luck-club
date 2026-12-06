@@ -49,10 +49,12 @@ export function drawBasementArt(scene, geometry) {
  foreground.setMask(mask);
  scene.events.once('shutdown',()=>{foreground.clearMask(true);maskShape.destroy();});
 
- const exit = scene.def.portals[0];
- scene.add.text(exit.x, exit.y + exit.h / 2, 'RETURN UPSTAIRS', {
+ const exit = scene.def.portals.find(portal=>portal.id==='basement-return');
+ scene.add.ellipse(exit.x,exit.y,exit.w,exit.h,0x291d12,.24)
+  .setStrokeStyle(2,0xf3d58d,.65).setDepth(-900);
+ scene.add.text(exit.x, exit.y + exit.h / 2 + 4, 'CLIMB UP', {
   fontFamily:'Patrick Hand', fontSize:'17px', color:'#fff0cb', stroke:'#35291e', strokeThickness:4,
- }).setOrigin(.5, 0).setDepth(exit.y);
+ }).setOrigin(.5, 0).setDepth(-899);
  for (const prop of basementInvestigations) {
   const image = scene.add.image(prop.x, 619, prop.id).setOrigin(.5, 1);
   image.setScale(prop.w / image.width).setDepth(768);
