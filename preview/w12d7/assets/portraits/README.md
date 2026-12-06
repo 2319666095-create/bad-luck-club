@@ -1,0 +1,1 @@
+Portraits currently reuse runtime CSS source rectangles from ../characters/canonical-atlas.png. No duplicate raster exports or unrelated portraits. Pip/Peb use head-and-shoulder regions; Moss uses the dedicated expressive sixth cell. See src/ui/Presentation.js. All are provisional reference-conditioned assets awaiting fidelity review.

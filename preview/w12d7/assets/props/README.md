@@ -1,0 +1,1 @@
+The first building prop is the Burrow frame in ../environments/forest-atlas.png. Tools, cart and other existing props remain procedural. Separate hand-drawn cart/tool/furniture asset exports remain future work after this benchmark is approved.

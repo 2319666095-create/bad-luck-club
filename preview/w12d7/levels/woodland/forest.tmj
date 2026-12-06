@@ -1,0 +1,1088 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.11.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "width": 72,
+  "height": 68,
+  "tilewidth": 80,
+  "tileheight": 80,
+  "infinite": false,
+  "nextlayerid": 3,
+  "nextobjectid": 80,
+  "layers": [
+    {
+      "id": 1,
+      "name": "Distant forest masses",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 1,
+          "name": "entrance west",
+          "gid": 8,
+          "x": 2400,
+          "y": 4800,
+          "width": 620,
+          "height": 360,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#45664e"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "entrance east",
+          "gid": 8,
+          "x": 3200,
+          "y": 4880,
+          "width": 690,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "mushroom west",
+          "gid": 8,
+          "x": 2240,
+          "y": 4320,
+          "width": 760,
+          "height": 360,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#45664e"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "mushroom east",
+          "gid": 8,
+          "x": 3360,
+          "y": 4320,
+          "width": 620,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "south fork west",
+          "gid": 8,
+          "x": 2240,
+          "y": 3760,
+          "width": 690,
+          "height": 360,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#45664e"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "south fork east",
+          "gid": 8,
+          "x": 3120,
+          "y": 3920,
+          "width": 760,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "crossroads west",
+          "gid": 8,
+          "x": 2080,
+          "y": 2960,
+          "width": 620,
+          "height": 360,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#45664e"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "crossroads east",
+          "gid": 8,
+          "x": 3440,
+          "y": 3120,
+          "width": 690,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "western hollow",
+          "gid": 8,
+          "x": 1280,
+          "y": 3360,
+          "width": 760,
+          "height": 360,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#45664e"
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "camp west",
+          "gid": 8,
+          "x": 560,
+          "y": 4080,
+          "width": 690,
+          "height": 360,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#45664e"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "camp north",
+          "gid": 8,
+          "x": 720,
+          "y": 3680,
+          "width": 760,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "hazel east",
+          "gid": 8,
+          "x": 2240,
+          "y": 2240,
+          "width": 690,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "northern east",
+          "gid": 8,
+          "x": 3200,
+          "y": 1760,
+          "width": 620,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "bridge east",
+          "gid": 8,
+          "x": 3440,
+          "y": 1280,
+          "width": 760,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "north edge",
+          "gid": 8,
+          "x": 2720,
+          "y": 240,
+          "width": 760,
+          "height": 360,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#45664e"
+            }
+          ]
+        },
+        {
+          "id": 55,
+          "name": "workshop east",
+          "gid": 8,
+          "x": 4240,
+          "y": 2720,
+          "width": 690,
+          "height": 360,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#45664e"
+            }
+          ]
+        },
+        {
+          "id": 59,
+          "name": "pond south",
+          "gid": 8,
+          "x": 3840,
+          "y": 4160,
+          "width": 620,
+          "height": 360,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#45664e"
+            }
+          ]
+        },
+        {
+          "id": 61,
+          "name": "east loop",
+          "gid": 8,
+          "x": 4640,
+          "y": 3200,
+          "width": 690,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        },
+        {
+          "id": 66,
+          "name": "hollow east",
+          "gid": 8,
+          "x": 5120,
+          "y": 2000,
+          "width": 620,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        },
+        {
+          "id": 69,
+          "name": "hollow south",
+          "gid": 8,
+          "x": 4560,
+          "y": 2560,
+          "width": 690,
+          "height": 360,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#45664e"
+            }
+          ]
+        },
+        {
+          "id": 72,
+          "name": "eastern bank",
+          "gid": 8,
+          "x": 5200,
+          "y": 2880,
+          "width": 760,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        },
+        {
+          "id": 75,
+          "name": "western bank",
+          "gid": 8,
+          "x": 1280,
+          "y": 2560,
+          "width": 620,
+          "height": 360,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#45664e"
+            }
+          ]
+        },
+        {
+          "id": 77,
+          "name": "far western bank",
+          "gid": 8,
+          "x": 560,
+          "y": 2800,
+          "width": 690,
+          "height": 430,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "background",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "tint",
+              "type": "string",
+              "value": "#36584c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Authored tree groups",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "visible": true,
+      "opacity": 1,
+      "objects": [
+        {
+          "id": 2,
+          "name": "entrance west anchor",
+          "gid": 3,
+          "x": 2320,
+          "y": 4850,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 3,
+          "name": "entrance west companion",
+          "gid": 4,
+          "x": 2540,
+          "y": 4710,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 5,
+          "name": "entrance east anchor",
+          "gid": 4,
+          "x": 3120,
+          "y": 4930,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 6,
+          "name": "entrance east companion",
+          "gid": 5,
+          "x": 3340,
+          "y": 4790,
+          "width": 320,
+          "height": 350,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 8,
+          "name": "mushroom west anchor",
+          "gid": 5,
+          "x": 2160,
+          "y": 4370,
+          "width": 320,
+          "height": 350,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 9,
+          "name": "mushroom west companion",
+          "gid": 6,
+          "x": 2380,
+          "y": 4230,
+          "width": 180,
+          "height": 250,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 11,
+          "name": "mushroom east anchor",
+          "gid": 6,
+          "x": 3280,
+          "y": 4370,
+          "width": 180,
+          "height": 250,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 12,
+          "name": "mushroom east companion",
+          "gid": 3,
+          "x": 3500,
+          "y": 4230,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 14,
+          "name": "south fork west anchor",
+          "gid": 3,
+          "x": 2160,
+          "y": 3810,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 15,
+          "name": "south fork west companion",
+          "gid": 4,
+          "x": 2380,
+          "y": 3670,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 17,
+          "name": "south fork east anchor",
+          "gid": 4,
+          "x": 3040,
+          "y": 3970,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 19,
+          "name": "crossroads west anchor",
+          "gid": 5,
+          "x": 2000,
+          "y": 3010,
+          "width": 320,
+          "height": 350,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 20,
+          "name": "crossroads west companion",
+          "gid": 6,
+          "x": 2220,
+          "y": 2870,
+          "width": 180,
+          "height": 250,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 22,
+          "name": "crossroads east anchor",
+          "gid": 6,
+          "x": 3360,
+          "y": 3170,
+          "width": 180,
+          "height": 250,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 23,
+          "name": "crossroads east companion",
+          "gid": 3,
+          "x": 3580,
+          "y": 3030,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 25,
+          "name": "western hollow anchor",
+          "gid": 3,
+          "x": 1200,
+          "y": 3410,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 26,
+          "name": "western hollow companion",
+          "gid": 4,
+          "x": 1420,
+          "y": 3270,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 28,
+          "name": "merchant ridge companion",
+          "gid": 5,
+          "x": 1740,
+          "y": 3030,
+          "width": 320,
+          "height": 350,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 30,
+          "name": "camp west anchor",
+          "gid": 5,
+          "x": 480,
+          "y": 4130,
+          "width": 320,
+          "height": 350,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 31,
+          "name": "camp west companion",
+          "gid": 6,
+          "x": 700,
+          "y": 3990,
+          "width": 180,
+          "height": 250,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 33,
+          "name": "camp north anchor",
+          "gid": 6,
+          "x": 640,
+          "y": 3730,
+          "width": 180,
+          "height": 250,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 35,
+          "name": "hazel ridge companion",
+          "gid": 4,
+          "x": 1820,
+          "y": 1910,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 37,
+          "name": "hazel east companion",
+          "gid": 5,
+          "x": 2380,
+          "y": 2150,
+          "width": 320,
+          "height": 350,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 40,
+          "name": "northern east anchor",
+          "gid": 6,
+          "x": 3120,
+          "y": 1810,
+          "width": 180,
+          "height": 250,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 41,
+          "name": "northern east companion",
+          "gid": 3,
+          "x": 3340,
+          "y": 1670,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 43,
+          "name": "bridge west anchor",
+          "gid": 3,
+          "x": 2640,
+          "y": 1330,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 44,
+          "name": "bridge west companion",
+          "gid": 4,
+          "x": 2860,
+          "y": 1190,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 46,
+          "name": "bridge east anchor",
+          "gid": 4,
+          "x": 3360,
+          "y": 1330,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 47,
+          "name": "bridge east companion",
+          "gid": 5,
+          "x": 3580,
+          "y": 1190,
+          "width": 320,
+          "height": 350,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 50,
+          "name": "boss east companion",
+          "gid": 3,
+          "x": 3580,
+          "y": 710,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 52,
+          "name": "north edge anchor",
+          "gid": 3,
+          "x": 2640,
+          "y": 290,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 53,
+          "name": "north edge companion",
+          "gid": 4,
+          "x": 2860,
+          "y": 150,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 56,
+          "name": "workshop east anchor",
+          "gid": 5,
+          "x": 4160,
+          "y": 2770,
+          "width": 320,
+          "height": 350,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 57,
+          "name": "workshop east companion",
+          "gid": 6,
+          "x": 4380,
+          "y": 2630,
+          "width": 180,
+          "height": 250,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 60,
+          "name": "pond south anchor",
+          "gid": 3,
+          "x": 3760,
+          "y": 4210,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 62,
+          "name": "east loop anchor",
+          "gid": 4,
+          "x": 4560,
+          "y": 3250,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 63,
+          "name": "east loop companion",
+          "gid": 5,
+          "x": 4780,
+          "y": 3110,
+          "width": 320,
+          "height": 350,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 65,
+          "name": "hollow north companion",
+          "gid": 6,
+          "x": 4700,
+          "y": 1510,
+          "width": 180,
+          "height": 250,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 67,
+          "name": "hollow east anchor",
+          "gid": 6,
+          "x": 5040,
+          "y": 2050,
+          "width": 180,
+          "height": 250,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 68,
+          "name": "hollow east companion",
+          "gid": 3,
+          "x": 5260,
+          "y": 1910,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 70,
+          "name": "hollow south anchor",
+          "gid": 3,
+          "x": 4480,
+          "y": 2610,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 71,
+          "name": "hollow south companion",
+          "gid": 4,
+          "x": 4700,
+          "y": 2470,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 73,
+          "name": "eastern bank anchor",
+          "gid": 4,
+          "x": 5120,
+          "y": 2930,
+          "width": 225,
+          "height": 430,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 74,
+          "name": "eastern bank companion",
+          "gid": 5,
+          "x": 5340,
+          "y": 2790,
+          "width": 320,
+          "height": 350,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 76,
+          "name": "western bank anchor",
+          "gid": 5,
+          "x": 1200,
+          "y": 2610,
+          "width": 320,
+          "height": 350,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 78,
+          "name": "far western bank anchor",
+          "gid": 6,
+          "x": 480,
+          "y": 2850,
+          "width": 180,
+          "height": 250,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 79,
+          "name": "far western bank companion",
+          "gid": 3,
+          "x": 700,
+          "y": 2710,
+          "width": 290,
+          "height": 370,
+          "rotation": 0,
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "source": "../moss/forest.tsj"
+    }
+  ]
+}
