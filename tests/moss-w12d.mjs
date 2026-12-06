@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {MOSS_PREVIEW_DESTINATIONS,STATES,WEIGHTS,ANCHORS,previewDef,beamPoint} from '../src/world/MossArtPreview.js';
 import {mossFloors} from '../src/world/MossBurrow.js';
 import {buildRuntimeGeometry} from '../src/world/geometry.js';
@@ -12,7 +13,10 @@ import {InputManager} from '../src/input/InputManager.js';
 import {movePlayers} from '../src/systems/MovementController.js';
 import {PLAYER_SIZE,TETHER,canOccupy} from '../src/systems/physics.js';
 import {EXPLORATION} from '../src/systems/ExplorationConfig.js';
-const [ground,attic,basement]=mossFloors();
+const [ground,,basement]=mossFloors();
+// Historical A-D prototypes retain their baseline fixture. Official approved
+// attic geometry is exercised independently by moss-attic-final.mjs.
+const attic=JSON.parse(fs.readFileSync(new URL('./fixtures/moss-attic-w12d6-baseline.json',import.meta.url))).runtime.attic;
 assert(!ground.portals.some(p=>p.target==='moss-basement'));
 assert.equal(previewDef(ground,'developerMossA'),ground);
 assert.equal(STATES.D.left.reduce((a,b)=>a+b,0),8);assert.equal(STATES.D.right.reduce((a,b)=>a+b,0),8);
