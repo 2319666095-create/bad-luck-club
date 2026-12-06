@@ -64,7 +64,7 @@ export class GreyboxRenderer {
   }
  }
  drawProps(){
-  const {scene,def}=this;if(def.mossGroundArt)return;
+  const {scene,def}=this;if(def.mossGroundArt||usesAtticArt(def))return;
   if(def.id==='nib-shop'||def.id==='hazel-treehouse')return;
   if(scene.illustratedMap||def.battle)return;
   this.campArtViews=new Map();
