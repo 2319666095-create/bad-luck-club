@@ -1,0 +1,634 @@
+{
+  "water_intake_idle": {
+    "file": "water_intake_idle.png",
+    "size": [
+      512,
+      319
+    ],
+    "source": "water_intake_sheet.png",
+    "crop": [
+      59,
+      0,
+      884,
+      535
+    ],
+    "sha256": "5bcf14a69ec64d2ee7f50070e187acb147e5ee8bef86d10608687537b4f2eb06",
+    "state_pair": [
+      "water_intake_idle",
+      "water_intake_active"
+    ],
+    "registration": [
+      0,
+      0
+    ],
+    "common_canvas": [
+      512,
+      319
+    ]
+  },
+  "water_intake_active": {
+    "file": "water_intake_active.png",
+    "size": [
+      512,
+      319
+    ],
+    "source": "water_intake_sheet.png",
+    "crop": [
+      886,
+      0,
+      1711,
+      535
+    ],
+    "sha256": "f45ab47be6410cc9f4335b0b0bd783d28611025b01d5566745a70be96bb70c75",
+    "state_pair": [
+      "water_intake_idle",
+      "water_intake_active"
+    ],
+    "registration": [
+      0,
+      0
+    ],
+    "common_canvas": [
+      512,
+      319
+    ]
+  },
+  "water_intake_wheel": {
+    "file": "water_intake_wheel.png",
+    "size": [
+      306,
+      305
+    ],
+    "source": "water_intake_sheet.png",
+    "crop": [
+      55,
+      535,
+      397,
+      865
+    ],
+    "sha256": "aafcc05b6727b1b70b6e8bebfdf1e1e7dd849bf020f38b81227b7b99907cb7d1"
+  },
+  "water_splash": {
+    "file": "water_splash.png",
+    "size": [
+      248,
+      118
+    ],
+    "source": "water_intake_sheet.png",
+    "crop": [
+      1030,
+      675,
+      1340,
+      857
+    ],
+    "sha256": "4b81dd2aee7c65ec7ab744eef7a3763c96c7d8987403cb313715d1d6a9ac15c1"
+  },
+  "diversion_control_base": {
+    "file": "diversion_control_base.png",
+    "size": [
+      408,
+      410
+    ],
+    "source": "diversion_control.png",
+    "crop": [
+      0,
+      0,
+      511,
+      535
+    ],
+    "sha256": "5dedf14df9b099aa5c4131dc53a4d1af26b072b2b2e89cb37c28cc7d9e2e678b"
+  },
+  "diversion_control_lever": {
+    "file": "diversion_control_lever.png",
+    "size": [
+      195,
+      247
+    ],
+    "source": "diversion_control.png",
+    "crop": [
+      990,
+      225,
+      1207,
+      500
+    ],
+    "sha256": "ea412ab02f584405f543da4db97ab0111a74d7819567c55c7c58e847324b74b7"
+  },
+  "stone_basin_empty": {
+    "file": "stone_basin_empty.png",
+    "size": [
+      512,
+      349
+    ],
+    "source": "stone_basin_sheet.png",
+    "crop": [
+      0,
+      95,
+      740,
+      615
+    ],
+    "sha256": "c1c3f33da1815a4afaa96959476484b3f9310f87d55a01fc74524aa35862eb59",
+    "state_pair": [
+      "stone_basin_empty",
+      "stone_basin_full"
+    ],
+    "registration": [
+      16,
+      0
+    ],
+    "common_canvas": [
+      512,
+      349
+    ]
+  },
+  "stone_basin_full": {
+    "file": "stone_basin_full.png",
+    "size": [
+      512,
+      349
+    ],
+    "source": "stone_basin_sheet.png",
+    "crop": [
+      740,
+      95,
+      1480,
+      615
+    ],
+    "sha256": "8e5cf07e9b0064689195d55b37882ecda14984de517f1f0ef2fc3ea1f1270f58",
+    "state_pair": [
+      "stone_basin_empty",
+      "stone_basin_full"
+    ],
+    "registration": [
+      16,
+      0
+    ],
+    "common_canvas": [
+      512,
+      349
+    ]
+  },
+  "stone_basin_water": {
+    "file": "stone_basin_water.png",
+    "size": [
+      368,
+      175
+    ],
+    "source": "stone_basin_sheet.png",
+    "crop": [
+      1540,
+      220,
+      2160,
+      540
+    ],
+    "sha256": "6ace87146145c6d9fc5d1f4fb8d09c476521db72905883ab9e2c1e3920f79c21"
+  },
+  "water_gate_closed": {
+    "file": "water_gate_closed.png",
+    "size": [
+      512,
+      332
+    ],
+    "source": "cooperative_gate_sheet.png",
+    "crop": [
+      40,
+      12,
+      760,
+      510
+    ],
+    "sha256": "49be565bc51e7ca4eff10c52abb61fc19efbe9bac11307ad63b6fb5a75db056a",
+    "state_pair": [
+      "water_gate_closed",
+      "water_gate_open"
+    ],
+    "registration": [
+      -8,
+      0
+    ],
+    "common_canvas": [
+      512,
+      332
+    ]
+  },
+  "water_gate_open": {
+    "file": "water_gate_open.png",
+    "size": [
+      512,
+      332
+    ],
+    "source": "cooperative_gate_sheet.png",
+    "crop": [
+      770,
+      12,
+      1490,
+      510
+    ],
+    "sha256": "ab91069f90e0f56ba17cbe2a9f93c6a85fe2150a29e61eacb6d6c878660c95bf",
+    "state_pair": [
+      "water_gate_closed",
+      "water_gate_open"
+    ],
+    "registration": [
+      -8,
+      0
+    ],
+    "common_canvas": [
+      512,
+      332
+    ]
+  },
+  "water_gate_panel": {
+    "file": "water_gate_panel.png",
+    "size": [
+      264,
+      234
+    ],
+    "source": "cooperative_gate_sheet.png",
+    "crop": [
+      50,
+      626,
+      349,
+      888
+    ],
+    "sha256": "aed6d15e2e6ce5552119be45733d21460f907236b3acbce29121b082e89b4bcb"
+  },
+  "water_gate_lever": {
+    "file": "water_gate_lever.png",
+    "size": [
+      125,
+      148
+    ],
+    "source": "cooperative_gate_sheet.png",
+    "crop": [
+      1100,
+      535,
+      1252,
+      716
+    ],
+    "sha256": "e0da1338abe4ef55f9686cf34c09edda1f69e83e3a8a092338e7cfb0a6644bcb"
+  },
+  "waterway_bridge": {
+    "file": "waterway_bridge.png",
+    "size": [
+      520,
+      379
+    ],
+    "source": "bridge_channel_sheet.png",
+    "crop": [
+      0,
+      85,
+      745,
+      635
+    ],
+    "sha256": "ad0da810b5393a32404f7d456567cbe241b024cdadce0aa1751649bca0ae2bf2"
+  },
+  "waterway_bridge_deck": {
+    "file": "waterway_bridge_deck.png",
+    "size": [
+      520,
+      379
+    ],
+    "source": "bridge_channel_sheet.png",
+    "crop": [
+      0,
+      85,
+      745,
+      635
+    ],
+    "sha256": "014fffd746bb8b58ae42673cb6beeef22c51bd1db9470056820b06b6b4609923",
+    "split": "rear rail and deck; same canvas as full bridge"
+  },
+  "waterway_bridge_rail": {
+    "file": "waterway_bridge_rail.png",
+    "size": [
+      520,
+      379
+    ],
+    "source": "bridge_channel_sheet.png",
+    "crop": [
+      0,
+      85,
+      745,
+      635
+    ],
+    "sha256": "57ec4905d0094ea4e03ba36a4cd43a262ee7aa2444f216f0ad10e6199665ae82",
+    "split": "foreground rail and base; same canvas as full bridge"
+  },
+  "channel_straight_dry": {
+    "file": "channel_straight_dry.png",
+    "size": [
+      360,
+      260
+    ],
+    "source": "bridge_channel_sheet.png",
+    "crop": [
+      738,
+      140,
+      1134,
+      462
+    ],
+    "sha256": "bba7dd9d89d48e26e718e95d0ab89d69ee639ec90e08f07fb606a0eb833f1c8b",
+    "state_pair": [
+      "channel_straight_dry",
+      "channel_straight_wet"
+    ],
+    "registration": [
+      12,
+      -3
+    ],
+    "common_canvas": [
+      360,
+      260
+    ]
+  },
+  "channel_straight_wet": {
+    "file": "channel_straight_wet.png",
+    "size": [
+      360,
+      260
+    ],
+    "source": "bridge_channel_sheet.png",
+    "crop": [
+      715,
+      460,
+      1140,
+      793
+    ],
+    "sha256": "145b4458ebfc013511b9aff6cf3fc35f38bd495822e69607cdec62787489cd50",
+    "state_pair": [
+      "channel_straight_dry",
+      "channel_straight_wet"
+    ],
+    "registration": [
+      12,
+      -3
+    ],
+    "common_canvas": [
+      360,
+      260
+    ]
+  },
+  "channel_corner_dry": {
+    "file": "channel_corner_dry.png",
+    "size": [
+      283,
+      320
+    ],
+    "source": "bridge_channel_sheet.png",
+    "crop": [
+      1135,
+      111,
+      1434,
+      450
+    ],
+    "sha256": "c2c6f1bcf663bdaf759677614da3d555503ff94e70db113c314a21cd2814541a",
+    "state_pair": [
+      "channel_corner_dry",
+      "channel_corner_wet"
+    ],
+    "registration": [
+      0,
+      -3
+    ],
+    "common_canvas": [
+      283,
+      320
+    ]
+  },
+  "channel_corner_wet": {
+    "file": "channel_corner_wet.png",
+    "size": [
+      283,
+      320
+    ],
+    "source": "bridge_channel_sheet.png",
+    "crop": [
+      1135,
+      451,
+      1440,
+      788
+    ],
+    "sha256": "b1f2c0cadecbe0754e782a20780e7cb5fd96d8ac9c2d3c1b0a1fd4061e5aa1aa",
+    "state_pair": [
+      "channel_corner_dry",
+      "channel_corner_wet"
+    ],
+    "registration": [
+      0,
+      -3
+    ],
+    "common_canvas": [
+      283,
+      320
+    ]
+  },
+  "channel_outlet_dry": {
+    "file": "channel_outlet_dry.png",
+    "size": [
+      306,
+      320
+    ],
+    "source": "bridge_channel_sheet.png",
+    "crop": [
+      1438,
+      105,
+      1760,
+      440
+    ],
+    "sha256": "cf78fa55c29a1951204af5289801b6438d05d536322af15e927a060dc4711be5",
+    "state_pair": [
+      "channel_outlet_dry",
+      "channel_outlet_wet"
+    ],
+    "registration": [
+      0,
+      -5
+    ],
+    "common_canvas": [
+      306,
+      320
+    ]
+  },
+  "channel_outlet_wet": {
+    "file": "channel_outlet_wet.png",
+    "size": [
+      306,
+      320
+    ],
+    "source": "bridge_channel_sheet.png",
+    "crop": [
+      1438,
+      455,
+      1760,
+      782
+    ],
+    "sha256": "7090fe43162341bbf0e1147392266ba58b124db8842242eb5c0cc4663360b23b",
+    "state_pair": [
+      "channel_outlet_dry",
+      "channel_outlet_wet"
+    ],
+    "registration": [
+      0,
+      -5
+    ],
+    "common_canvas": [
+      306,
+      320
+    ]
+  },
+  "wetland_dry": {
+    "file": "wetland_dry.png",
+    "size": [
+      560,
+      360
+    ],
+    "source": "wetland_sheet.png",
+    "crop": [
+      0,
+      105,
+      885,
+      735
+    ],
+    "sha256": "9eff8bd9d90189202a63f473444769d3b4f64e4e7211de424000694b2e39c6c0",
+    "state_pair": [
+      "wetland_dry",
+      "wetland_restored"
+    ],
+    "registration": [
+      0,
+      0
+    ],
+    "common_canvas": [
+      560,
+      360
+    ]
+  },
+  "wetland_restored": {
+    "file": "wetland_restored.png",
+    "size": [
+      560,
+      360
+    ],
+    "source": "wetland_sheet.png",
+    "crop": [
+      885,
+      105,
+      1774,
+      735
+    ],
+    "sha256": "b0b7f4bd2b8db12101d29304fa969d4a37cf6ec61af2d6f2e82feec3a799d872",
+    "state_pair": [
+      "wetland_dry",
+      "wetland_restored"
+    ],
+    "registration": [
+      0,
+      0
+    ],
+    "common_canvas": [
+      560,
+      360
+    ]
+  },
+  "channel_straight_wet_structure": {
+    "file": "channel_straight_wet_structure.png",
+    "size": [
+      360,
+      260
+    ],
+    "source": "bridge_channel_sheet.png",
+    "crop": [
+      715,
+      460,
+      1140,
+      793
+    ],
+    "sha256": "714e90a1163795deb9a3e19c2c7f87d5aa11f0c5ff03f99b53bb7da96da002ea",
+    "split": "static structure",
+    "registered_to": "channel_straight_wet"
+  },
+  "channel_straight_wet_surface": {
+    "file": "channel_straight_wet_surface.png",
+    "size": [
+      360,
+      260
+    ],
+    "source": "bridge_channel_sheet.png",
+    "crop": [
+      715,
+      460,
+      1140,
+      793
+    ],
+    "sha256": "e39a8fa412ab24c06cddb46d06898c9da734bdfe96f6ed531e286b0d99f4d7f2",
+    "split": "painted water surface",
+    "registered_to": "channel_straight_wet"
+  },
+  "stone_basin_full_structure": {
+    "file": "stone_basin_full_structure.png",
+    "size": [
+      512,
+      349
+    ],
+    "source": "stone_basin_sheet.png",
+    "crop": [
+      740,
+      95,
+      1480,
+      615
+    ],
+    "sha256": "64b08bc55a555178e7de86f8c478f82482315e7a41e5d5232b9aa2b7e3d4e9df",
+    "split": "static structure",
+    "registered_to": "stone_basin_full"
+  },
+  "stone_basin_full_surface": {
+    "file": "stone_basin_full_surface.png",
+    "size": [
+      512,
+      349
+    ],
+    "source": "stone_basin_sheet.png",
+    "crop": [
+      740,
+      95,
+      1480,
+      615
+    ],
+    "sha256": "4d6ba149fe60872db46e03502dee55b264703908edcbde8f7634c663ab3cc4ea",
+    "split": "painted water surface",
+    "registered_to": "stone_basin_full"
+  },
+  "wetland_restored_structure": {
+    "file": "wetland_restored_structure.png",
+    "size": [
+      560,
+      360
+    ],
+    "source": "wetland_sheet.png",
+    "crop": [
+      885,
+      105,
+      1774,
+      735
+    ],
+    "sha256": "56f6df9895e86012984a8a66be7e9acb89e7dcd0c2fd6444615bf504c560293a",
+    "split": "static structure",
+    "registered_to": "wetland_restored"
+  },
+  "wetland_restored_surface": {
+    "file": "wetland_restored_surface.png",
+    "size": [
+      560,
+      360
+    ],
+    "source": "wetland_sheet.png",
+    "crop": [
+      885,
+      105,
+      1774,
+      735
+    ],
+    "sha256": "638fce03386fea210cae1c397270f8ea6eee0ade91b9023fea65d98a6a1b3588",
+    "split": "painted water surface",
+    "registered_to": "wetland_restored"
+  }
+}
