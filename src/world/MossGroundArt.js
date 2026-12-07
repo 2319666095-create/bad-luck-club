@@ -6,6 +6,10 @@ export const HATCH={x:325,y:363,w:145,h:110};
 export const LIFT={x:990,y:365,w:164,h:100};
 export const REPAIR_GROUND_STATIONS=[{x:710,y:445},{x:990,y:445}];
 export const GROUND_ROPE={x:1105,y:500},GROUND_PEG={x:223,y:472};
+export function showInstalledRepairPart(repair,item){
+ return repair.installed[item]===true&&(!repair.repaired||item==='rusty_wrench');
+}
+
 const repairArt = {
  rusty_wrench:{key:'elevator_gear',bounds:[100,10,1209,1125],pickupSize:44,installed:{x:710,y:358,size:45,depth:MOTOR.footY+1}},
  spare_rope:{key:'elevator_rope',bounds:[0,0,556,521],pickupSize:45,installed:{x:987,y:368,size:42}},

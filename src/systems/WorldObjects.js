@@ -7,6 +7,7 @@ import { MUSHROOM_GATE_REASON, abilityFeedback } from './Onboarding.js';
 import { InteractionSystem } from './InteractionSystem.js';
 import { pushCrate, overlaps } from './physics.js';
 import { RECEIPT_QUEST, nibCoins, hazelAccepted, HAZEL_QUEST } from '../state/QuestSystem.js';
+import { MOSS_PARTS } from './MossRepair.js';
 import { ITEMS } from '../data/items.js';
 import { dialogueFor } from '../data/dialogues.js';
 import {mailAvailable,mailFlags} from './HazelMail.js';
@@ -25,7 +26,7 @@ export class WorldObjects {
   chest.open=false;return {success:true,chestOpen:false,chestAction:'close',feedback:'Storage chest closed.'};
  }
  doorOpen(o){return (!o.key||this.status(o.id).unlocked)&&(!o.lever||this.status(o.lever).on);}
- visible(o){if(o.id==='drizzle')return !drizzleInvited(this.state);if(o.id==='drizzle-inside')return drizzleInvited(this.state);if(o.id==='camp-record-box'){const f=this.state.quests.get('forgotten_camp_echoes').flags;return f.camp_record_box_discovered===true||f.camp_log_moved===true;}if(o.id==='hazel')return !hazelAccepted(this.state);if(o.id==='hazel-inside')return hazelAccepted(this.state);if(o.type==='quest-coin'){const q=this.state.quests.get('a_merchants_favor');return q.status==='active'&&!nibCoins(this.state).includes(o.id);}if(o.type==='pickup')return !this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
+ visible(o){if(o.id==='drizzle')return !drizzleInvited(this.state);if(o.id==='drizzle-inside')return drizzleInvited(this.state);if(o.id==='camp-record-box'){const f=this.state.quests.get('forgotten_camp_echoes').flags;return f.camp_record_box_discovered===true||f.camp_log_moved===true;}if(o.id==='hazel')return !hazelAccepted(this.state);if(o.id==='hazel-inside')return hazelAccepted(this.state);if(o.type==='quest-coin'){const q=this.state.quests.get('a_merchants_favor');return q.status==='active'&&!nibCoins(this.state).includes(o.id);}if(o.type==='pickup')return !(MOSS_PARTS.includes(o.item)&&(this.state.moss?.repaired||this.state.moss?.installed?.[o.item]||this.state.inventory.has(o.item)))&&!this.status(o.id).collected&&(!o.requiresBroken||this.status(o.requiresBroken).broken);if(o.type==='breakable')return !this.status(o.id).broken;return true;}
  solids(){const campLog=this.def.id==='woodland'?this.def.props.find(p=>p.id==='camp-fallen-log'):null;return [...this.geometry.solids.filter(s=>!(campLog&&s.id==='camp-fallen-log')&&!(this.def.id==='woodland'&&s.id==='camp-record-box')&&!((s.id==='hazel'||s.id==='hazel-inside'||s.id==='drizzle'||s.id==='drizzle-inside')&&!this.visible(s))&&!(this.def.mushroomEncounter&&s.id==='mushroom-barrier'&&encounterState(this.state).completed)),...(campLog?[{id:campLog.id,x:campLog.x,y:campLog.y,w:campLog.w,h:campLog.h}]:[]),...this.crates,...this.def.objects.filter(o=>(o.type==='breakable'&&!this.status(o.id).broken)||(o.type==='door'&&!this.doorOpen(o))),...(this.def.puzzle&&!this.state.area(this.def.id).solved?[this.def.puzzle.gate]:[])];}
  register(){
   const shop=()=>({success:true,nibCounter:true});

@@ -1,3 +1,4 @@
+import {questMapMarkers} from './QuestMapMarkers.js';
 import {CHAPTER_REGIONS,chapterRegionAt} from '../world/ChapterRegions.js';
 import {UI_THEME,dialogueMode,renderPortrait,renderStatus,statusValues} from './Presentation.js';
 import {TravelJournal} from './TravelJournal.js';
@@ -15,7 +16,7 @@ import {saveLocal} from '../state/LocalSave.js';
 import {bubblePosition,dialogueAnchor} from './DialogueLayout.js';
 import { MAIN_ROUTE, TILE } from '../world/maps.js';
 import { DialogueSession } from '../systems/DialogueSession.js';
-import { receiptObjective, RECEIPT_QUEST, questEntries, HAZEL_LEAD } from '../state/QuestSystem.js';
+import { receiptObjective, RECEIPT_QUEST, questEntries } from '../state/QuestSystem.js';
 const setText=(id,text)=>{const el=document.getElementById(id);if(el&&el.textContent!==text)el.textContent=text;};
 export class GameUI {
  constructor(state,input){
@@ -187,16 +188,10 @@ export class GameUI {
    c.fillRect(ox+x*scale,oy+y*scale,TILE*scale+.3,TILE*scale+.3);
   }
   const rect=(p,color)=>{c.fillStyle=color;c.fillRect(ox+(p.x-p.w/2)*scale,oy+(p.y-p.h/2)*scale,Math.max(3,p.w*scale),Math.max(3,p.h*scale));};
-  def.props.forEach(p=>rect(p,'#536b50'));for(const o of def.objects??[]){if(!scene.worldObjects?.visible(o))continue;if(o.type==='door')rect(o,scene.worldObjects.doorOpen(o)?'#b8d5bf':'#cda781');else if(o.type!=='wall')rect(o,o.type==='pickup'?'#e6d6a5':o.type==='npc'?'#c7d8ed':'#536b50');}
+  for(const p of def.props){if(!p.hiddenUntilDiscovered||scene.worldObjects?.visible(p))rect(p,'#536b50');}for(const o of def.objects??[]){if(o.type==='quest-coin'||o.type==='pickup'||!scene.worldObjects?.visible(o))continue;if(o.type==='door')rect(o,scene.worldObjects.doorOpen(o)?'#b8d5bf':'#cda781');else if(o.type!=='wall')rect(o,o.type==='npc'?'#c7d8ed':'#536b50');}
   if(def.puzzle){rect(def.puzzle.gate,scene.puzzle.solved?'#b9d8b0':'#e8a879');for(const p of def.puzzle.plates){c.fillStyle='#e9cf83';c.fillRect(ox+p.x*scale-3,oy+p.y*scale-3,6,6);}}
   if(def.final)rect(def.final,'#b8d5bf');
   def.portals.forEach((p,i)=>{rect(p,'#c5e6d7');if(this.mapVisible){c.fillStyle=UI_THEME.ink;c.font='20px \"Patrick Hand\"';c.fillText(String(i+1),ox+p.x*scale+8,oy+p.y*scale-7);}});
-  const hazel=def.portals.find(p=>p.id==='hazel-entry');
-  if(hazel&&this.state.quests.records[HAZEL_LEAD]?.status==='active'){
-   const mx=ox+hazel.x*scale,my=oy+hazel.y*scale;
-   c.save();c.beginPath();c.moveTo(mx,my-12);c.lineTo(mx+9,my-2);c.lineTo(mx,my+8);c.lineTo(mx-9,my-2);c.closePath();c.fillStyle='#f6cf62';c.fill();c.strokeStyle='#513c29';c.lineWidth=2;c.stroke();
-   if(this.mapVisible){c.font='bold 16px Patrick Hand';c.textAlign='center';c.fillStyle='#513c29';c.fillText("Hazel's Treehouse",mx,my-17);}c.restore();
-  }
   if(isChapter&&this.mapVisible){
    c.textAlign='center';
    for(const label of CHAPTER_REGIONS){
@@ -206,6 +201,24 @@ export class GameUI {
    }
    c.textAlign='start';
   }else if(def.review&&this.mapVisible){c.font='18px "Patrick Hand"';c.textAlign='center';for(const m of def.landmarks){c.fillStyle=UI_THEME.ink;c.fillText(m.title,ox+m.x*scale,oy+m.y*scale);}c.textAlign='start';}
+  const objectives=questMapMarkers(scene,this.state);
+  const legend=document.getElementById('map-quests');
+  const legendText=[...new Set(objectives.map(({kind,label})=>`${kind==='main'?'▲ Main':'◆ Side'} · ${label}`))].join('  /  ');
+  if(legend.textContent!==legendText)legend.textContent=legendText;
+  for(const objective of objectives){
+   const mx=ox+objective.x*scale,my=oy+objective.y*scale;
+   const main=objective.kind==='main';
+   c.beginPath();
+   c.moveTo(mx,my-9);
+   c.lineTo(mx+8,my+(main?7:0));
+   if(!main)c.lineTo(mx,my+9);
+   c.lineTo(mx-8,my+(main?7:0));
+   c.closePath();
+   c.fillStyle=main?'#f8d270':'#9ae8e4';
+   c.strokeStyle='#302d29';
+   c.lineWidth=2;
+   c.fill();c.stroke();
+  }
   scene.players.forEach((p,i)=>{c.beginPath();c.arc(ox+p.x*scale,oy+p.y*scale,6,0,Math.PI*2);c.fillStyle=i?'#72b5d9':'#e5c751';c.fill();c.strokeStyle='#1a242d';c.lineWidth=2;c.stroke();});
   if(scene.cameraController){const v=scene.cameraController.layout,center=scene.cameraController.center;c.strokeStyle='#302d2970';c.lineWidth=1;c.strokeRect(ox+(center.x-v.width/2)*scale,oy+(center.y-v.height/2)*scale,v.width*scale,v.height*scale);}
  }

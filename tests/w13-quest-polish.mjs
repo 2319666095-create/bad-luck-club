@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {GameState} from '../src/state/GameState.js';
+import {loadLocal,saveLocal} from '../src/state/LocalSave.js';
+import {questMapMarkers} from '../src/ui/QuestMapMarkers.js';
+import {createWoodland} from '../src/world/PlayableWorld.js';
+import {mossFloors} from '../src/world/MossBurrow.js';
+import {showInstalledRepairPart} from '../src/world/MossGroundArt.js';
+import {basementStory} from '../src/data/dialogues.js';
+import {grantMossReward,mossRewardReady,MOSS_REWARD} from '../src/systems/MossReward.js';
+
+const loadAgain=state=>{
+ const storage={getItem:()=>storage.value,setItem:(_key,value)=>{storage.value=value;}};
+ assert(saveLocal(state,storage));
+ const restored=new GameState();
+ assert(loadLocal(restored,storage));
+ return restored;
+};
+
+test('map follows active quest stages using authored coordinates without exposing coin pickups',()=>{
+ const state=new GameState();
+ const def=createWoodland();
+ const markers=()=>questMapMarkers({def},state);
+ const at=(id,kind='side')=>{
+  const {x,y}=[...def.objects,...def.props,...def.portals].find(object=>object.id===id);
+  return markers().some(point=>point.x===x&&point.y===y&&point.kind===kind);
+ };
+ assert(markers().some(marker=>marker.kind==='main'));
+ assert(!at('hazel-entry'));
+ state.quests.activate('a_word_from_the_woods');
+ assert(at('hazel-entry'));
+ state.quests.complete('a_word_from_the_woods');
+ assert(!at('hazel-entry'));
+ state.quests.activate('a_merchants_favor');
+ assert(markers().some(marker=>marker.label==='Search Western Woods for coins'));
+ for(let i=1;i<=3;i++){
+  const id='nib-lost-coin-'+i;
+  assert(!at(id));
+  state.quests.flag('a_merchants_favor',id);
+ }
+ assert(at('nib'));
+ state.quests.complete('a_merchants_favor');
+ assert(!at('nib'));
+ state.quests.activate('drizzle_waterway');
+ assert(at('puddle'));
+ state.quests.flag('drizzle_waterway','stage','return_to_drizzle');
+ assert(!at('puddle'));
+ assert(at('drizzle-entry'));
+ state.quests.complete('drizzle_waterway');
+ assert(!at('drizzle-entry'));
+ state.area('woodland').mushroom={completed:true};
+ assert(!markers().some(marker=>marker.kind==='main'));
+});
+
+test('Moss map advances from lift to basement and clears after the conversation',()=>{
+ const state=new GameState();
+ const [ground]=mossFloors(false);
+ const markers=()=>questMapMarkers({def:ground},state).map(marker=>marker.label);
+ assert.deepEqual(markers(),[]);
+ state.moss={helpAccepted:true,repaired:true,installed:{}};
+ assert.deepEqual(markers(),['Take the lift to the attic']);
+ state.area('moss-attic').balance={completed:true};
+ assert.deepEqual(markers(),['Enter the basement']);
+ state.area('moss-basement').mossNarrative={arrivalSeen:true,departureSeen:true};
+ assert.deepEqual(markers(),[]);
+});
+
+test('repaired lift keeps installed gear and hides loose repair sprites after a v1 reload',()=>{
+ const state=new GameState();
+ state.moss={helpAccepted:true,repaired:false,installed:{rusty_wrench:true,spare_rope:true,wooden_peg:true}};
+ assert(showInstalledRepairPart(state.moss,'spare_rope'));
+ state.moss.repaired=true;
+ const restored=loadAgain(state);
+ assert(showInstalledRepairPart(restored.moss,'rusty_wrench'));
+ assert(!showInstalledRepairPart(restored.moss,'spare_rope'));
+ assert(!showInstalledRepairPart(restored.moss,'wooden_peg'));
+});
+
+test('Moss pays once after departure, including older completed saves with no reward flag',()=>{
+ let state=new GameState();
+ state.luckyPennies=7;
+ state.moss={helpAccepted:true,repaired:true,installed:{}};
+ state.area('moss-attic').balance={completed:true};
+ assert(!grantMossReward(state));
+ basementStory(state,'arrival',()=>{}).onComplete();
+ assert(!grantMossReward(state));
+ assert(mossRewardReady(state,true));
+ assert.equal(state.luckyPennies,7);
+ basementStory(state,'departure',()=>{}).onComplete();
+ state=loadAgain(state);
+ assert(mossRewardReady(state));
+ assert(grantMossReward(state));
+ assert.equal(state.luckyPennies,7+MOSS_REWARD);
+ state=loadAgain(state);
+ assert(!grantMossReward(state));
+ assert.equal(state.luckyPennies,7+MOSS_REWARD);
+});

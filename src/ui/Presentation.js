@@ -28,10 +28,11 @@ export function promptLabel(target){
  return 'Inspect';
 }
 export function renderPortrait(element,speaker){
- const documentPortrait=Object.hasOwn(basementDocumentPortraits,speaker)?basementDocumentPortraits[speaker]:null;
+ const documentPortrait=speaker==='Recovered Note'?'/bad-luck-club/assets/props/camp/record_box_open.png':
+  Object.hasOwn(basementDocumentPortraits,speaker)?basementDocumentPortraits[speaker]:null;
  const art=documentPortrait?{url:documentPortrait}:speaker==='Recovered Expedition Journal'?{url:'/bad-luck-club/assets/props/camp/expedition_journal.png'}:PORTRAITS[speaker];element.setAttribute('data-character',speaker??'');
  element.setAttribute('aria-label',documentPortrait?speaker:art?`${speaker} illustrated portrait (provisional)`:`${speaker??'Character'} — approved portrait pending`);
- if(element.portraitSpeaker===speaker)return;element.portraitSpeaker=speaker;element.replaceChildren();element.textContent=art&&!documentPortrait?'':speaker?.slice(0,1)??'';
+ if(element.portraitSpeaker===speaker)return;element.portraitSpeaker=speaker;element.replaceChildren();element.textContent=art?'':speaker?.slice(0,1)??'';
  element.classList.toggle('document-portrait',Boolean(documentPortrait));
  element.classList.toggle('has-art',Boolean(art&&!documentPortrait));
  if(art&&!art.crop){
@@ -45,8 +46,10 @@ export function renderPortrait(element,speaker){
     element.replaceChildren(img);
     element.classList.add('has-art');
    },{once:true});
-   img.addEventListener('error',()=>img.remove(),{once:true});
+   img.addEventListener('error',()=>{if(img.parentNode===element)element.textContent=speaker.slice(0,1);},{once:true});
   }
+  // Frame the recovered papers in the existing illustration without editing the PNG.
+  if(speaker==='Recovered Note')img.style.objectViewBox='inset(43% 24% 31% 18%)';
   if(speaker==='Recovered Expedition Journal'){img.style.width='100%';img.style.height='100%';img.style.objectFit='contain';}
   element.append(img);img.src=art.url;return;
  }

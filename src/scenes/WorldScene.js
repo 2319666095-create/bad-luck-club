@@ -1,3 +1,4 @@
+import {grantMossReward,mossRewardReady,MOSS_REWARD,MOSS_REWARD_LINE} from '../systems/MossReward.js';
 import {basementStory} from '../data/dialogues.js';
 import {atticComplete} from '../systems/MossAtticPuzzle.js';
 import {preloadBasementArt} from '../world/BasementArt.js';
@@ -108,7 +109,12 @@ export class WorldScene extends Phaser.Scene {
   if(portal.id==='drizzle-entry'&&!drizzleInvited(gameState))return;
   if(this.transitioning)return;
   if(portal.id==='basement-return'&&this.canPlayBasementStory()){
-   const departure=basementStory(gameState,'departure',()=>this.travel(portal));
+   const reward=ui.sessionMode!=='developer'&&mossRewardReady(gameState,true);
+   const departure=basementStory(gameState,'departure',()=>{
+    if(reward&&grantMossReward(gameState))ui.notify(`Moss’s Burrow completed · +${MOSS_REWARD} Lucky Pennies`);
+    this.travel(portal);
+   });
+   if(departure&&reward)departure.lines=[...departure.lines,{speaker:'Moss',text:MOSS_REWARD_LINE}];
    if(departure){
     if(!ui.startDialogue(departure,0))this.transitions.locked=false;
     return;

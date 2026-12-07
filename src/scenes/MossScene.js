@@ -1,3 +1,4 @@
+import {grantMossReward,mossRewardReady,MOSS_REWARD,MOSS_REWARD_LINE} from '../systems/MossReward.js';
 import {MushroomForestScene} from './MushroomForestScene.js?v=e6-1';
 import {toolClatter} from '../world/MossAudio.js';
 import {MossIntroduction} from '../systems/MossIntroduction.js';
@@ -11,7 +12,9 @@ export class MossScene extends MushroomForestScene {
   const registered=this.worldObjects.registry.objects.find(o=>o.id===this.moss.id);registered.prompt='Talk to Moss';registered.actions.interact=p=>this.talkToMoss(p.index);
   this.drawMossFrame();
  }
- talkToMoss(owner){if(this.mossAnimation||this.transitioning||ui.paused)return {success:true};this.mossOwner=owner;if(!this.mossIntro.data.firstEncounterSeen&&!this.mossIntro.near(this.players,this.moss))return {success:true,feedback:'Bring both birds closer to Moss.'};if(this.mossIntro.begin()){this.saveSession();this.startMossAnimation('slip',owner);return {success:true};}return {success:true,dialogue:this.mossDialogue(owner)};}
+ talkToMoss(owner){if(this.mossAnimation||this.transitioning||ui.paused)return {success:true};this.mossOwner=owner;if(ui.sessionMode!=='developer'&&mossRewardReady(gameState))return {success:true,dialogue:{name:'Moss',presentation:'important',lines:[MOSS_REWARD_LINE],onComplete:()=>{
+   if(grantMossReward(gameState)){this.saveSession();ui.notify(`Moss’s Burrow completed · +${MOSS_REWARD} Lucky Pennies`);}
+  }}};if(!this.mossIntro.data.firstEncounterSeen&&!this.mossIntro.near(this.players,this.moss))return {success:true,feedback:'Bring both birds closer to Moss.'};if(this.mossIntro.begin()){this.saveSession();this.startMossAnimation('slip',owner);return {success:true};}return {success:true,dialogue:this.mossDialogue(owner)};}
  mossDialogue(owner,first=false){return this.mossIntro.dialogue({first,help:(owner=this.mossOwner)=>{this.saveSession();ui.startDialogue({name:'Moss',presentation:'bubble',sharedAdvance:true,lines:["Hmph. You two? Well... I suppose you couldn't make it much worse.",'My old lift has stopped working. Find a rusty wrench, spare rope and a wooden peg. Fit them inside, then steady the mechanism and pull together.']},owner);},annoy:(owner=this.mossOwner)=>{
    if(this.mossIntro.data.bumpSeen){ui.startDialogue({name:'Moss',presentation:'bubble',lines:['Mind the loose tools, featherbrains. Still want to offer a hand?']},owner);return;}
    this.saveSession();ui.startDialogue({name:'Moss',presentation:'bubble',sharedAdvance:true,cancelable:false,lines:['Kids these days. All feathers, no manners!'],onComplete:()=>this.startMossAnimation('bump',owner)},owner);
