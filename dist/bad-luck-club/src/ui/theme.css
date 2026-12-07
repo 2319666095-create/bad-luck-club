@@ -79,3 +79,5 @@ body:has(#shop-view:not(.hidden)) #menu .menu-card{width:min(860px,94vw);max-hei
 .bad-luck-reminder p{margin:5px 0 0;font-size:16px;line-height:1.2}.bad-luck-reminder .reminder-reassurance{font-size:14px;font-style:italic;color:#654d70}
 @media(max-width:650px){.bad-luck-reminder{max-width:min(320px,calc(100vw - 20px));grid-template-columns:62px minmax(0,1fr);padding:10px 14px 10px 8px}}
 @media(prefers-reduced-motion:reduce){.bad-luck-reminder{transition:none}}
+
+.shop-card-art{display:block;width:auto;max-width:100%;height:min(25vh,190px);object-fit:contain;margin:0 auto}
