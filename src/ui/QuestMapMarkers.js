@@ -6,6 +6,7 @@ import {GATE_STATIONS} from '../systems/WaterwayGateCooperation.js?v=e53-1';
 import {atticComplete} from '../systems/MossAtticPuzzle.js';
 import {MOSS_PARTS,REPAIR_STATIONS} from '../systems/MossRepair.js';
 import {mossRewardReady} from '../systems/MossReward.js';
+import {drizzleInvited} from '../systems/DrizzleEncounter.js';
 
 export function questMapMarkers(scene,state){
  const {def}=scene;
@@ -13,6 +14,7 @@ export function questMapMarkers(scene,state){
  const markers=[];
  const quest=id=>state.quests.records[id];
  const active=id=>quest(id)?.status==='active';
+ const unaccepted=id=>!quest(id)||quest(id).status==='not_discovered';
  const target=id=>def.objects?.find(o=>o.id===id)??def.props?.find(p=>p.id===id)??def.portals?.find(p=>p.id===id);
  const add=(point,label,kind='side')=>{
   if(typeof point==='string')point=target(point);
@@ -86,7 +88,15 @@ export function questMapMarkers(scene,state){
  }
 
  const moss=state.moss;
- const mossRoute=(active('moss_broken_lift')||moss?.helpAccepted)&&!state.areas['moss-basement']?.mossNarrative?.departureSeen;
+ const mossStoryFinished=state.areas['moss-basement']?.mossNarrative?.departureSeen;
+ const mossRoute=(active('moss_broken_lift')||moss?.helpAccepted)&&!mossStoryFinished;
+ if(def.id==='woodland'){
+  if(unaccepted('a_merchants_favor'))add('nib','Visit Nib','available');
+  if(unaccepted(HAZEL_QUEST)&&!active(HAZEL_LEAD))add('hazel','Visit Hazel','available');
+  if(unaccepted(CAMP_ECHOES)&&(!active(CAMP_LEAD)||state.visited.has('forgotten-camp')))add('camp-door','Explore the old camp','available');
+  if(!mossStoryFinished&&!mossRoute&&!moss?.repaired&&unaccepted('moss_broken_lift'))add('moss','Visit Moss','available');
+  if(waterway===DRIZZLE_STAGES.NOT_ACCEPTED)add(drizzleInvited(state)?'drizzle-entry':'drizzle','Visit Drizzle','available');
+ }
  if(mossRoute){
   if(def.id==='woodland'){
    const gearFound=moss?.repaired||moss?.installed?.rusty_wrench||state.inventory.has('rusty_wrench')||

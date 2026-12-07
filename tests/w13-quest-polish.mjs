@@ -126,3 +126,33 @@ test('Camp, Moss and Drizzle share the woodland map and clear independently',()=
  assert(!markers().some(marker=>marker.label.startsWith('Drizzle')));
  assert(matches('moss-entry','Moss'));
 });
+
+test('a fresh woodland map lists all five starting points, then follows acceptance and completion',()=>{
+ const state=new GameState(),def=createWoodland();
+ const available=()=>questMapMarkers({def},state).filter(marker=>marker.kind==='available');
+ const starts=[
+  ['nib',"Visit Nib",'a_merchants_favor'],
+  ['hazel','Visit Hazel','hazel_undelivered_letter'],
+  ['camp-door','Explore the old camp','forgotten_camp_echoes'],
+  ['moss','Visit Moss','moss_broken_lift'],
+  ['drizzle','Visit Drizzle','drizzle_waterway']
+ ];
+ assert.equal(available().length,5);
+ for(const [id,label] of starts){
+  const point=[...def.objects,...def.props].find(object=>object.id===id);
+  assert(available().some(marker=>marker.label===label&&marker.x===point.x&&marker.y===point.y));
+ }
+ for(const [,label,quest] of starts){
+  const before=available().length;
+  state.quests.activate(quest);
+  assert.equal(available().length,before-1);
+  assert(!available().some(marker=>marker.label===label));
+ }
+ assert.equal(questMapMarkers({def},state).filter(marker=>marker.kind==='side').length,5);
+ for(const [,label,quest] of starts){
+  state.quests.complete(quest);
+  assert(!available().some(marker=>marker.label===label));
+ }
+ state.area('moss-basement').mossNarrative={departureSeen:true};
+ assert(!questMapMarkers({def},state).some(marker=>marker.kind!=='main'));
+});
