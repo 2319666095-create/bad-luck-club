@@ -1,3 +1,5 @@
+import {basementStory} from '../data/dialogues.js';
+import {atticComplete} from '../systems/MossAtticPuzzle.js';
 import {preloadBasementArt} from '../world/BasementArt.js';
 import {preloadChapterTerrain} from '../world/ChapterTerrain.js?v=w12d3-bg';
 import {shopState,NIB_QUEST} from '../systems/NibCatalog.js';
@@ -76,6 +78,13 @@ export class WorldScene extends Phaser.Scene {
   const tutorial=gameState.area('registration').tutorial;
   if(def.id==='woodland'&&tutorial?.showChapterTitle){tutorial.showChapterTitle=false;tutorial.titleSeen=true;ui.say('CHAPTER 1 — THE CROOKED FOREST',6500);}
   if(def.developer&&!ui.onboarded){ui.onboarded=true;ui.openPanel('controls');}
+  if(this.isNormalBasementVisit()){
+   const arrival=basementStory(gameState,'arrival',()=>this.saveSession());
+   if(arrival)ui.startDialogue(arrival,0);
+  }
+ }
+ isNormalBasementVisit(){
+  return this.def.id==='moss-basement'&&this.entry==='hatch'&&ui.sessionMode!=='developer'&&atticComplete(gameState);
  }
  enterDeveloperPreview(){
   if(this.def.id!=='woodland')return;
@@ -97,7 +106,15 @@ export class WorldScene extends Phaser.Scene {
  }
  travel(portal){
   if(portal.id==='drizzle-entry'&&!drizzleInvited(gameState))return;
-  if(this.transitioning)return;this.resetBasinCooperation();this.transitioning=true;this.saveSession();stopPlayers(this.players);input.clear(true);
+  if(this.transitioning)return;
+  if(portal.id==='basement-return'&&this.isNormalBasementVisit()){
+   const departure=basementStory(gameState,'departure',()=>this.travel(portal));
+   if(departure){
+    if(!ui.startDialogue(departure,0))this.transitions.locked=false;
+    return;
+   }
+  }
+  this.resetBasinCooperation();this.transitioning=true;this.saveSession();stopPlayers(this.players);input.clear(true);
   this.cardSystem?.close();const fade=this.def.tutorial||portal.target==='registration',start=()=>this.scene.start(portal.target,{entry:portal.entry,forestPreview:this.previewSession,fadeArrival:fade});
   if(fade){this.cameras.main.once('camerafadeoutcomplete',start);this.cameras.main.fadeOut(250,0,0,0);}else start();
  }
