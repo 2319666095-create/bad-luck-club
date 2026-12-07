@@ -6,6 +6,39 @@ export const HATCH={x:325,y:363,w:145,h:110};
 export const LIFT={x:990,y:365,w:164,h:100};
 export const REPAIR_GROUND_STATIONS=[{x:710,y:445},{x:990,y:445}];
 export const GROUND_ROPE={x:1105,y:500},GROUND_PEG={x:223,y:472};
+const repairArt = {
+ rusty_wrench:{key:'elevator_gear',bounds:[100,10,1209,1125],pickupSize:44,installed:{x:710,y:358,size:45,depth:MOTOR.footY+1}},
+ spare_rope:{key:'elevator_rope',bounds:[0,0,556,521],pickupSize:45,installed:{x:929,y:261,size:42}},
+ wooden_peg:{key:'elevator_wooden_peg',bounds:[0,0,401,419],pickupSize:34,installed:{x:949,y:379,size:30}},
+};
+
+export function isElevatorRepairPart(item){return Object.hasOwn(repairArt,item);}
+
+export function preloadElevatorRepairArt(scene){
+ const items=scene.def?.mossGroundArt?Object.keys(repairArt):
+  (scene.def?.objects??[]).filter(o=>o.type==='pickup'&&isElevatorRepairPart(o.item)).map(o=>o.item);
+ for(const item of new Set(items)){
+  const {key}=repairArt[item];
+  if(!scene.textures.exists(key))scene.load.image(key,`/bad-luck-club/assets/props/elevator-repair/${key}.png`);
+ }
+}
+
+export function drawElevatorRepairPart(scene,item,{x,y},installed=false){
+ const {key,bounds:[left,top,right,bottom],pickupSize,installed:placement}=repairArt[item];
+ const view=scene.add.image(x,y,key);
+ return view.setOrigin((left+right)/(2*view.width),bottom/view.height)
+  .setScale((installed?placement.size:pickupSize)/Math.max(right-left,bottom-top))
+  .setDepth(installed?(placement.depth??y+12):y+12);
+}
+
+export function createInstalledRepairArt(scene){
+ return Object.entries(repairArt).map(([item,{installed}])=>{
+  const view=drawElevatorRepairPart(scene,item,installed,true).setVisible(false);
+  scene.renderLayers.track('Moss Ground / installed repair parts',view);
+  return {item,view};
+ });
+}
+
 export function preloadMossGround(scene){
  if(scene.def.mossGroundArt&&!scene.textures.exists(GROUND_ART_KEY))scene.load.image(GROUND_ART_KEY,new URL('../../assets/environments/moss_ground_floor_background.png',import.meta.url).href);
 }
@@ -31,15 +64,10 @@ export function drawGroundMotor(scene){
  return art;
 }
 export function drawGroundMechanismState(g,repair){
- g.clear();const installed=repair.installed;
+ g.clear();
  // Baked lift frame and hatch panel stay visible; only missing/installed hardware is rendered.
  // Hatch is still locked in this phase. Existing lock visual is registered to the painted panel.
  g.lineStyle(3,0x4d3a29);g.strokeCircle(325,384,9);g.fillStyle(0xa58655);g.fillCircle(325,384,4);
  for(const y of [316,398]){g.lineStyle(5,0x716251);g.lineBetween(264,y,276,y);g.lineBetween(374,y,386,y);}
- // Existing rope state, aligned to the painted lift's post and pulley locations.
- if(installed.spare_rope){g.lineStyle(4,0xd7bc82);g.lineBetween(929,212,929,387);g.lineBetween(1057,212,1057,387);g.lineStyle(2,0x71573c);g.strokeCircle(929,212,9);g.strokeCircle(1057,212,9);}
- if(installed.rusty_wrench){g.lineStyle(4,0xc8cabb);g.strokeCircle(710,338,13);g.lineBetween(698,338,722,338);}
- if(installed.wooden_peg){g.lineStyle(7,0xc39a61);g.lineBetween(938,379,959,366);}
  if(!repair.repaired){g.lineStyle(2,0x6a543b);g.lineBetween(776,321,778,336);g.fillStyle(0xa9553e);g.fillRect(769,336,17,17);g.lineStyle(2,0xe8d6a4);g.lineBetween(772,339,783,350);g.lineBetween(783,339,772,350);}
- else {g.lineStyle(4,0xc6ddac);g.strokeCircle(710,338,17);g.lineBetween(693,338,727,338);}
 }
