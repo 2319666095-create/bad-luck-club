@@ -16,7 +16,7 @@ import { isBurrow, drawInteriorRoom, drawInteriorProp, drawInteriorPortal, drawM
 import { woodlandProp, drawResident, TIER_COLORS } from './WoodlandScenery.js';
 import { drawForestGround, boundaryPlants, tree, bush, shadow, occlusionAlpha } from './ForestPresentation.js';
 import { TILE } from './maps.js';
-const westernResidents={nib:'mole',hazel:'squirrel','trialer-one':'sparrow','trialer-two':'mouse',survivor:'sparrow'};
+const westernResidents={nib:'mole',hazel:'squirrel','trialer-one':'sparrow','trialer-two':'mouse'};
 const THEMES={forest:{floor:0x858e82,wall:0x46514a,edge:0x637063,ink:'#e4e8df'},town:{floor:0x9a9c98,wall:0x555f61,edge:0x768083,ink:'#f1f2ea'},cave:{floor:0x626c78,wall:0x333d4a,edge:0x4d5866,ink:'#dee6ed'},interior:{floor:0x96958b,wall:0x555856,edge:0x71756f,ink:'#f4f0db'},hq:{floor:0x9b9fa3,wall:0x4c5863,edge:0x6e7c87,ink:'#f0f3f5'}};
 export function createPlaceholderBirds(scene){
  const g=scene.make.graphics({x:0,y:0,add:false});
