@@ -8,7 +8,7 @@ export const REPAIR_GROUND_STATIONS=[{x:710,y:445},{x:990,y:445}];
 export const GROUND_ROPE={x:1105,y:500},GROUND_PEG={x:223,y:472};
 const repairArt = {
  rusty_wrench:{key:'elevator_gear',bounds:[100,10,1209,1125],pickupSize:44,installed:{x:710,y:358,size:45,depth:MOTOR.footY+1}},
- spare_rope:{key:'elevator_rope',bounds:[0,0,556,521],pickupSize:45,installed:{x:929,y:261,size:42}},
+ spare_rope:{key:'elevator_rope',bounds:[0,0,556,521],pickupSize:45,installed:{x:963,y:251,size:42}},
  wooden_peg:{key:'elevator_wooden_peg',bounds:[0,0,401,419],pickupSize:34,installed:{x:949,y:379,size:30}},
 };
 
