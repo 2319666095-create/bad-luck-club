@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {GameState} from '../src/state/GameState.js';
+import {DRIZZLE_QUEST,DRIZZLE_STAGES,drizzleQuestStage,questEntries,completeWaterwayBasin} from '../src/state/QuestSystem.js';
+import {saveLocal,loadLocal} from '../src/state/LocalSave.js';
+import {WorldObjects} from '../src/systems/WorldObjects.js';
+import {createWoodland} from '../src/world/PlayableWorld.js';
+import {buildRuntimeGeometry} from '../src/world/geometry.js';
+import {PLAYER_SIZE,canOccupy,TETHER} from '../src/systems/physics.js';
+import {movePlayers} from '../src/systems/MovementController.js';
+import {InputManager} from '../src/input/InputManager.js';
+import {BASIN_STATIONS,BasinCooperation} from '../src/systems/WaterwayBasinCooperation.js';
+import {waterwayVisualState,waterwayLayers,createBasinFillingVisuals} from '../src/world/WaterwayEnvironment.js';
+const wood=createWoodland(),map=JSON.parse(fs.readFileSync(new URL('../levels/chapter/woodland.tmj',import.meta.url))),geometry=buildRuntimeGeometry(wood,map);
+const storage={value:null,setItem(k,v){this.value=v},getItem(){return this.value}};
+const stage=s=>drizzleQuestStage(s),isStation=t=>BASIN_STATIONS.some(s=>s.id===t?.id);
+for(const reverse of [false,true]){
+ const state=new GameState(),world=new WorldObjects(wood,state,geometry,[]),players=(reverse?[...BASIN_STATIONS].reverse():BASIN_STATIONS).map((s,index)=>({...s,...PLAYER_SIZE,index}));
+ const input=new InputManager(null,()=>[]),event=code=>({code,preventDefault(){}}),hold=i=>input.onDown(event(i?'Enter':'KeyE')),release=i=>input.onUp(event(i?'Enter':'KeyE'));
+ let saves=0,lines=[];const coop=new BasinCooperation(state,{say:line=>lines.push(line),complete:()=>{saves++;saveLocal(state,storage);}});
+ const tick=(n=1)=>{for(let i=0;i<n;i++){const f=input.poll();world.beginFrame(players);movePlayers(players,f.players,.04,world.solids(),TETHER);coop.update(players,f.players,p=>world.target(p),.04);}};
+ world.beginFrame(players);for(const p of players){assert(canOccupy(p,world.solids()));assert(!isStation(world.target(p)));}
+ state.quests.activate(DRIZZLE_QUEST);state.quests.flag(DRIZZLE_QUEST,'stage',DRIZZLE_STAGES.INVESTIGATE);assert(!completeWaterwayBasin(state));for(const p of players)assert(!isStation(world.target(p)));
+ state.quests.flag(DRIZZLE_QUEST,'stage',DRIZZLE_STAGES.FILL);for(const p of players)assert(isStation(world.target(p)));
+ assert(Math.abs(players[0].x-players[1].x)<TETHER.x&&Math.abs(players[0].y-players[1].y)<TETHER.y);
+ hold(0);tick(100);assert.equal(coop.elapsed,0);assert.equal(coop.status(),'Waiting for your partner...');
+ hold(1);tick(50);assert.equal(stage(state),DRIZZLE_STAGES.FILL);assert(coop.elapsed>1.9);
+ release(1);tick();assert.equal(coop.elapsed,0);assert.equal(waterwayVisualState('continue','forest',state),'initial');
+ hold(1);tick(10);coop.update(players,[{connected:false},input.poll().players[1]],p=>world.target(p),.04);assert.equal(coop.elapsed,0);
+ tick(10);coop.reset();assert.equal(coop.elapsed,0);tick(74);assert.equal(stage(state),DRIZZLE_STAGES.FILL);assert(coop.elapsed<3);
+ tick();assert.equal(stage(state),DRIZZLE_STAGES.GATE);assert.equal(saves,1);assert.equal(lines.length,3);assert(!completeWaterwayBasin(state));tick(100);assert.equal(saves,1);
+ assert.equal(questEntries(state).find(q=>q.id===DRIZZLE_QUEST).detail,'Operate the water gate together.');
+ assert.equal(waterwayVisualState('continue','forest',state),'filled');assert.deepEqual(waterwayLayers('filled'),['integrated_initial','basin_water','bridge_foreground_rail']);
+ const loaded=new GameState();assert(loadLocal(loaded,storage));assert.equal(stage(loaded),DRIZZLE_STAGES.GATE);assert.equal(waterwayVisualState('continue','forest',loaded),'filled');
+ const revisited=new WorldObjects(wood,loaded,geometry,[]);revisited.beginFrame(players);for(const p of players)assert(!isStation(revisited.target(p)));
+ const preview=new WorldObjects(wood,state,geometry,[],{waterwayInvestigation:false});assert(!preview.registry.objects.some(isStation));assert.equal(waterwayVisualState('developer','developerWaterwayInitial',state),'initial');
+ const images=[];const visuals=createBasinFillingVisuals({add:{image(x,y,key){const v={key,visible:true,setOrigin(){return this},setDisplaySize(){return this},setDepth(){return this},setVisible(value){this.visible=value;return this}};images.push(v);return v}},renderLayers:{track(){}}},'initial');
+ visuals.update(true,false);assert.equal(images.filter(v=>v.visible).length,5);visuals.update(false,false);assert.equal(images.filter(v=>v.visible).length,0);visuals.update(false,true);assert.deepEqual(images.filter(v=>v.visible).map(v=>v.key),['e442-basin_water']);
+ input.destroy();
+}
+console.log('PASS E5.2 real InputManager keyboard holds, both role orders, release reset, exactly-once persistence and preview isolation');

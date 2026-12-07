@@ -1,0 +1,484 @@
+[
+  {
+    "id": "southwest-river",
+    "zone": "西南河道",
+    "findings": "水纹、岸石、深林轮廓、路缘",
+    "previousArt": "design/approved-chapter/source/woodland.png",
+    "previousNativeDimensions": "1292 × 1218",
+    "previousGroundFiles": [
+      "/levels/approved-chapter/woodland-0-1.webp",
+      "/levels/approved-chapter/woodland-0-2.webp"
+    ],
+    "status": "替换",
+    "camera": {
+      "scene": "woodland",
+      "zoom": 1.5,
+      "scroll": [
+        105,
+        3550
+      ],
+      "positions": [
+        [
+          721,
+          3970
+        ],
+        [
+          769,
+          3970
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "camp-approach",
+    "zone": "西南营地外部入口",
+    "findings": "草地与土路交界、林冠",
+    "previousArt": "design/approved-chapter/source/woodland.png",
+    "previousNativeDimensions": "1292 × 1218",
+    "previousGroundFiles": [
+      "/levels/approved-chapter/woodland-0-2.webp",
+      "/levels/approved-chapter/woodland-1-2.webp"
+    ],
+    "status": "替换",
+    "camera": {
+      "scene": "woodland",
+      "zoom": 1.5,
+      "scroll": [
+        475,
+        3650
+      ],
+      "positions": [
+        [
+          1091,
+          4070
+        ],
+        [
+          1139,
+          4070
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "registration",
+    "zone": "Registration Clearing · 闭门入口",
+    "findings": "独立地面在正常教程镜头下清晰",
+    "previousArt": "public/levels/04b/clearing.webp",
+    "previousNativeDimensions": "2080 × 1120",
+    "previousGroundFiles": [
+      "/levels/04b/clearing.webp"
+    ],
+    "status": "通过，保留",
+    "camera": {
+      "scene": "registration",
+      "zoom": 1.2903225806451613,
+      "scroll": [
+        -400,
+        -131
+      ],
+      "positions": [
+        [
+          515,
+          850
+        ],
+        [
+          605,
+          850
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "crossroads",
+    "zone": "Crooked Crossroads · 路牌与外围",
+    "findings": "高清试点内清晰，外围旧草地、岸石和树冠发软",
+    "previousArt": "design/approved-chapter/source/woodland.png + HD.1 原稿",
+    "previousNativeDimensions": "1292 × 1218 + 4 × (1254 × 1254)",
+    "previousGroundFiles": [
+      "/levels/approved-chapter/crossroads-base-south.webp",
+      "/levels/approved-chapter/crossroads-base-east.webp",
+      "/levels/approved-chapter/crossroads-hd1.webp",
+      "/levels/approved-chapter/woodland-2-1.webp"
+    ],
+    "status": "替换外围，保留 HD.1",
+    "camera": {
+      "scene": "woodland",
+      "zoom": 1.5,
+      "scroll": [
+        2309,
+        2670
+      ],
+      "positions": [
+        [
+          2925,
+          3090
+        ],
+        [
+          2973,
+          3090
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "western-bridge",
+    "zone": "Western Woods · Moss–Hazel 木桥",
+    "findings": "桥下水面与岸石、桥头林缘",
+    "previousArt": "design/approved-chapter/source/woodland.png",
+    "previousNativeDimensions": "1292 × 1218",
+    "previousGroundFiles": [
+      "/levels/approved-chapter/woodland-0-0.webp",
+      "/levels/approved-chapter/woodland-1-0.webp",
+      "/levels/approved-chapter/woodland-0-1.webp",
+      "/levels/approved-chapter/crossroads-base-north.webp",
+      "/levels/approved-chapter/crossroads-base-west.webp",
+      "/levels/approved-chapter/crossroads-hd1.webp"
+    ],
+    "status": "替换地面，保留桥",
+    "camera": {
+      "scene": "woodland",
+      "zoom": 1.5,
+      "scroll": [
+        943,
+        1719
+      ],
+      "positions": [
+        [
+          1559,
+          2139
+        ],
+        [
+          1607,
+          2139
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "moss-clearing",
+    "zone": "Western Woods · Moss 空地",
+    "findings": "水纹与深林块、岔路边缘",
+    "previousArt": "design/approved-chapter/source/woodland.png",
+    "previousNativeDimensions": "1292 × 1218",
+    "previousGroundFiles": [
+      "/levels/approved-chapter/woodland-0-0.webp",
+      "/levels/approved-chapter/woodland-0-1.webp"
+    ],
+    "status": "替换",
+    "camera": {
+      "scene": "woodland",
+      "zoom": 1.5,
+      "scroll": [
+        45,
+        1470
+      ],
+      "positions": [
+        [
+          661,
+          1890
+        ],
+        [
+          709,
+          1890
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "nib-clearing",
+    "zone": "Western Woods · Nib 门前",
+    "findings": "草土交界与林冠剪影",
+    "previousArt": "design/approved-chapter/source/woodland.png",
+    "previousNativeDimensions": "1292 × 1218",
+    "previousGroundFiles": [
+      "/levels/approved-chapter/woodland-0-1.webp",
+      "/levels/approved-chapter/crossroads-base-south.webp",
+      "/levels/approved-chapter/crossroads-base-west.webp",
+      "/levels/approved-chapter/crossroads-hd1.webp",
+      "/levels/approved-chapter/woodland-0-2.webp",
+      "/levels/approved-chapter/woodland-1-2.webp"
+    ],
+    "status": "替换",
+    "camera": {
+      "scene": "woodland",
+      "zoom": 1.5,
+      "scroll": [
+        1220,
+        2970
+      ],
+      "positions": [
+        [
+          1836,
+          3390
+        ],
+        [
+          1884,
+          3390
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "eastern-workshop",
+    "zone": "Eastern Woods · Bramble 工坊",
+    "findings": "路面与草地、旁侧树冠",
+    "previousArt": "design/approved-chapter/source/woodland.png",
+    "previousNativeDimensions": "1292 × 1218",
+    "previousGroundFiles": [
+      "/levels/approved-chapter/crossroads-base-east.webp",
+      "/levels/approved-chapter/woodland-2-1.webp"
+    ],
+    "status": "替换",
+    "camera": {
+      "scene": "woodland",
+      "zoom": 1.5,
+      "scroll": [
+        3489,
+        2305
+      ],
+      "positions": [
+        [
+          4105,
+          2725
+        ],
+        [
+          4153,
+          2725
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "eastern-pond",
+    "zone": "Eastern Woods · 池塘",
+    "findings": "池水与岸石、森林轮廓",
+    "previousArt": "design/approved-chapter/source/woodland.png",
+    "previousNativeDimensions": "1292 × 1218",
+    "previousGroundFiles": [
+      "/levels/approved-chapter/woodland-2-1.webp",
+      "/levels/approved-chapter/woodland-2-2.webp"
+    ],
+    "status": "替换",
+    "camera": {
+      "scene": "woodland",
+      "zoom": 1.5,
+      "scroll": [
+        3550,
+        3230
+      ],
+      "positions": [
+        [
+          4166,
+          3650
+        ],
+        [
+          4214,
+          3650
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "eastern-stall",
+    "zone": "Eastern Woods · 东北棚屋",
+    "findings": "地面分叉、草地与林缘",
+    "previousArt": "design/approved-chapter/source/woodland.png",
+    "previousNativeDimensions": "1292 × 1218",
+    "previousGroundFiles": [
+      "/levels/approved-chapter/woodland-2-0.webp",
+      "/levels/approved-chapter/woodland-2-1.webp"
+    ],
+    "status": "替换",
+    "camera": {
+      "scene": "woodland",
+      "zoom": 1.5,
+      "scroll": [
+        4160,
+        1410
+      ],
+      "positions": [
+        [
+          5086,
+          1830
+        ],
+        [
+          5134,
+          1830
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "northern-trail",
+    "zone": "Northern Trail · 北门下方",
+    "findings": "路缘、孤立岩石、深林轮廓",
+    "previousArt": "design/approved-chapter/source/woodland.png",
+    "previousNativeDimensions": "1292 × 1218",
+    "previousGroundFiles": [
+      "/levels/approved-chapter/woodland-1-0.webp",
+      "/levels/approved-chapter/woodland-2-0.webp"
+    ],
+    "status": "替换",
+    "camera": {
+      "scene": "woodland",
+      "zoom": 1.5,
+      "scroll": [
+        2520,
+        387
+      ],
+      "positions": [
+        [
+          3136,
+          807
+        ],
+        [
+          3184,
+          807
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "mushroom-pass",
+    "zone": "Mushroom Pass · 主路与外围",
+    "findings": "独立主路与前景通过，外围仍可见旧底图",
+    "previousArt": "design/approved-chapter/source/woodland.png + public/levels/pass/trail.webp",
+    "previousNativeDimensions": "1292 × 1218 + 1920 × 1680",
+    "previousGroundFiles": [
+      "/levels/approved-chapter/woodland-1-2.webp"
+    ],
+    "status": "保留主路与前景，替换外围",
+    "camera": {
+      "scene": "woodland",
+      "zoom": 1.5,
+      "scroll": [
+        2160,
+        4070
+      ],
+      "positions": [
+        [
+          2776,
+          4490
+        ],
+        [
+          2824,
+          4490
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "forgotten-camp-shelter",
+    "zone": "Forgotten Camp · 营地上段",
+    "findings": "土路、林缘低对比和模糊",
+    "previousArt": "design/r5/source/camp.png",
+    "previousNativeDimensions": "1095 × 1437",
+    "previousGroundFiles": [
+      "/levels/r5/camp.webp"
+    ],
+    "status": "替换",
+    "camera": {
+      "scene": "forgotten-camp",
+      "zoom": 1.5,
+      "scroll": [
+        -320,
+        131
+      ],
+      "positions": [
+        [
+          621,
+          551
+        ],
+        [
+          669,
+          551
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  },
+  {
+    "id": "forgotten-camp-trail",
+    "zone": "Forgotten Camp · 南段接入",
+    "findings": "路端草地与大面积林地",
+    "previousArt": "design/r5/source/camp.png",
+    "previousNativeDimensions": "1095 × 1437",
+    "previousGroundFiles": [
+      "/levels/r5/camp.webp"
+    ],
+    "status": "替换",
+    "camera": {
+      "scene": "forgotten-camp",
+      "zoom": 1.5,
+      "scroll": [
+        -320,
+        680
+      ],
+      "positions": [
+        [
+          604,
+          1124
+        ],
+        [
+          652,
+          1124
+        ]
+      ],
+      "canvas": [
+        1920,
+        1200
+      ]
+    }
+  }
+]

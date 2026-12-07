@@ -1,0 +1,36 @@
+{
+  "fixture": "Post-mushroom-victory and Moss introduction seen; actual default-speed dual-player input, no position assignment during traversal",
+  "routes": [
+    {
+      "label": "Crossroads \u2192 east bridgehead",
+      "scene": "woodland",
+      "distance": [
+        2024.6244138875124,
+        2050.2182654132857
+      ],
+      "seconds": 11.9,
+      "region": "Western Woods"
+    },
+    {
+      "label": "East \u2192 west across the deck",
+      "scene": "woodland",
+      "distance": [
+        375.6790815032532,
+        374.2012111949706
+      ],
+      "seconds": 2.1,
+      "region": "Western Woods"
+    },
+    {
+      "label": "West \u2192 east across the deck",
+      "scene": "woodland",
+      "distance": [
+        363.4999398468899,
+        363.4999398468899
+      ],
+      "seconds": 2.0,
+      "region": "Western Woods"
+    }
+  ],
+  "errors": []
+}

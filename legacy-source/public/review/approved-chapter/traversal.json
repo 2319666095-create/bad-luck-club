@@ -1,0 +1,236 @@
+{
+  "fixture": "Post-mushroom-victory and Moss introduction seen; actual default-speed dual-player input, no position assignment during traversal",
+  "routes": [
+    {
+      "label": "Outdoor approach \u2192 nib-entry",
+      "scene": "woodland",
+      "distance": [
+        1274.7486470538631,
+        1299.8456661890089
+      ],
+      "seconds": 7.3,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Interior \u2192 return door",
+      "scene": "nib-shop",
+      "distance": [
+        106.83347765178094,
+        106.83347765178094
+      ],
+      "seconds": 0.6,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Outdoor approach \u2192 camp-entry",
+      "scene": "woodland",
+      "distance": [
+        3042.2436115863184,
+        3063.4546867564054
+      ],
+      "seconds": 17.1,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Camp trail \u2192 shelter",
+      "scene": "forgotten-camp",
+      "distance": [
+        954.4110458367971,
+        954.4110458367971
+      ],
+      "seconds": 5.3,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Interior \u2192 return door",
+      "scene": "forgotten-camp",
+      "distance": [
+        1022.154617903011,
+        1022.154617903011
+      ],
+      "seconds": 5.7,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Eastern bridgehead \u2192 west footbridge",
+      "scene": "woodland",
+      "distance": [
+        5650.371325433817,
+        5682.235484267689
+      ],
+      "seconds": 32.0,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Outdoor approach \u2192 moss-entry",
+      "scene": "woodland",
+      "distance": [
+        1147.3140451137447,
+        1147.6499426499386
+      ],
+      "seconds": 6.4,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Interior \u2192 return door",
+      "scene": "moss-ground",
+      "distance": [
+        116.91568286619979,
+        116.91568286619979
+      ],
+      "seconds": 0.7,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Western bridgehead \u2192 west footbridge",
+      "scene": "woodland",
+      "distance": [
+        1180.2905683476213,
+        1158.5852965007498
+      ],
+      "seconds": 6.7,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Outdoor approach \u2192 hazel-entry",
+      "scene": "woodland",
+      "distance": [
+        526.3903556305197,
+        526.6035388297291
+      ],
+      "seconds": 2.9,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Interior \u2192 return door",
+      "scene": "hazel-treehouse",
+      "distance": [
+        116.92039965619136,
+        116.92039965619139
+      ],
+      "seconds": 0.7,
+      "region": "Western Woods"
+    },
+    {
+      "label": "Hazel \u2192 Crossroads",
+      "scene": "woodland",
+      "distance": [
+        1630.8656626559657,
+        1637.2733909991741
+      ],
+      "seconds": 9.2,
+      "region": "Crooked Crossroads"
+    },
+    {
+      "label": "Crossroads \u2192 Bramble workshop",
+      "scene": "woodland",
+      "distance": [
+        1494.196944557803,
+        1494.4758357324818
+      ],
+      "seconds": 8.4,
+      "region": "Eastern Woods"
+    },
+    {
+      "label": "Outdoor approach \u2192 drizzle-entry",
+      "scene": "woodland",
+      "distance": [
+        3065.824666954515,
+        3065.824666954515
+      ],
+      "seconds": 17.2,
+      "region": "Eastern Woods"
+    },
+    {
+      "label": "Interior \u2192 return door",
+      "scene": "drizzle-hut",
+      "distance": [
+        116.91852127677818,
+        116.91852127677824
+      ],
+      "seconds": 0.7,
+      "region": "Eastern Woods"
+    },
+    {
+      "label": "Upper east \u2192 outer trail",
+      "scene": "woodland",
+      "distance": [
+        1458.8573113474224,
+        1452.9137904633217
+      ],
+      "seconds": 8.2,
+      "region": "Eastern Woods"
+    },
+    {
+      "label": "Upper east \u2192 treehouse clearing",
+      "scene": "woodland",
+      "distance": [
+        712.1432381710496,
+        712.1430088413233
+      ],
+      "seconds": 4.0,
+      "region": "Eastern Woods"
+    },
+    {
+      "label": "Eastern Woods \u2192 Puddle pond bank",
+      "scene": "woodland",
+      "distance": [
+        885.7269983600502,
+        885.7269983600502
+      ],
+      "seconds": 5.0,
+      "region": "Eastern Woods"
+    },
+    {
+      "label": "Eastern Woods \u2192 Northern Trail",
+      "scene": "woodland",
+      "distance": [
+        4949.915883047028,
+        4949.915883047028
+      ],
+      "seconds": 27.7,
+      "region": "Northern Trail"
+    },
+    {
+      "label": "Northern Trail \u2192 sealed gate approach",
+      "scene": "woodland",
+      "distance": [
+        264.2577915405518,
+        264.2577915405518
+      ],
+      "seconds": 1.5,
+      "region": "Northern Trail"
+    },
+    {
+      "label": "Northern Trail \u2192 Crossroads",
+      "scene": "woodland",
+      "distance": [
+        3427.556345666923,
+        3427.556345666923
+      ],
+      "seconds": 19.2,
+      "region": "Crooked Crossroads"
+    },
+    {
+      "label": "Crossroads \u2192 Mushroom Pass",
+      "scene": "woodland",
+      "distance": [
+        1692.0154504299803,
+        1692.0154504299803
+      ],
+      "seconds": 9.5,
+      "region": "Mushroom Pass"
+    },
+    {
+      "label": "Mushroom Pass \u2192 Registration",
+      "scene": "woodland",
+      "distance": [
+        527.0827402166833,
+        527.0827402166833
+      ],
+      "seconds": 2.9,
+      "region": "Registration"
+    }
+  ],
+  "errors": []
+}

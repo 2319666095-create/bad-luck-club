@@ -1,0 +1,310 @@
+{
+  "southwest-river": {
+    "scene": "woodland",
+    "zoom": 1.5,
+    "scroll": [
+      105,
+      3550
+    ],
+    "positions": [
+      [
+        721,
+        3970
+      ],
+      [
+        769,
+        3970
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "camp-approach": {
+    "scene": "woodland",
+    "zoom": 1.5,
+    "scroll": [
+      475,
+      3650
+    ],
+    "positions": [
+      [
+        1091,
+        4070
+      ],
+      [
+        1139,
+        4070
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "crossroads": {
+    "scene": "woodland",
+    "zoom": 1.5,
+    "scroll": [
+      2309,
+      2670
+    ],
+    "positions": [
+      [
+        2925,
+        3090
+      ],
+      [
+        2973,
+        3090
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "western-bridge": {
+    "scene": "woodland",
+    "zoom": 1.5,
+    "scroll": [
+      943,
+      1719
+    ],
+    "positions": [
+      [
+        1559,
+        2139
+      ],
+      [
+        1607,
+        2139
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "moss-clearing": {
+    "scene": "woodland",
+    "zoom": 1.5,
+    "scroll": [
+      45,
+      1470
+    ],
+    "positions": [
+      [
+        661,
+        1890
+      ],
+      [
+        709,
+        1890
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "nib-clearing": {
+    "scene": "woodland",
+    "zoom": 1.5,
+    "scroll": [
+      1220,
+      2970
+    ],
+    "positions": [
+      [
+        1836,
+        3390
+      ],
+      [
+        1884,
+        3390
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "eastern-workshop": {
+    "scene": "woodland",
+    "zoom": 1.5,
+    "scroll": [
+      3489,
+      2305
+    ],
+    "positions": [
+      [
+        4105,
+        2725
+      ],
+      [
+        4153,
+        2725
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "eastern-pond": {
+    "scene": "woodland",
+    "zoom": 1.5,
+    "scroll": [
+      3550,
+      3230
+    ],
+    "positions": [
+      [
+        4166,
+        3650
+      ],
+      [
+        4214,
+        3650
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "eastern-stall": {
+    "scene": "woodland",
+    "zoom": 1.5,
+    "scroll": [
+      4160,
+      1410
+    ],
+    "positions": [
+      [
+        5086,
+        1830
+      ],
+      [
+        5134,
+        1830
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "northern-trail": {
+    "scene": "woodland",
+    "zoom": 1.5,
+    "scroll": [
+      2520,
+      387
+    ],
+    "positions": [
+      [
+        3136,
+        807
+      ],
+      [
+        3184,
+        807
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "mushroom-pass": {
+    "scene": "woodland",
+    "zoom": 1.5,
+    "scroll": [
+      2160,
+      4070
+    ],
+    "positions": [
+      [
+        2776,
+        4490
+      ],
+      [
+        2824,
+        4490
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "forgotten-camp-shelter": {
+    "scene": "forgotten-camp",
+    "zoom": 1.5,
+    "scroll": [
+      -320,
+      131
+    ],
+    "positions": [
+      [
+        621,
+        551
+      ],
+      [
+        669,
+        551
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "forgotten-camp-trail": {
+    "scene": "forgotten-camp",
+    "zoom": 1.5,
+    "scroll": [
+      -320,
+      680
+    ],
+    "positions": [
+      [
+        604,
+        1124
+      ],
+      [
+        652,
+        1124
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  },
+  "registration": {
+    "scene": "registration",
+    "zoom": 1.2903225806451613,
+    "scroll": [
+      -400,
+      -131
+    ],
+    "positions": [
+      [
+        515,
+        850
+      ],
+      [
+        605,
+        850
+      ]
+    ],
+    "canvas": [
+      1920,
+      1200
+    ]
+  }
+}

@@ -1,0 +1,679 @@
+{
+  "version": "phase-2d4-cohesion-a",
+  "status": "provisional, requires visual approval",
+  "referenceAuthority": "Approved user sheets in conversation; original binaries not mounted. See references/README.md",
+  "assets": [
+    {
+      "name": "pip",
+      "file": "characters/canonical-atlas.png",
+      "frame": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "usage": "Playable bird facing frame; front also HUD crop",
+      "source": "image_gen, conditioned on user-approved Pip/Peb and Moss sheets, 2026-11-10",
+      "rights": "User-authorized reference derivative; AI-generated, not final approved artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "peb",
+      "file": "characters/canonical-atlas.png",
+      "frame": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "usage": "Playable bird facing frame; front also HUD crop",
+      "source": "image_gen, conditioned on user-approved Pip/Peb and Moss sheets, 2026-11-10",
+      "rights": "User-authorized reference derivative; AI-generated, not final approved artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "moss",
+      "file": "characters/canonical-atlas.png",
+      "frame": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "usage": "Outdoor Moss repair/idle; rotated fall",
+      "source": "image_gen, conditioned on user-approved Pip/Peb and Moss sheets, 2026-11-10",
+      "rights": "User-authorized reference derivative; AI-generated, not final approved artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "pipBack",
+      "file": "characters/canonical-atlas.png",
+      "frame": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "usage": "Playable bird facing frame; front also HUD crop",
+      "source": "image_gen, conditioned on user-approved Pip/Peb and Moss sheets, 2026-11-10",
+      "rights": "User-authorized reference derivative; AI-generated, not final approved artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "pebBack",
+      "file": "characters/canonical-atlas.png",
+      "frame": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "usage": "Playable bird facing frame; front also HUD crop",
+      "source": "image_gen, conditioned on user-approved Pip/Peb and Moss sheets, 2026-11-10",
+      "rights": "User-authorized reference derivative; AI-generated, not final approved artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "mossPortrait",
+      "file": "characters/canonical-atlas.png",
+      "frame": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "usage": "Moss dialogue portrait",
+      "source": "image_gen, conditioned on user-approved Pip/Peb and Moss sheets, 2026-11-10",
+      "rights": "User-authorized reference derivative; AI-generated, not final approved artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "crooked",
+      "file": "environments/forest-atlas.png",
+      "frame": [
+        0,
+        0,
+        510,
+        505
+      ],
+      "usage": "Reusable forest tree",
+      "source": "image_gen, original art-direction prompt, 2026-11-10",
+      "rights": "Original generated asset; no external stock artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "tall",
+      "file": "environments/forest-atlas.png",
+      "frame": [
+        550,
+        0,
+        450,
+        505
+      ],
+      "usage": "Reusable forest tree",
+      "source": "image_gen, original art-direction prompt, 2026-11-10",
+      "rights": "Original generated asset; no external stock artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "branching",
+      "file": "environments/forest-atlas.png",
+      "frame": [
+        1025,
+        0,
+        511,
+        505
+      ],
+      "usage": "Reusable forest tree",
+      "source": "image_gen, original art-direction prompt, 2026-11-10",
+      "rights": "Original generated asset; no external stock artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "sapling",
+      "file": "environments/forest-atlas.png",
+      "frame": [
+        40,
+        520,
+        420,
+        500
+      ],
+      "usage": "Reusable forest tree",
+      "source": "image_gen, original art-direction prompt, 2026-11-10",
+      "rights": "Original generated asset; no external stock artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "burrow",
+      "file": "environments/forest-atlas.png",
+      "frame": [
+        460,
+        530,
+        565,
+        475
+      ],
+      "usage": "Existing Moss exterior",
+      "source": "image_gen, original art-direction prompt, 2026-11-10",
+      "rights": "Original generated asset; no external stock artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "shrub",
+      "file": "environments/forest-atlas.png",
+      "frame": [
+        1025,
+        690,
+        511,
+        320
+      ],
+      "usage": "Forest boundary/foliage",
+      "source": "image_gen, original art-direction prompt, 2026-11-10",
+      "rights": "Original generated asset; no external stock artwork",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "moss-patch",
+      "file": "environments/moss-patch.svg",
+      "usage": "Sparse irregular ground decoration",
+      "source": "Original SVG paths authored in project",
+      "status": "integrated, provisional"
+    },
+    {
+      "name": "original-reference-binaries",
+      "file": null,
+      "usage": "Unmodified archival sources",
+      "source": "Visible conversation attachments",
+      "status": "missing from filesystem"
+    },
+    {
+      "name": "walk-pip0",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        0,
+        0,
+        384,
+        424
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pip0Left",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        0,
+        400,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pip0Right",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        192,
+        400,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pip1",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        384,
+        0,
+        384,
+        424
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pip1Left",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        384,
+        400,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pip1Right",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        576,
+        400,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pipBack0",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        768,
+        0,
+        384,
+        424
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pipBack0Left",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        768,
+        400,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pipBack0Right",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        960,
+        400,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pipBack1",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        1152,
+        0,
+        384,
+        424
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pipBack1Left",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        1152,
+        400,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pipBack1Right",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        1344,
+        400,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-peb0",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        0,
+        512,
+        384,
+        424
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-peb0Left",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        0,
+        912,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-peb0Right",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        192,
+        912,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-peb1",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        384,
+        512,
+        384,
+        424
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-peb1Left",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        384,
+        912,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-peb1Right",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        576,
+        912,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pebBack0",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        768,
+        512,
+        384,
+        424
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pebBack0Left",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        768,
+        912,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pebBack0Right",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        960,
+        912,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pebBack1",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        1152,
+        512,
+        384,
+        424
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pebBack1Left",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        1152,
+        912,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "walk-pebBack1Right",
+      "file": "characters/walk-atlas.png",
+      "frame": [
+        1344,
+        912,
+        192,
+        112
+      ],
+      "usage": "Two-phase gait with overlapping cutout body and independently lifted feet",
+      "source": "image_gen, existing canonical-atlas reference, 2026-11-10",
+      "status": "integrated provisional; pose frames alone had weak leg alternation, supplemented by cutout motion"
+    },
+    {
+      "name": "workshop-bench",
+      "file": "props/workshop-atlas.png",
+      "frame": [
+        0,
+        0,
+        512,
+        512
+      ],
+      "usage": "Moss workshop/yard prop",
+      "source": "image_gen, existing illustrated forest atlas reference, 2026-11-10",
+      "status": "integrated provisional"
+    },
+    {
+      "name": "workshop-shelf",
+      "file": "props/workshop-atlas.png",
+      "frame": [
+        512,
+        0,
+        512,
+        512
+      ],
+      "usage": "Moss workshop/yard prop",
+      "source": "image_gen, existing illustrated forest atlas reference, 2026-11-10",
+      "status": "integrated provisional"
+    },
+    {
+      "name": "workshop-chair",
+      "file": "props/workshop-atlas.png",
+      "frame": [
+        1024,
+        0,
+        512,
+        512
+      ],
+      "usage": "Moss workshop/yard prop",
+      "source": "image_gen, existing illustrated forest atlas reference, 2026-11-10",
+      "status": "integrated provisional"
+    },
+    {
+      "name": "workshop-lift",
+      "file": "props/workshop-atlas.png",
+      "frame": [
+        0,
+        512,
+        512,
+        512
+      ],
+      "usage": "Moss workshop/yard prop",
+      "source": "image_gen, existing illustrated forest atlas reference, 2026-11-10",
+      "status": "integrated provisional"
+    },
+    {
+      "name": "workshop-motor",
+      "file": "props/workshop-atlas.png",
+      "frame": [
+        512,
+        512,
+        512,
+        512
+      ],
+      "usage": "Moss workshop/yard prop",
+      "source": "image_gen, existing illustrated forest atlas reference, 2026-11-10",
+      "status": "integrated provisional"
+    },
+    {
+      "name": "workshop-cart",
+      "file": "props/workshop-atlas.png",
+      "frame": [
+        1024,
+        512,
+        512,
+        512
+      ],
+      "usage": "Moss workshop/yard prop",
+      "source": "image_gen, existing illustrated forest atlas reference, 2026-11-10",
+      "status": "integrated provisional"
+    },
+    {
+      "name": "attack-dodge-KO-Moss-fall-frames",
+      "file": null,
+      "usage": "Dedicated action frames",
+      "status": "missing; existing transforms remain"
+    },
+    {
+      "name": "moss-room-bookcase",
+      "file": "props/moss-room-atlas.png",
+      "frame": [
+        4,
+        4,
+        504,
+        504
+      ],
+      "source": "image_gen, existing workshop atlas reference; cleaned to transparent via image_gen",
+      "status": "integrated provisional",
+      "usage": "Moss room decoration or existing table renderer"
+    },
+    {
+      "name": "moss-room-tea",
+      "file": "props/moss-room-atlas.png",
+      "frame": [
+        516,
+        4,
+        504,
+        504
+      ],
+      "source": "image_gen, existing workshop atlas reference; cleaned to transparent via image_gen",
+      "status": "integrated provisional",
+      "usage": "Moss room decoration or existing table renderer"
+    },
+    {
+      "name": "moss-room-scale",
+      "file": "props/moss-room-atlas.png",
+      "frame": [
+        1028,
+        4,
+        504,
+        504
+      ],
+      "source": "image_gen, existing workshop atlas reference; cleaned to transparent via image_gen",
+      "status": "integrated provisional",
+      "usage": "Visual at original attic mechanism; no puzzle logic"
+    },
+    {
+      "name": "moss-room-boxes",
+      "file": "props/moss-room-atlas.png",
+      "frame": [
+        4,
+        516,
+        504,
+        504
+      ],
+      "source": "image_gen, existing workshop atlas reference; cleaned to transparent via image_gen",
+      "status": "integrated provisional",
+      "usage": "Moss room decoration or existing table renderer"
+    },
+    {
+      "name": "moss-room-window",
+      "file": "props/moss-room-atlas.png",
+      "frame": [
+        516,
+        516,
+        504,
+        504
+      ],
+      "source": "image_gen, existing workshop atlas reference; cleaned to transparent via image_gen",
+      "status": "integrated provisional",
+      "usage": "Moss room decoration or existing table renderer"
+    },
+    {
+      "name": "moss-room-lamp",
+      "file": "props/moss-room-atlas.png",
+      "frame": [
+        1028,
+        516,
+        504,
+        504
+      ],
+      "source": "image_gen, existing workshop atlas reference; cleaned to transparent via image_gen",
+      "status": "integrated provisional",
+      "usage": "Moss room decoration or existing table renderer"
+    },
+    {
+      "name": "moss-tiled-library",
+      "file": "../levels/moss/forest.tsj",
+      "usage": "Editable Moss exterior image-collection tileset; runtime uses original atlas frames",
+      "source": "Lossless rectangular slices of existing forest-atlas.png and workshop-atlas.png; two editor ground/reference swatches",
+      "rights": "Same provenance and rights as the existing source atlases; no new generated artwork",
+      "status": "Integrated provisional layout; browser visual verification outstanding"
+    },
+    {
+      "name": "forest-landmarks",
+      "file": "environments/forest-landmarks.png",
+      "usage": "Playable woodland treehouse, shop, workshop, shelter, gate, ruin",
+      "source": "image_gen conditioned on existing approved forest-atlas.png, current forest-cohesion task",
+      "rights": "User-authorized generated derivative of existing project artwork; provisional pending in-game visual review",
+      "status": "Integrated six frame atlas; no canonical character changes"
+    }
+  ]
+}

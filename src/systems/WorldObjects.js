@@ -50,7 +50,10 @@ export class WorldObjects {
    if(p.id==='hazel-mail'||p.id==='hazel-board'){add(p,{interact:()=>p.id==='hazel-board'&&(routeAvailable(this.state)||mailFlags(this.state).routeCompleted)?{success:true,hazelRoute:1}:mailAvailable(this.state)?{success:true,hazelMail:p.id==='hazel-mail'?0:1}:{success:true,feedback:mailFlags(this.state).mailCompleted?'All three letters are sorted.':'Speak to Hazel first.'}},{prompt:'Inspect',exclusive:true});continue;}
    if(p.id==='hazel-desk'){add(p,{interact:()=>routeAvailable(this.state)||mailFlags(this.state).routeCompleted?{success:true,hazelRoute:0}:{success:true,feedback:'The old letter contains a sequence of unusual route markings.'}},{prompt:'Inspect',available:()=>Boolean(mailFlags(this.state).mailCompleted),exclusive:true});continue;}
    const message=p.message??(p.kind==='building'?'This building has no public entrance. The Exchange Branch and Old Archives welcome visitors.':null);
-   if(p.dialogue)add(p,{interact:()=>({success:true,dialogue:dialogueFor(p.dialogue,this.state)})},{prompt:p.kind==='manager'?'Talk to Manager':'Read records'});
+   if(p.dialogue)add(p,{interact:()=>{
+    const dialogue=dialogueFor(p.dialogue,this.state);
+    return dialogue?{success:true,dialogue}:{success:true,feedback:`${p.label}: ${message}`};
+   }},{prompt:p.kind==='document'?`Inspect ${p.label}`:p.kind==='manager'?'Talk to Manager':'Read records'});
    else if(message)add(p,{interact:()=>({success:true,feedback:p.doorPortal?'Enter building: bring BOTH birds to the marked doorway.':`${p.label??'Object'}: ${message}${this.def.review&&['building','burrow','treehouse','shelter','workshop'].includes(p.kind)?' Entry unavailable: interiors are pending.':''}`})},{prompt:p.doorPortal?'Enter · both birds':p.id?.endsWith('-door')?'Branch entrance · pending':p.id?.includes('gate')?'Inspect gate · cooperate':this.def.review&&['building','burrow','treehouse','shelter'].includes(p.kind)?'Inspect building · entry pending':'Inspect'});
   }
   if(this.def.id==='woodland'){
