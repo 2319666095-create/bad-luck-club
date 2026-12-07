@@ -1,7 +1,8 @@
 import {CHAPTER_REGIONS} from '../world/ChapterRegions.js';
 import {CAMP_ECHOES,CAMP_LEAD,DRIZZLE_STAGES,HAZEL_LEAD,HAZEL_QUEST,RECEIPT_QUEST,drizzleQuestStage,nibCoins} from '../state/QuestSystem.js';
 import {ENCOUNTER_ZONE} from '../combat/MushroomEncounter.js';
-import {WATERWAY_MECHANISMS} from '../world/WaterwayEnvironment.js?v=e442d-1';
+import {BASIN_STATIONS} from '../systems/WaterwayBasinCooperation.js';
+import {GATE_STATIONS} from '../systems/WaterwayGateCooperation.js?v=e53-1';
 import {atticComplete} from '../systems/MossAtticPuzzle.js';
 import {MOSS_PARTS,REPAIR_STATIONS} from '../systems/MossRepair.js';
 import {mossRewardReady} from '../systems/MossReward.js';
@@ -64,20 +65,19 @@ export function questMapMarkers(scene,state){
  }
  const waterway=drizzleQuestStage(state);
  if(def.id==='woodland'){
-  if(waterway===DRIZZLE_STAGES.INVESTIGATE)add('puddle','Investigate the old waterway');
+  if(waterway===DRIZZLE_STAGES.INVESTIGATE)add('puddle','Drizzle · Investigate the old waterway');
   if(waterway===DRIZZLE_STAGES.FILL){
-   add(WATERWAY_MECHANISMS.find(m=>m.id==='e44-intake'),'Water intake');
-   add(WATERWAY_MECHANISMS.find(m=>m.id==='e44-diversion'),'Diversion control');
+   BASIN_STATIONS.forEach(station=>add(station,`Drizzle · ${station.prompt}`));
   }
-  if(waterway===DRIZZLE_STAGES.GATE)add(WATERWAY_MECHANISMS.find(m=>m.id==='e44-gate'),'Operate the water gate');
+  if(waterway===DRIZZLE_STAGES.GATE)GATE_STATIONS.forEach(station=>add(station,'Drizzle · Operate the water gate together'));
   if(waterway===DRIZZLE_STAGES.RETURN)add('drizzle-entry','Return to Drizzle');
-  if(active(CAMP_LEAD)&&!state.visited.has('forgotten-camp'))add('camp-door','Investigate the old camp');
+  if(active(CAMP_LEAD)&&!state.visited.has('forgotten-camp'))add('camp-door','Camp · Investigate the old camp');
   if(active(CAMP_ECHOES)){
    const f=quest(CAMP_ECHOES).flags;
-   if(!f.camp_investigation_dialogue_seen)add('camp-door','Investigate the campsite');
-   else if(!f.camp_log_moved)add('camp-fallen-log','Investigate the fallen log');
-   else if(!f.camp_record_box_dialogue_seen||f.camp_marker_completion_dialogue_seen)add('camp-record-box','Examine the record box');
-   else add('camp-ancient-trail-marker','Investigate the trail marker');
+   if(!f.camp_investigation_dialogue_seen)add('camp-door','Camp · Investigate the campsite');
+   else if(!f.camp_log_moved)add('camp-fallen-log','Camp · Investigate the fallen log');
+   else if(!f.camp_record_box_dialogue_seen||f.camp_marker_completion_dialogue_seen)add('camp-record-box','Camp · Examine the record box');
+   else add('camp-ancient-trail-marker','Camp · Investigate the trail marker');
   }
  }
  if(def.id==='drizzle-hut'){
@@ -88,7 +88,11 @@ export function questMapMarkers(scene,state){
  const moss=state.moss;
  const mossRoute=(active('moss_broken_lift')||moss?.helpAccepted)&&!state.areas['moss-basement']?.mossNarrative?.departureSeen;
  if(mossRoute){
-  if(def.id==='woodland')add('moss-entry','Go to Moss’s burrow');
+  if(def.id==='woodland'){
+   const gearFound=moss?.repaired||moss?.installed?.rusty_wrench||state.inventory.has('rusty_wrench')||
+    state.areas.woodland?.objects?.['moss-wrench-pickup']?.collected;
+   add('moss-entry',gearFound?'Moss · Go to the burrow':'Moss · Search the burrow grounds for the gear');
+  }
   if(def.id==='moss-ground'){
    if(atticComplete(state))add('basement-hatch','Enter the basement');
    else if(moss?.repaired)add('lift-up','Take the lift to the attic');

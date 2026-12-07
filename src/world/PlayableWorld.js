@@ -15,10 +15,9 @@ const entryByDoor = {
  'camp-entry': ['camp', 250, 920],
 };
 const actorAnchors = {
- moss: [173, 431], hazel: [480, 492], nib: [475, 746], bramble: [913, 596],
- puddle: [921, 818], drizzle: [1166, 400], survivor: [278, 879],
- 'trialer-one': [692, 639], 'trialer-two': [317, 644], warden: [679, 385],
- collector: [1009, 718], hermit: [154, 479], tuck: [480, 516],
+ moss: [173, 431], hazel: [480, 492], nib: [475, 746],
+ puddle: [921, 818], drizzle: [1166, 400],
+ 'trialer-one': [692, 639], 'trialer-two': [317, 644],
  'moss-wrench-pickup': [105, 420],
 };
 const footprint = {
@@ -76,7 +75,7 @@ export function createWoodland() {
   ].map(([title, x, y]) => ({title, ...onOverview(x, y)})),
   portals: base.portals.filter(p=>p.id!=='camp-entry').map(portal =>
    portal.id==='nib-entry' ? {...portal, ...onOverview(418,754),w:400,h:280,interactive:true} : approvedDoors[portal.id] ? {...portal, ...approvedDoors[portal.id]} : portal),
-   objects: [...base.objects.filter(object=>object.id!=='survivor').map(object => object.id==='puddle'?{...object,...WATERWAY_PUDDLE}:actorAnchors[object.id]
+   objects: [...base.objects.map(object => object.id==='puddle'?{...object,...WATERWAY_PUDDLE}:actorAnchors[object.id]
    ? {...object, ...onOverview(...actorAnchors[object.id])}
    : object),...[[354,720],[333,663],[515,748]].map(([x,y],i)=>({id:'nib-lost-coin-'+(i+1),type:'quest-coin',...onOverview(x,y),w:28,h:28,label:'Lucky Clover Coin',solid:false}))],
  };

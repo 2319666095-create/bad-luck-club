@@ -13,10 +13,10 @@ import {drawBattleStump} from '../combat/BattlePresentation.js';
 import {registrationProp} from './RegistrationScenery.js';
 import { drawNpcRoom, drawNpcProp, drawNpcPortal, drawInteriorResident, drawHutExterior } from './NpcInteriorScenery.js?v=e333a-1';
 import { isBurrow, drawInteriorRoom, drawInteriorProp, drawInteriorPortal, drawMoss } from './InteriorScenery.js?v=w12d';
-import { woodlandProp } from './WoodlandScenery.js';
+import { woodlandProp, drawResident, TIER_COLORS } from './WoodlandScenery.js';
 import { drawForestGround, boundaryPlants, tree, bush, shadow, occlusionAlpha } from './ForestPresentation.js';
 import { TILE } from './maps.js';
-const westernResidents={nib:'mole',hazel:'squirrel','trialer-one':'sparrow','trialer-two':'mouse',survivor:'sparrow'};
+const westernResidents={nib:'mole',hazel:'squirrel','trialer-one':'sparrow','trialer-two':'mouse'};
 const THEMES={forest:{floor:0x858e82,wall:0x46514a,edge:0x637063,ink:'#e4e8df'},town:{floor:0x9a9c98,wall:0x555f61,edge:0x768083,ink:'#f1f2ea'},cave:{floor:0x626c78,wall:0x333d4a,edge:0x4d5866,ink:'#dee6ed'},interior:{floor:0x96958b,wall:0x555856,edge:0x71756f,ink:'#f4f0db'},hq:{floor:0x9b9fa3,wall:0x4c5863,edge:0x6e7c87,ink:'#f0f3f5'}};
 export function createPlaceholderBirds(scene){
  const g=scene.make.graphics({x:0,y:0,add:false});
@@ -120,11 +120,10 @@ export class GreyboxRenderer {
     }
     continue;
    }
-   if(p.kind==='manager')continue;
    const g=scene.add.graphics().setDepth(p.y+p.h/2);const left=p.x-p.w/2,top=p.y-p.h/2;
    const height=p.kind==='building'?100:p.kind==='machine'?45:p.kind==='tree'?25:16;
    shadow(scene,p.x,p.y,p.w+22,p.h*.6);
-   g.fillStyle(p.kind==='tree'?0x58675a:p.kind==='machine'?0x465564:0x626b70);g.fillRect(left,top-height,p.w,p.h);
+   g.fillStyle(p.kind==='manager'?0xbbc0c3:p.kind==='tree'?0x58675a:p.kind==='machine'?0x465564:0x626b70);g.fillRect(left,top-height,p.w,p.h);
    g.fillStyle(p.kind==='building'?0x9a825c:0x8a8569);g.fillRect(left,top+p.h-height,p.w,height);
    g.lineStyle(2,0xb7bfc1,.45);g.strokeRect(left+1,top-height+1,p.w-2,p.h-2);
    if(p.kind==='building'){
@@ -138,6 +137,7 @@ export class GreyboxRenderer {
     label(scene,p.x,p.y-height/2,p.label,16,'#eef1eb',p.y+p.h/2+1);
    }else if(p.kind==='shelf'){for(let y=top-height+24;y<top+p.h-height;y+=35){g.lineStyle(2,0xb7bfc1,.3);g.lineBetween(left+6,y,left+p.w-6,y);}}
    else if(p.kind==='machine'){g.lineStyle(4,0xaabac2);g.strokeCircle(p.x,p.y-48,60);g.lineStyle(2,0xaabac2);g.strokeCircle(p.x,p.y-48,37);label(scene,p.x,p.y+70,'FATE MACHINE',16,'#e0e8e9',p.y+p.h/2+1);}
+   else if(p.kind==='manager')label(scene,p.x,p.y-72,'MANAGER',11,'#eef0ed',p.y+p.h/2+1);
    else if(['sign','notice'].includes(p.kind)){g.lineStyle(2,0xd9dfd6);g.lineBetween(p.x-9,p.y-height,p.x+9,p.y-height);g.lineBetween(p.x,p.y-height-7,p.x,p.y-height+7);}
   }
  }
@@ -242,8 +242,7 @@ export class GreyboxRenderer {
    if(this.def.mushroomEncounter&&o.id==='mushroom')continue;
    else if(this.def.illustratedInterior&&o.type==='npc'){drawInteriorResident(g,o);}
    else if(o.id==='moss-workshop-npc'){drawMoss(g,o);}
-   // Unillustrated NPCs retain their interaction and collision, without the primitive body.
-   else if(o.type==='npc')continue;
+   else if(o.type==='npc'&&o.tier){if(['mole','squirrel','otter'].includes(o.species))drawInteriorResident(g,o);else drawResident(g,o);view.label?.setPosition(o.x,o.y-72).setColor('#'+(TIER_COLORS[o.tier]??0xffffff).toString(16));}
    else if(o.type==='pickup'&&isElevatorRepairPart(o.item)){
     if(!view.art){
      view.art=drawElevatorRepairPart(this.scene,o.item,o);
@@ -253,7 +252,7 @@ export class GreyboxRenderer {
    else if(o.type==='pickup'){g.setDepth(-700);g.fillStyle(0xf1d997);g.fillPoints([{x:o.x,y:o.y-12},{x:o.x+12,y:o.y},{x:o.x,y:o.y+12},{x:o.x-12,y:o.y}],true);g.lineStyle(1,0x333c3b);g.strokeRect(o.x-7,o.y-7,14,14);view.label?.setPosition(o.x,o.y+27).setDepth(-699);}
    else if(o.type==='lever'){g.fillStyle(world.status(o.id).on?0xaac498:0x7b8486);g.fillRect(x,y-12,o.w,o.h);g.lineStyle(4,0xe4ddbc);g.lineBetween(o.x,o.y-7,o.x+(world.status(o.id).on?12:-12),o.y-31);}
    else if(o.type==='door'){const open=world.doorOpen(o);g.fillStyle(open?0xb6c6b1:0x8f7f69,open ? .2 : 1);g.fillRect(x,y-15,o.w,open?4:o.h+15);g.lineStyle(2,open?0xc9dfba:0xd4ba85);g.strokeRect(x,y-15,o.w,o.h+15);view.label?.setPosition(o.x,o.y-49);}
-   else{g.fillStyle(0x19252d,.18);g.fillRect(x+5,y+5,o.w,o.h);g.fillStyle(o.type==='breakable'?0x9e8c70:0x606c72);g.fillRect(x,y-14,o.w,o.h);g.fillStyle(0x48575f);g.fillRect(x,y+o.h-14,o.w,14);g.lineStyle(2,0xc3c8c3);g.strokeRect(x+2,y-12,o.w-4,o.h-4);if(o.type==='breakable'){g.lineBetween(x+5,y-9,x+o.w-5,y+o.h-19);g.lineBetween(x+o.w-5,y-9,x+5,y+o.h-19);}}
+   else{g.fillStyle(0x19252d,.18);g.fillRect(x+5,y+5,o.w,o.h);g.fillStyle(o.type==='breakable'?0x9e8c70:o.type==='npc'?0x899da9:0x606c72);g.fillRect(x,y-14,o.w,o.h);g.fillStyle(0x48575f);g.fillRect(x,y+o.h-14,o.w,14);g.lineStyle(2,0xc3c8c3);g.strokeRect(x+2,y-12,o.w-4,o.h-4);if(o.type==='breakable'){g.lineBetween(x+5,y-9,x+o.w-5,y+o.h-19);g.lineBetween(x+o.w-5,y-9,x+5,y+o.h-19);}}
   }
   this.updateCampArt(world);
  }

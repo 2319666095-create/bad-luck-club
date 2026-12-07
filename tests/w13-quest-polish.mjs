@@ -95,3 +95,34 @@ test('Moss pays once after departure, including older completed saves with no re
  assert(!grantMossReward(state));
  assert.equal(state.luckyPennies,7+MOSS_REWARD);
 });
+
+test('Camp, Moss and Drizzle share the woodland map and clear independently',()=>{
+ const state=new GameState(),def=createWoodland();
+ const markers=()=>questMapMarkers({def},state);
+ state.moss={helpAccepted:true,repaired:false,installed:{}};
+ state.quests.activate('moss_broken_lift');
+ state.quests.activate('forgotten_camp_echoes');
+ state.quests.activate('drizzle_waterway');
+ const matches=(id,prefix)=>{
+  const {x,y}=[...def.props,...def.objects,...def.portals].find(object=>object.id===id);
+  return markers().some(point=>point.x===x&&point.y===y&&point.label.startsWith(prefix));
+ };
+ assert(matches('moss-entry','Moss'));
+ assert(matches('camp-door','Camp'));
+ assert(matches('puddle','Drizzle'));
+ assert(!matches('camp-record-box','Camp'));
+ state.quests.flag('forgotten_camp_echoes','camp_investigation_dialogue_seen');
+ assert(matches('camp-fallen-log','Camp'));
+ assert(!matches('camp-door','Camp'));
+ state.quests.flag('forgotten_camp_echoes','camp_log_moved');
+ assert(matches('camp-record-box','Camp'));
+ state.quests.complete('forgotten_camp_echoes');
+ assert(!markers().some(marker=>marker.label.startsWith('Camp')));
+ state.quests.flag('drizzle_waterway','stage','fill_basin');
+ assert.equal(markers().filter(marker=>marker.label.startsWith('Drizzle')).length,2);
+ state.quests.flag('drizzle_waterway','stage','operate_gate');
+ assert.equal(markers().filter(marker=>marker.label.startsWith('Drizzle')).length,2);
+ state.quests.complete('drizzle_waterway');
+ assert(!markers().some(marker=>marker.label.startsWith('Drizzle')));
+ assert(matches('moss-entry','Moss'));
+});
