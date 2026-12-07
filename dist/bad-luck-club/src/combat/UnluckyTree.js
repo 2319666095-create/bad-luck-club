@@ -2,7 +2,7 @@ import {MushroomBattle} from './MushroomBattle.js';
 
 export const TREE_TEST='bossTest';
 export const TREE_ARENA={id:'unlucky-tree',name:'Unlucky Tree',kind:'forest',chapter:'01',battle:true,boss:true,
- cols:15,rows:9,rooms:[[1,1,13,7]],paths:[],props:[],objects:[],portals:[],
+ cols:15,rows:9,rooms:[[1,1,13,7]],paths:[],props:[],objects:[],portals:[],landmarks:[],crates:[],
  floorBounds:{left:116,right:1084,top:279,bottom:570},
  entries:{start:[{x:535,y:455},{x:665,y:455}]},objective:'Dodge the warnings and cast Fate Cards during openings.'};
 export const TREE_RULES={hp:[32,44],warning:[1.15,.9],recovery:[1.65,1.45],backfire:3.2,sporeLife:3.6};
