@@ -203,7 +203,8 @@ export class GameUI {
   }else if(def.review&&this.mapVisible){c.font='18px "Patrick Hand"';c.textAlign='center';for(const m of def.landmarks){c.fillStyle=UI_THEME.ink;c.fillText(m.title,ox+m.x*scale,oy+m.y*scale);}c.textAlign='start';}
   const objectives=questMapMarkers(scene,this.state);
   const legend=document.getElementById('map-quests');
-  const legendText=[...new Set(objectives.map(({kind,label})=>`${kind==='main'?'▲ Main':'◆ Side'} · ${label}`))].join('  /  ');
+  const legendLabels={main:'▲ Main',side:'◆ Side',available:'◇ Available'};
+  const legendText=[...new Set(objectives.map(({kind,label})=>`${legendLabels[kind]} · ${label}`))].join('  /  ');
   if(legend.textContent!==legendText)legend.textContent=legendText;
   for(const objective of objectives){
    const mx=ox+objective.x*scale,my=oy+objective.y*scale;
@@ -217,7 +218,8 @@ export class GameUI {
    c.fillStyle=main?'#f8d270':'#9ae8e4';
    c.strokeStyle='#302d29';
    c.lineWidth=2;
-   c.fill();c.stroke();
+   if(objective.kind!=='available')c.fill();
+   c.stroke();
   }
   scene.players.forEach((p,i)=>{c.beginPath();c.arc(ox+p.x*scale,oy+p.y*scale,6,0,Math.PI*2);c.fillStyle=i?'#72b5d9':'#e5c751';c.fill();c.strokeStyle='#1a242d';c.lineWidth=2;c.stroke();});
   if(scene.cameraController){const v=scene.cameraController.layout,center=scene.cameraController.center;c.strokeStyle='#302d2970';c.lineWidth=1;c.strokeRect(ox+(center.x-v.width/2)*scale,oy+(center.y-v.height/2)*scale,v.width*scale,v.height*scale);}
