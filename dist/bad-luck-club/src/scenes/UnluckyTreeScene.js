@@ -1,3 +1,4 @@
+import {drawTreeEffects} from './TreeAttackEffects.js';
 import {WorldScene} from './WorldScene.js';
 import {UnluckyTree,TREE_ARENA,TREE_TEST} from '../combat/UnluckyTree.js';
 import {seedLabCards} from '../combat/FateCombatLab.js';
@@ -87,9 +88,9 @@ export class UnluckyTreeScene extends WorldScene {
   }else stopPlayers(this.players);
   const e=this.battle.enemy;
   this.markers.clear();
-  for(const z of [...this.battle.zones,...this.battle.impact,...this.battle.spores]){
+  for(const z of this.battle.zones){
    const purple=(z.attack??e.attack).startsWith('Curse'),color=purple?0xdb7bea:0xffb456;
-   this.markers.fillStyle(color,z.life!==undefined&&z.life<=.28 ? .5 : .19).lineStyle(3,color,.94);
+   this.markers.fillStyle(color,.19).lineStyle(3,color,.94);
    if(z.angle!==undefined){
     const points=[{x:z.x,y:z.y},...Array.from({length:19},(_,i)=>{const a=z.angle-.96+i*1.92/18;return{x:z.x+Math.cos(a)*z.radius,y:z.y+Math.sin(a)*z.radius};})];
     this.markers.fillPoints(points,true).strokePoints(points,true);
@@ -97,7 +98,7 @@ export class UnluckyTreeScene extends WorldScene {
     this.markers.lineStyle(z.radius-z.inner,color,.17).strokeCircle(z.x,z.y,(z.radius+z.inner)/2).lineStyle(3,color,.95).strokeCircle(z.x,z.y,z.inner);
    }else this.markers.fillCircle(z.x,z.y,z.radius).strokeCircle(z.x,z.y,z.radius);
   }
-  if(e.phase==='backfire'&&this.stage==='fight')this.markers.lineStyle(5,0xe7a0ea,.85).strokeEllipse(e.x,e.y,190,56);
+  if(this.stage==='fight')drawTreeEffects(this.markers,this.battle);
   if(this.stage==='fight')ui.setStatus(e.phase==='warning'?e.attack+(e.attack==='Curse Burst'?' · safe inside the inner ring':' · dodge the marked area'):e.phase==='backfire'?'Misfortune Backfire · strike now!':e.phase==='recovery'?'The guardian is exposed · cast now':'Watch the roots · ready your cards');
   this.players.forEach(p=>{p.render(time,p.moving);p.prompt.setVisible(false);});
   this.drawCards();this.drawHands(this.stage==='fight'&&!ui.paused,frame.players);
