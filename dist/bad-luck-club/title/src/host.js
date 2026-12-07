@@ -66,6 +66,11 @@ export function createGameHost(onReturn, onAudio = () => {}) {
           case 'blc:audio':
             if (launchSent) onAudio(event.data);
             break;
+          case 'blc:chapter-ending':
+            if (!entered || mode==='developer') break;
+            remove();
+            onReturn(true);
+            break;
           case 'blc:return':
             clearTimeout(timer);
             if (!entered) { fail(); break; }

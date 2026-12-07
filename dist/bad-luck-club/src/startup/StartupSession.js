@@ -18,6 +18,7 @@ TEST_DESTINATIONS.push(['Drizzle Hut - chest art preview','drizzle-hut','develop
 TEST_DESTINATIONS.push(['Forgotten Camp - campsite','woodland','camp']);
 TEST_DESTINATIONS.push(['Bramble Puddle — E4.2 layout preview','woodland',WATERWAY_LAYOUT_ENTRY]);
 TEST_DESTINATIONS.push(['Bramble Puddle — A: Initial','woodland','developerWaterwayInitial'],['Bramble Puddle — B: Basin Filled','woodland','developerWaterwayFilled'],['Bramble Puddle — C: Restored','woodland','developerWaterwayRestored']);
+TEST_DESTINATIONS.push(['Boss Test · Unlucky Tree','unlucky-tree','bossTest']);
 TEST_DESTINATIONS.push(MOSS_FULL_ROUTE_TEST,BASEMENT_STORY_TEST,...MOSS_PREVIEW_DESTINATIONS);
 export function canContinue(state,storage){return loadLocal(new state.constructor(),storage);}
 export function startSession(state,mode,{storage=globalThis.localStorage,destination=TEST_DESTINATIONS[0]}={}){
@@ -25,7 +26,7 @@ export function startSession(state,mode,{storage=globalThis.localStorage,destina
  if(mode==='continue'){if(!loadLocal(state,storage))return null;saveRouting.select('normal');return {scene:state.checkpoint?.scene??'registration',entry:state.checkpoint?.entry,mode};}
  state.reset();
  if(mode==='developer'){
-  if([COMBAT_CARD_PREVIEW,BOOK_INVENTORY_PREVIEW,DIALOGUE_PREVIEW,FATE_COMBAT_LAB].includes(destination[2])){
+  if([COMBAT_CARD_PREVIEW,BOOK_INVENTORY_PREVIEW,DIALOGUE_PREVIEW,FATE_COMBAT_LAB,'bossTest'].includes(destination[2])){
    saveRouting.select('developer');
    saveRouting.enabled=false;
    if(destination[2]===FATE_COMBAT_LAB)seedLabCards(state);

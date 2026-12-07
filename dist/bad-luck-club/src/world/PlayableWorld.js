@@ -45,6 +45,8 @@ export function createWoodland() {
    return position;
   });
  const entries = {...base.entries};
+ const arenaApproach={x:3120,y:1110};
+ entries.treeApproach=pair(arenaApproach.x,arenaApproach.y);
  for (const [entry, x, y] of Object.values(entryByDoor)) {
   const p = onOverview(x, y);
   entries[entry] = pair(p.x, p.y);
@@ -74,8 +76,8 @@ export function createWoodland() {
    ['NORTHERN TRAIL', 715, 365], ['UNLUCKY TREE ARENA', 685, 234],
    ['NORTHERN GATE', 706, 102],
   ].map(([title, x, y]) => ({title, ...onOverview(x, y)})),
-  portals: base.portals.filter(p=>p.id!=='camp-entry').map(portal =>
-   portal.id==='nib-entry' ? {...portal, ...onOverview(418,754),w:400,h:280,interactive:true} : approvedDoors[portal.id] ? {...portal, ...approvedDoors[portal.id]} : portal),
+  portals: [{id:'tree-arena',...arenaApproach,w:210,h:145,interactive:true,label:'Enter the Unlucky Tree arena together',target:'unlucky-tree',entry:'start'},...base.portals.filter(p=>p.id!=='camp-entry').map(portal =>
+   portal.id==='nib-entry' ? {...portal, ...onOverview(418,754),w:400,h:280,interactive:true} : approvedDoors[portal.id] ? {...portal, ...approvedDoors[portal.id]} : portal)],
    objects: [...base.objects.filter(object=>object.id!=='survivor').map(object => object.id==='puddle'?{...object,...WATERWAY_PUDDLE}:actorAnchors[object.id]
    ? {...object, ...onOverview(...actorAnchors[object.id])}
    : object),...[[354,720],[333,663],[515,748]].map(([x,y],i)=>({id:'nib-lost-coin-'+(i+1),type:'quest-coin',...onOverview(x,y),w:28,h:28,label:'Lucky Clover Coin',solid:false}))],

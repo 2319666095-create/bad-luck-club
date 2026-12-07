@@ -175,9 +175,12 @@ export class GameUI {
   setText('quest-objective',this.scene?.tutorial?this.scene.tutorial.hint(this.scene.inputFrame?.players):this.scene?.battle?'Dodge the warnings and peck during openings':this.def?.mushroomEncounter?'Follow the northern trail together · Mushroom Gate opens after victory.':this.def?.review?(this.def.id==='registration'?'Learn: move → inspect terminal → approach exit together. Trial Pass and cooperative gate tutorial pending.':'Peck / Fire / Wind locked · tutorial pending. M: map · H: controls.'):receiptObjective(this.state));this.state.players.forEach((p,i)=>{const b=this.scene?.battle?.birds[i];setText(`p${i+1}-passives`,[...equipped(this.state,i,'exploration'),...equipped(this.state,i,'fate')].map(c=>CARDS[c.cardId].name).join(' · '));renderPlayerHealth(document.getElementById(`p${i+1}-health`),p,b);renderPlayerLuck(document.getElementById(`p${i+1}-misfortune`),p,b);const raincloud=document.getElementById(`p${i+1}-raincloud`);raincloud.hidden=this.scene?.personalRainclouds?.isActive(i)!==true;});
   if(['woodland','nib-shop'].includes(this.def?.id)){const q=entries.find(q=>q.id==='a_merchants_favor');if(q)setText('quest-objective',q.title+': '+q.detail);}
   const enemy=this.scene?.battle?.enemy,enemyHud=document.getElementById('battle-enemy');
-  enemyHud.hidden=!enemy;
+  enemyHud.hidden=!enemy||(this.def?.boss&&enemy.hp<=0);
   if(enemy){
    const meter=document.getElementById('battle-enemy-health');
+   const name=enemy.name??'Grumpy Mushroom';
+   if(enemyHud.firstElementChild.textContent!==name)enemyHud.firstElementChild.textContent=name;
+   meter.setAttribute('aria-label',name+' health');
    meter.max=enemy.maxHP;meter.value=enemy.hp;
   }
   if(this.mode==='inventory')this.journal.render();

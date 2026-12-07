@@ -17,7 +17,7 @@ let viewing = false;
 let actionPending = false;
 let menuAvailable = true;
 const audio = new AudioDirector(music, preferences);
-const host = createGameHost(showMenu, message => {
+const host = createGameHost(completed => { showMenu(); if(completed)void playEndingCinematic(); }, message => {
   if (viewing) return;
   if (message.action === 'music' && ['forest','interior','mystery','combat','boss'].includes(message.value)) audio.setState(message.value);
   else if(message.action==='scene'&&Object.hasOwn(MUSIC_NAMES,message.value?.music))audio.enterScene(message.value.music,message.value.environment);

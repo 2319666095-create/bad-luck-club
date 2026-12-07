@@ -11,6 +11,7 @@ import {MossAtticScene,MossGroundPuzzleScene} from './scenes/MossAtticScene.js';
 import {MossScene} from './scenes/MossScene.js?v=e6-1';
 import {saveLocal} from './state/LocalSave.js';
 import {MushroomForestScene} from './scenes/MushroomForestScene.js';
+import {UnluckyTreeScene} from './scenes/UnluckyTreeScene.js';
 import {MushroomBattleScene} from './scenes/MushroomBattleScene.js';
 import {prepareMushroomForest} from './combat/MushroomEncounter.js';
 import {RegistrationScene} from './scenes/RegistrationScene.js';
@@ -45,7 +46,7 @@ const bookPreview=startup.mode==='developer'&&startup.entry===BOOK_INVENTORY_PRE
 document.body.classList.add('production');
 document.body.classList.toggle('debug-tools',query.has('debug'));
 const chapterScenes=developer?[new MossScene(woodland),new RegistrationScene()]:[new RegistrationScene(),new MossScene(woodland)];
-const scenes=[...(!legacy?[...chapterScenes,new WorldScene(FORGOTTEN_CAMP),new MushroomBattleScene(),...burrowScenes,...NPC_INTERIORS.map(def=>new WorldScene(def))]:[]),new ForestScene(),...Object.values(MAPS).filter(d=>d.id!=='forest').map(d=>new WorldScene(d))];
+const scenes=[...(!legacy?[...chapterScenes,new WorldScene(FORGOTTEN_CAMP),new MushroomBattleScene(),new UnluckyTreeScene(),...burrowScenes,...NPC_INTERIORS.map(def=>new WorldScene(def))]:[]),new ForestScene(),...Object.values(MAPS).filter(d=>d.id!=='forest').map(d=>new WorldScene(d))];
 for(const scene of scenes)if(scene.sys.settings.key===opening)scene.bootEntry=bookPreview?'developerCrossroads':dialoguePreview?'developerDrizzle':startup.entry;
 if(dialoguePreview)scenes.find(scene=>scene.sys.settings.key===opening).dialoguePreviewOnly=true;
 const initial=scenes.findIndex(s=>s.sys.settings.key===opening);if(initial>0)scenes.unshift(...scenes.splice(initial,1));
