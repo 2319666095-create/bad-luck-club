@@ -1,4 +1,7 @@
-import {drawChapterTerrain} from './ChapterTerrain.js';
+import {drawElevatorRepairPart,isElevatorRepairPart} from './MossGroundArt.js';
+import {drawBasementArt,usesBasementArt} from './BasementArt.js';
+import {usesAtticArt,drawAtticLift} from './MossAtticArt.js';
+import {drawChapterTerrain} from './ChapterTerrain.js?v=w12d3-bg';
 import {captureLayer,RenderLayers} from './RenderLayers.js';
 import {layoutSources,objectOwner} from './RenderOwnership.js';
 import {forestProp} from './ForestProps.js';
@@ -9,7 +12,7 @@ import {forestAsset} from '../art/ArtAssets.js';
 import {drawBattleStump} from '../combat/BattlePresentation.js';
 import {registrationProp} from './RegistrationScenery.js';
 import { drawNpcRoom, drawNpcProp, drawNpcPortal, drawInteriorResident, drawHutExterior } from './NpcInteriorScenery.js?v=e333a-1';
-import { isBurrow, drawInteriorRoom, drawInteriorProp, drawInteriorPortal, drawMoss } from './InteriorScenery.js';
+import { isBurrow, drawInteriorRoom, drawInteriorProp, drawInteriorPortal, drawMoss } from './InteriorScenery.js?v=w12d';
 import { woodlandProp, drawResident, TIER_COLORS } from './WoodlandScenery.js';
 import { drawForestGround, boundaryPlants, tree, bush, shadow, occlusionAlpha } from './ForestPresentation.js';
 import { TILE } from './maps.js';
@@ -39,10 +42,11 @@ export function createPlaceholderBirds(scene){
 }
 function label(scene,x,y,text,size,color,depth,origin=.5){const visible=new URLSearchParams(globalThis.location?.search??'').has('labels');return scene.add.text(x,y,text,{fontFamily:'Arial, sans-serif',fontSize:`${size}px`,fontStyle:'bold',color,align:'center',lineSpacing:5}).setOrigin(.5,origin).setDepth(depth).setVisible(visible);}
 export class GreyboxRenderer {
- constructor(scene,def,geometry){scene.renderLayers=new RenderLayers();this.scene=scene;this.def=def;scene.chapterTerrain=drawChapterTerrain(scene);this.geometry=geometry;this.theme=THEMES[def.kind];this.occluders=scene.illustratedMap?.occluders??[];this.layoutSources=layoutSources(scene.mossLayout);captureLayer(scene,'Terrain / room shell',()=>this.drawGround());captureLayer(scene,'Legacy / fallback vegetation',()=>this.drawWalls());captureLayer(scene,'Authored props / furniture',()=>this.drawProps());this.occluders.push(...drawMossLayout(scene,scene.mossLayout));captureLayer(scene,'Portal structures',()=>this.drawPortals());this.plateGraphics=scene.add.graphics().setDepth(-800);this.gateGraphics=scene.add.graphics();scene.renderLayers.track('Puzzle state',this.plateGraphics);scene.renderLayers.track('Puzzle state',this.gateGraphics);}
+ constructor(scene,def,geometry){scene.renderLayers=new RenderLayers();this.scene=scene;this.def=def;scene.chapterTerrain=!usesBasementArt(def)&&drawChapterTerrain(scene);this.geometry=geometry;this.theme=THEMES[def.kind];this.occluders=scene.illustratedMap?.occluders??[];this.layoutSources=layoutSources(scene.mossLayout);captureLayer(scene,'Terrain / room shell',()=>this.drawGround());captureLayer(scene,'Legacy / fallback vegetation',()=>this.drawWalls());captureLayer(scene,'Authored props / furniture',()=>this.drawProps());this.occluders.push(...drawMossLayout(scene,scene.mossLayout));captureLayer(scene,'Portal structures',()=>this.drawPortals());this.plateGraphics=scene.add.graphics().setDepth(-800);this.gateGraphics=scene.add.graphics();scene.renderLayers.track('Puzzle state',this.plateGraphics);scene.renderLayers.track('Puzzle state',this.gateGraphics);}
  drawGround(){
+  if(usesBasementArt(this.def)){drawBasementArt(this.scene,this.geometry);return;}
   if(this.def.id==='nib-shop'||this.def.id==='hazel-treehouse')return;
-  const {scene,geometry,theme,def}=this;if(def.illustratedInterior){drawNpcRoom(scene,def,geometry);return;}if(isBurrow(def)){this.occluders.push(...drawInteriorRoom(scene,def,geometry));return;}if(scene.chapterTerrain)return;const g=scene.add.graphics().setDepth(-10000);g.fillStyle(theme.wall);g.fillRect(0,0,geometry.width,geometry.height);
+  const {scene,geometry,theme,def}=this;if(def.mossGroundArt||usesAtticArt(def))return;if(def.mossCandidate){const art=scene.add.image(0,0,def.mossCandidate).setOrigin(0).setDisplaySize(1280,1040).setDepth(-9900);scene.renderLayers.track('Moss W1.2D / unregistered candidate',art);return;}if(def.illustratedInterior){drawNpcRoom(scene,def,geometry);return;}if(isBurrow(def)){this.occluders.push(...drawInteriorRoom(scene,def,geometry));return;}if(scene.chapterTerrain)return;const g=scene.add.graphics().setDepth(-10000);g.fillStyle(theme.wall);g.fillRect(0,0,geometry.width,geometry.height);
   if(def.kind==='forest'){g.destroy();drawForestGround(scene,def,geometry);}
   else for(const cell of geometry.cells){const [x,y]=cell.split(',').map(Number);g.fillStyle(theme.floor);g.fillRect(x*TILE,y*TILE,TILE,TILE);}
   for(const mark of def.landmarks){label(scene,mark.x,mark.y,mark.title,15,theme.ink,-1000).setAlpha(.8);if(mark.subtitle)label(scene,mark.x,mark.y+22,mark.subtitle,10,theme.ink,-1000).setAlpha(.6);}
@@ -63,11 +67,14 @@ export class GreyboxRenderer {
   }
  }
  drawProps(){
-  const {scene,def}=this;
+  if(usesBasementArt(this.def))return;
+  const {scene,def}=this;if(def.mossGroundArt||usesAtticArt(def))return;
   if(def.id==='nib-shop'||def.id==='hazel-treehouse')return;
   if(scene.illustratedMap||def.battle)return;
   this.campArtViews=new Map();
   for(const p of def.props){
+   if(usesAtticArt(def)&&p.id==='attic-mechanism')continue;
+   if(def.mossArtPreview&&(['attic-mechanism','moss-preview-stabilizer'].includes(p.id)||(def.mossCandidate&&p.id!=='moss-preview-weight-table')))continue;
    if(p.kind==='camp-art'){
     const key=p.art==='camp-crates'?'moss-room-ink':p.art,frame=p.art==='camp-crates'?'boxes':undefined;
     const anchor=p.y+p.h/2;
@@ -142,6 +149,9 @@ export class GreyboxRenderer {
   }
  }
  drawPortals(){
+  if(usesBasementArt(this.def))return;
+  if(this.def.mossGroundArt)return;
+  if(usesAtticArt(this.def)){for(const p of this.def.portals)this.occluders.push(...drawAtticLift(this.scene,p));return;}
   if(this.def.id==='nib-shop'||this.def.id==='hazel-treehouse')return;
   if(this.def.tutorial)return;
   if(this.def.illustratedInterior){for(const p of this.def.portals)this.occluders.push(...drawNpcPortal(this.scene,p));return;}
@@ -208,7 +218,14 @@ export class GreyboxRenderer {
      if(world.state.quests.get('a_merchants_favor').status==='not_discovered'){const taught=world.state.area('nib-shop').shop?.tutorial==='completed';g.setDepth(o.y+200);g.fillStyle(taught?0xffcf58:0xe8dfce);g.fillCircle(o.x,o.y-125,11);g.lineStyle(2,0x614524);g.strokeCircle(o.x,o.y-125,11);g.fillStyle(0x614524);if(taught){g.fillRect(o.x-1.5,o.y-132,3,9);g.fillCircle(o.x,o.y-119,1.7);}else for(const dx of [-5,0,5])g.fillCircle(o.x+dx,o.y-125,1.5);}
      continue;
     }
-    if(o.type==='quest-coin'){g.fillStyle(0xffdc68);g.fillCircle(o.x,o.y-8,13);g.lineStyle(3,0xa3692d);g.strokeCircle(o.x,o.y-8,11);g.fillStyle(0x698044);for(const [dx,dy] of [[-3,-3],[3,-3],[-3,3],[3,3]])g.fillCircle(o.x+dx,o.y-8+dy,3);continue;}
+    if(o.type==='quest-coin'){
+     if(!view.art){
+      view.art=this.scene.add.image(o.x,o.y-8,'nib-quest-coin');
+      view.art.setScale(30/Math.max(view.art.width,view.art.height)).setDepth(o.y+o.h/2);
+      this.scene.renderLayers.track('Nib quest coins',view.art);
+     }
+     continue;
+    }
     const resident=this.def.id==='woodland'&&westernResidents[o.id];
    if(resident){
     if(!view.art){
@@ -224,7 +241,12 @@ export class GreyboxRenderer {
    else if(this.def.illustratedInterior&&o.type==='npc'){drawInteriorResident(g,o);}
    else if(o.id==='moss-workshop-npc'){drawMoss(g,o);}
    else if(o.type==='npc'&&o.tier){if(['mole','squirrel','otter'].includes(o.species))drawInteriorResident(g,o);else drawResident(g,o);view.label?.setPosition(o.x,o.y-72).setColor('#'+(TIER_COLORS[o.tier]??0xffffff).toString(16));}
-   else if(o.type==='pickup'&&['rusty_wrench','spare_rope','wooden_peg'].includes(o.item)){g.setDepth(o.y+12);g.lineStyle(5,o.item==='rusty_wrench'?0xb2b6a5:0xc9a76e);if(o.item==='rusty_wrench'){g.lineBetween(o.x-12,o.y+6,o.x+12,o.y-18);g.strokeCircle(o.x+12,o.y-18,8);}else if(o.item==='spare_rope'){for(let n=0;n<4;n++)g.strokeEllipse(o.x,o.y-5,30-n*5,22-n*3);g.lineBetween(o.x+12,o.y,o.x+23,o.y+8);}else{g.lineBetween(o.x-12,o.y+3,o.x+12,o.y-14);g.lineStyle(2,0x71573f);g.lineBetween(o.x-10,o.y,o.x+10,o.y-16);}}
+   else if(o.type==='pickup'&&isElevatorRepairPart(o.item)){
+    if(!view.art){
+     view.art=drawElevatorRepairPart(this.scene,o.item,o);
+     this.scene.renderLayers.track('WorldObjects / repair parts',view.art);
+    }
+   }
    else if(o.type==='pickup'){g.setDepth(-700);g.fillStyle(0xf1d997);g.fillPoints([{x:o.x,y:o.y-12},{x:o.x+12,y:o.y},{x:o.x,y:o.y+12},{x:o.x-12,y:o.y}],true);g.lineStyle(1,0x333c3b);g.strokeRect(o.x-7,o.y-7,14,14);view.label?.setPosition(o.x,o.y+27).setDepth(-699);}
    else if(o.type==='lever'){g.fillStyle(world.status(o.id).on?0xaac498:0x7b8486);g.fillRect(x,y-12,o.w,o.h);g.lineStyle(4,0xe4ddbc);g.lineBetween(o.x,o.y-7,o.x+(world.status(o.id).on?12:-12),o.y-31);}
    else if(o.type==='door'){const open=world.doorOpen(o);g.fillStyle(open?0xb6c6b1:0x8f7f69,open ? .2 : 1);g.fillRect(x,y-15,o.w,open?4:o.h+15);g.lineStyle(2,open?0xc9dfba:0xd4ba85);g.strokeRect(x,y-15,o.w,o.h+15);view.label?.setPosition(o.x,o.y-49);}

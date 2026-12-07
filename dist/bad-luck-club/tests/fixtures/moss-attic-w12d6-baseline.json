@@ -1,0 +1,265 @@
+{
+  "source": "b209e83d87f2eef684d9db6b0cf163013e3497d8 (MossBurrow and geometry unchanged)",
+  "runtime": {
+    "attic": {
+      "chapter": "01",
+      "kind": "interior",
+      "review": true,
+      "cols": 16,
+      "rows": 13,
+      "rooms": [
+        [
+          2,
+          2,
+          12,
+          9
+        ]
+      ],
+      "paths": [],
+      "crates": [],
+      "foliage": [],
+      "objects": [],
+      "landmarks": [
+        {
+          "x": 620,
+          "y": 720,
+          "title": "ATTIC · MAPS & MACHINERY"
+        }
+      ],
+      "id": "moss-attic",
+      "name": "Moss’s Burrow · Attic",
+      "objective": "Explore maps and machinery. Both birds use the lift to return; final repair puzzle is pending.",
+      "entries": {
+        "lift": [
+          {
+            "x": 895,
+            "y": 470
+          },
+          {
+            "x": 985,
+            "y": 470
+          }
+        ]
+      },
+      "portals": [
+        {
+          "id": "lift-down",
+          "x": 940,
+          "y": 340,
+          "w": 210,
+          "h": 100,
+          "target": "moss-ground",
+          "entry": "attic",
+          "label": "LIFT TO GROUND FLOOR",
+          "interactive": true
+        }
+      ],
+      "props": [
+        {
+          "id": "old-maps",
+          "kind": "desk",
+          "x": 350,
+          "y": 320,
+          "w": 160,
+          "h": 75,
+          "label": "OLD MAPS",
+          "message": "Faded forest routes and loose papers. Placeholder records."
+        },
+        {
+          "id": "attic-crates",
+          "kind": "crate",
+          "x": 260,
+          "y": 650,
+          "w": 110,
+          "h": 100,
+          "label": "STACKED CRATES",
+          "message": "Abandoned equipment in dusty crates."
+        },
+        {
+          "id": "attic-equipment",
+          "kind": "shelf",
+          "x": 460,
+          "y": 650,
+          "w": 90,
+          "h": 80,
+          "label": "OLD EQUIPMENT",
+          "message": "Bent shafts and empty tool cases."
+        },
+        {
+          "id": "attic-mechanism",
+          "kind": "gear",
+          "x": 700,
+          "y": 300,
+          "w": 120,
+          "h": 90,
+          "label": "BASEMENT CONTROL · PENDING",
+          "message": "A mechanical linkage runs down toward the basement hatch. The final repair puzzle is not implemented."
+        }
+      ]
+    },
+    "solids": [
+      {
+        "x": 640,
+        "y": 40,
+        "w": 1280,
+        "h": 80
+      },
+      {
+        "x": 640,
+        "y": 120,
+        "w": 1280,
+        "h": 80
+      },
+      {
+        "x": 80,
+        "y": 200,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 1200,
+        "y": 200,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 80,
+        "y": 280,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 1200,
+        "y": 280,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 80,
+        "y": 360,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 1200,
+        "y": 360,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 80,
+        "y": 440,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 1200,
+        "y": 440,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 80,
+        "y": 520,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 1200,
+        "y": 520,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 80,
+        "y": 600,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 1200,
+        "y": 600,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 80,
+        "y": 680,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 1200,
+        "y": 680,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 80,
+        "y": 760,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 1200,
+        "y": 760,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 80,
+        "y": 840,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 1200,
+        "y": 840,
+        "w": 160,
+        "h": 80
+      },
+      {
+        "x": 640,
+        "y": 920,
+        "w": 1280,
+        "h": 80
+      },
+      {
+        "x": 640,
+        "y": 1000,
+        "w": 1280,
+        "h": 80
+      },
+      {
+        "id": "old-maps",
+        "x": 350,
+        "y": 320,
+        "w": 160,
+        "h": 75
+      },
+      {
+        "id": "attic-crates",
+        "x": 260,
+        "y": 650,
+        "w": 110,
+        "h": 100
+      },
+      {
+        "id": "attic-equipment",
+        "x": 460,
+        "y": 650,
+        "w": 90,
+        "h": 80
+      },
+      {
+        "id": "attic-mechanism",
+        "x": 700,
+        "y": 300,
+        "w": 120,
+        "h": 90
+      }
+    ],
+    "width": 1280,
+    "height": 1040
+  }
+}

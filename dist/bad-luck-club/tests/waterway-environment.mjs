@@ -23,7 +23,7 @@ for(const m of WATERWAY_MECHANISMS)for(const p of m.approaches){
  assert(canOccupy({...p,...PLAYER_SIZE},solids),m.id+' approach blocked');
  assert(Math.hypot(p.x-m.x,p.y-m.y)<=m.radius);
  const point={x:Math.max(m.x-m.w/2,Math.min(p.x,m.x+m.w/2)),y:Math.max(m.y-m.h/2,Math.min(p.y,m.y+m.h/2))};
- assert(!solids.some(s=>s.id!==m.id&&segmentIntersectsBox(p,point,s)),m.id+' sightline obstructed');
+ assert(!solids.some(s=>!s.id?.startsWith(m.id+'-')&&s.id!==m.id&&segmentIntersectsBox(p,point,s)),m.id+' sightline obstructed');
 }
 for(const p of WATERWAY_PREVIEW_START)assert(canOccupy({...p,...PLAYER_SIZE},solids));
 const puddle=d.objects.find(o=>o.id==='puddle'),puddleApproach={x:3960,y:3780};
@@ -47,14 +47,14 @@ function moveOne(i,goal){
  const path=[];for(let k=target;parents.get(k)!==null;k=parents.get(k))path.unshift(k.split(',').map(Number));
  for(const [x,y] of path){moveBody(body,x-body.x,y-body.y,obstacles,other,TETHER);assert.equal(body.x,x);assert.equal(body.y,y);stats.steps++;stats.maxDX=Math.max(stats.maxDX,Math.abs(body.x-other.x));stats.maxDY=Math.max(stats.maxDY,Math.abs(body.y-other.y));}
 }
-moveOne(0,[4100,3760]);moveOne(1,[4260,3540]); // simultaneous intake and diversion
+moveOne(0,[4100,3760]);moveOne(1,[4260,3520]); // simultaneous intake and diversion
 moveOne(0,[3960,3780]); // Puddle
 moveOne(1,[4460,3560]);moveOne(0,[4340,3560]); // bridge
 moveOne(1,[4760,3520]);moveOne(0,[4520,3560]); // basin / raincloud approach; lead bird clears narrow path
 moveOne(0,[4640,3540]); // both gate stations
 for(const [a,b] of [
- [[4780,3500],[4820,3460]],
- [[4880,3380],[5000,3300]],
+ [[4800,3520],[4820,3460]],
+ [[4920,3380],[5000,3300]],
  [[5060,3240],[5020,3260]],
  [[5140,3060],[5120,3100]],
  [[5160,2900],[5140,2940]],

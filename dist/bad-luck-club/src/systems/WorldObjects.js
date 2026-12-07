@@ -1,5 +1,8 @@
 import {encounterState} from '../combat/MushroomEncounter.js';
 import {drizzleInvited} from './DrizzleEncounter.js';
+import {registerWaterwayInvestigation} from './WaterwayInvestigation.js';
+import {registerBasinStations} from './WaterwayBasinCooperation.js?v=e53-1';
+import {registerGateStations} from './WaterwayGateCooperation.js?v=e53-1';
 import { MUSHROOM_GATE_REASON, abilityFeedback } from './Onboarding.js';
 import { InteractionSystem } from './InteractionSystem.js';
 import { pushCrate, overlaps } from './physics.js';
@@ -10,7 +13,7 @@ import {mailAvailable,mailFlags} from './HazelMail.js';
 import {routeAvailable} from './HazelRoute.js';
 import {campObjectIds,CAMP_MARKER,CAMP_MARKER_BASE,markerStage,finalBoxAvailable} from './CampInvestigation.js';
 export class WorldObjects {
- constructor(def,state,geometry,crates){this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
+ constructor(def,state,geometry,crates,{waterwayInvestigation=true}={}){this.waterwayInvestigation=waterwayInvestigation;this.def=def;this.state=state;this.geometry=geometry;this.crates=crates;this.registry=new InteractionSystem();this.peckReady=[0,0];this.register();}
  status(id){return this.state.object(this.def.id,id);}
  get chestData(){return this.def.id==='drizzle-hut'?this.state.areas?.['drizzle-hut']?.objects?.['drizzle-chest']:undefined;}
  get chestOpen(){return this.chestData?.open===true;}
@@ -47,10 +50,14 @@ export class WorldObjects {
    if(p.id==='hazel-mail'||p.id==='hazel-board'){add(p,{interact:()=>p.id==='hazel-board'&&(routeAvailable(this.state)||mailFlags(this.state).routeCompleted)?{success:true,hazelRoute:1}:mailAvailable(this.state)?{success:true,hazelMail:p.id==='hazel-mail'?0:1}:{success:true,feedback:mailFlags(this.state).mailCompleted?'All three letters are sorted.':'Speak to Hazel first.'}},{prompt:'Inspect',exclusive:true});continue;}
    if(p.id==='hazel-desk'){add(p,{interact:()=>routeAvailable(this.state)||mailFlags(this.state).routeCompleted?{success:true,hazelRoute:0}:{success:true,feedback:'The old letter contains a sequence of unusual route markings.'}},{prompt:'Inspect',available:()=>Boolean(mailFlags(this.state).mailCompleted),exclusive:true});continue;}
    const message=p.message??(p.kind==='building'?'This building has no public entrance. The Exchange Branch and Old Archives welcome visitors.':null);
-   if(p.dialogue)add(p,{interact:()=>({success:true,dialogue:dialogueFor(p.dialogue,this.state)})},{prompt:p.kind==='manager'?'Talk to Manager':'Read records'});
+   if(p.dialogue)add(p,{interact:()=>{
+    const dialogue=dialogueFor(p.dialogue,this.state);
+    return dialogue?{success:true,dialogue}:{success:true,feedback:`${p.label}: ${message}`};
+   }},{prompt:p.kind==='document'?`Inspect ${p.label}`:p.kind==='manager'?'Talk to Manager':'Read records'});
    else if(message)add(p,{interact:()=>({success:true,feedback:p.doorPortal?'Enter building: bring BOTH birds to the marked doorway.':`${p.label??'Object'}: ${message}${this.def.review&&['building','burrow','treehouse','shelter','workshop'].includes(p.kind)?' Entry unavailable: interiors are pending.':''}`})},{prompt:p.doorPortal?'Enter · both birds':p.id?.endsWith('-door')?'Branch entrance · pending':p.id?.includes('gate')?'Inspect gate · cooperate':this.def.review&&['building','burrow','treehouse','shelter'].includes(p.kind)?'Inspect building · entry pending':'Inspect'});
   }
   if(this.def.id==='woodland'){
+   if(this.waterwayInvestigation){registerWaterwayInvestigation(this.registry,this.state);registerBasinStations(this.registry,this.state);registerGateStations(this.registry,this.state);}
    const log=this.def.props.find(p=>p.id==='camp-fallen-log');
    for(const [station,point] of (log?.stations??[]).entries()){const target={id:`camp-log-station-${station}`,x:point.x,y:point.y,w:44,h:38,range:75,priority:20,source:{id:`camp-log-station-${station}`},prompt:'Help move log',available:()=>Boolean(this.campCoop?.enabled()),actions:{interact:player=>this.campCoop?.confirm(player,station)??{success:false}}};this.registry.register(target);}
   }

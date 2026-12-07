@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/bad-luck-reminder.mjs tests/drizzle-art.mjs tests/drizzle-dev-shortcut.mjs tests/drizzle-hut-art.mjs tests/drizzle-interior-art.mjs tests/drizzle-quest.mjs tests/hazel-watermark.mjs tests/wayfinder-art.mjs tests/drizzle-chest-interaction.mjs tests/waterway-layout.mjs tests/waterway-environment.mjs",
+    "test": "node --test tests/audio-foundation.mjs tests/bad-luck-reminder.mjs tests/book-inventory.mjs tests/dialogue-presentation.mjs tests/drizzle-art.mjs tests/drizzle-chest-interaction.mjs tests/drizzle-completion.mjs tests/drizzle-dev-shortcut.mjs tests/drizzle-hut-art.mjs tests/drizzle-interior-art.mjs tests/drizzle-quest.mjs tests/eastern-woods-e2e.mjs tests/fate-abilities.mjs tests/fate-card-art.mjs tests/hazel-watermark.mjs tests/hold-skip.mjs tests/moss-attic-final.mjs tests/moss-attic-gameplay.mjs tests/moss-attic-narrative.mjs tests/moss-attic-polish.mjs tests/moss-attic-r2.mjs tests/moss-attic-w12d6.mjs tests/moss-ground-w12d3.mjs tests/moss-w12d.mjs tests/peck-input.mjs tests/player-health.mjs tests/player-luck.mjs tests/unified-quests.mjs tests/waterway-basin.mjs tests/waterway-environment.mjs tests/waterway-gate.mjs tests/waterway-investigation.mjs tests/waterway-layout.mjs tests/waterway-raincloud.mjs tests/wayfinder-art.mjs",
     "start": "node tools/serve.mjs",
     "dev": "node tools/serve.mjs --dev"
   },

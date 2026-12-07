@@ -1,5 +1,6 @@
 export const MOSS_PARTS=['rusty_wrench','spare_rope','wooden_peg'];
-export const REPAIR_STATIONS=[{x:830,y:445},{x:1050,y:445}];
+import {REPAIR_GROUND_STATIONS} from '../world/MossGroundArt.js';
+export const REPAIR_STATIONS=REPAIR_GROUND_STATIONS;
 export function mossState(state){
  if(!state.moss){const old=state.area('moss-ground').introduction??{};state.moss={location:'yard',firstEncounterSeen:!!(old.helpAvailable||old.bumpSeen),accidentSeen:!!old.accidentSeen,helpAccepted:!!old.helpAvailable,helpAvailable:!!old.helpAvailable,bumpSeen:!!old.bumpSeen,repairQuest:old.helpAvailable?'ACTIVE':'AVAILABLE',installed:{},repaired:false,hold:0};}
  state.moss.installed??={};return state.moss;

@@ -192,7 +192,8 @@ export class TravelJournal {
   const item=entries.find(entry=>entry.id===this.selectedItem);
   if(!item)return;
   element(right,'h3',item.name);
-  if(item.id==='wayfinders_compass')art(right,'/bad-luck-club/assets/wayfinders_compass.png',item.name).className='wayfinder-compass-icon';
+  const icon={wayfinders_compass:'/bad-luck-club/assets/wayfinders_compass.png',waterkeepers_charm:'/bad-luck-club/assets/waterkeepers_charm.webp'}[item.id];
+  if(icon)art(right,icon,item.name).className='wayfinder-compass-icon';
   element(right,'p',item.description);
   if(item.id===CAMP_JOURNAL){
    element(right,'p',journalPages[this.documentPage].text,'journal-document');

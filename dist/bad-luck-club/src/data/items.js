@@ -1,4 +1,5 @@
 export const ITEMS={
+ waterkeepers_charm:{name:"Waterkeeper's Charm",protected:true,unique:true,description:'A small charm from Drizzle, honoring those who helped restore the balance of the Eastern Woods.'},
  drizzle_dry_supplies:{name:'Dry Supplies',protected:true,description:'A small packet of dry provisions set aside in Drizzle’s storage chest for passing travellers. A keepsake with no combat effect for now.'},
  recovered_expedition_journal:{name:'Recovered Expedition Journal',protected:true,description:'Records left by two unknown travelers. Read the journal in your Travel Journal or revisit Forgotten Camp.'},
  wayfinders_compass:{name:"Wayfinder's Compass",protected:true,description:'An old compass that responds to forgotten trail markings rather than magnetic north.'},

@@ -6,7 +6,7 @@ import {connectTutorial} from './RegistrationClearing.js';
 import {prepareMushroomForest} from '../combat/MushroomEncounter.js';
 import {approvedDoors, clearing, onOverview, woodlandAnchor, woodlandTrails} from './ApprovedWoodlandLayout.js';
 import {WATERWAY_LAYOUT_ENTRY,WATERWAY_LAYOUT_START} from './WaterwayLayoutPreview.js';
-import {WATERWAY_PREVIEW_ENTRIES,WATERWAY_PREVIEW_START,WATERWAY_PUDDLE} from './WaterwayEnvironment.js?v=e442-1';
+import {WATERWAY_PREVIEW_ENTRIES,WATERWAY_PREVIEW_START,WATERWAY_PUDDLE} from './WaterwayEnvironment.js?v=e442d-1';
 
 const retiredProps = new Set(['pond-hut', 'rest-shelter', 'tuck-post-west', 'tuck-post-east']);
 const entryByDoor = {

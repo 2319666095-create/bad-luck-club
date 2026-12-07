@@ -15,6 +15,7 @@ const extensions = new Map(Object.entries({
   '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8',
 }));
 const folders = new Set(['assets', 'fonts', 'levels', 'preview', 'src', 'title']);
+const rootArt = /^(?:moss_[a-z0-9_]+\.png|(?:attic_approved_style|attic_topdown_layout_alternate|basement_approved_style)\.webp)$/;
 const entryFiles = new Set(['index.html', 'gameplay.html', 'phaser-wrapper.js', 'phaser.esm.min.js', 'phase2f-review.md']);
 const flag = process.argv.includes('--dev') ? '?dev=1' : '';
 const portArg = process.argv.find(arg => arg.startsWith('--port='));
@@ -45,7 +46,7 @@ const server = createServer(async (request, response) => {
   const name = pathname.slice(prefix.length) || 'index.html';
   const parts = name.split('/');
   if (parts.some(part => !part || part.startsWith('.') || part.includes('\\'))) return reply(404);
-  if (parts.length === 1 ? !entryFiles.has(name) : !folders.has(parts[0])) return reply(404);
+  if (parts.length === 1 ? !entryFiles.has(name) && !rootArt.test(name) : !folders.has(parts[0])) return reply(404);
   const file = resolve(root, name);
   if (!file.startsWith(root + sep)) return reply(404);
   try {

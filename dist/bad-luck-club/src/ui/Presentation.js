@@ -1,3 +1,5 @@
+import {basementDocumentPortraits} from '../world/BasementArt.js';
+
 // Presentation only: never writes gameplay or saved state.
 export const UI_THEME = Object.freeze({ink:'#302d29',cream:'#f2ead7',forest:'#536b50',olive:'#92945a',rust:'#a85639',mist:'#6a808b',dialogueFont:'Patrick Hand',displayFont:'Kalam',promptSize:19,mapInterval:120});
 const A2='./src/ui/a2/';
@@ -21,6 +23,7 @@ export function statusValues(player,battleBird){return {hp:Math.max(0,Math.min(5
 export function promptLabel(target){
  if(target?.source?.id==='drizzle-exit')return 'Exit';
  const text=target?.prompt??'';
+ if(['Investigate the old waterway.','Operate the water intake.','Operate the diversion control.','Operate the water gate.'].includes(text))return text;
  if(text==='Read Expedition Journal'||text==='Open Chest'||text==='Close Chest'||text==='Collect Supplies')return text;
  if(/open record box/i.test(text))return 'Open Record Box';
  if(text==='Clear Moss'||text==='Examine Base')return text;
@@ -38,7 +41,9 @@ export function renderPortrait(element,speaker){
  if(element.portraitSpeaker===speaker)return;
  element.portraitSpeaker=speaker;
  element.replaceChildren();
- const art=PORTRAITS[speaker];
+ const documentPortrait=Object.hasOwn(basementDocumentPortraits,speaker)?basementDocumentPortraits[speaker]:null;
+ const art=documentPortrait?{url:documentPortrait}:PORTRAITS[speaker];
+ element.classList.toggle('document-portrait',Boolean(documentPortrait));
  element.hidden=!art;
  element.classList.toggle('atlas-crop',Boolean(art?.crop));
  element.style.backgroundImage='';

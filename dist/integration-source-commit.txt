@@ -1,1 +1,6 @@
-61956aa5e358ced95314b071ca24cd95ad36fae7
+INT.09A integration sources
+Integration (deployed INT.08): 511ac51b1bef732ec80c23ee01910ea818791459
+GitHub integration/demo-production: c09f136e101eb558498e476d357f4ea973d5a8a8
+Abigail development/moss-w12d: d5491f7e91487f5797490eecddb4c472c85b4f74
+Eastern Woods milestone (ancestor): ca846af030551a6296c959007547699b8ae50786
+Abigail gameplay patch base: fbdc10e58344a4ea751578a2f19b31b1f76d2c90
