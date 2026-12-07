@@ -1,3 +1,5 @@
+import {basementDocumentPortraits} from '../world/BasementArt.js';
+
 // Presentation only: never writes gameplay or saved state.
 export const UI_THEME = Object.freeze({ink:'#302d29',cream:'#f2ead7',forest:'#536b50',olive:'#92945a',rust:'#a85639',mist:'#6a808b',dialogueFont:'Patrick Hand',displayFont:'Kalam',promptSize:19,mapInterval:120});
 // Reference-conditioned provisional illustrated atlas. Original approved design sheets remain canonical.
@@ -26,11 +28,28 @@ export function promptLabel(target){
  return 'Inspect';
 }
 export function renderPortrait(element,speaker){
- const art=speaker==='Recovered Expedition Journal'?{url:'/bad-luck-club/assets/props/camp/expedition_journal.png'}:PORTRAITS[speaker];element.setAttribute('data-character',speaker??'');
- element.setAttribute('aria-label',art?`${speaker} illustrated portrait (provisional)`:`${speaker??'Character'} — approved portrait pending`);
- if(element.portraitSpeaker===speaker)return;element.portraitSpeaker=speaker;element.replaceChildren();element.textContent=art?'':speaker?.slice(0,1)??'';
- element.classList.toggle('has-art',Boolean(art));
- if(art&&!art.crop){element.style.backgroundImage='';element.style.backgroundSize='';element.style.backgroundPosition='';const img=document.createElement('img');img.src=art.url;img.alt=speaker;img.draggable=false;if(speaker==='Recovered Expedition Journal'){img.style.width='100%';img.style.height='100%';img.style.objectFit='contain';}element.append(img);return;}
+ const documentPortrait=Object.hasOwn(basementDocumentPortraits,speaker)?basementDocumentPortraits[speaker]:null;
+ const art=documentPortrait?{url:documentPortrait}:speaker==='Recovered Expedition Journal'?{url:'/bad-luck-club/assets/props/camp/expedition_journal.png'}:PORTRAITS[speaker];element.setAttribute('data-character',speaker??'');
+ element.setAttribute('aria-label',documentPortrait?speaker:art?`${speaker} illustrated portrait (provisional)`:`${speaker??'Character'} — approved portrait pending`);
+ if(element.portraitSpeaker===speaker)return;element.portraitSpeaker=speaker;element.replaceChildren();element.textContent=art&&!documentPortrait?'':speaker?.slice(0,1)??'';
+ element.classList.toggle('document-portrait',Boolean(documentPortrait));
+ element.classList.toggle('has-art',Boolean(art&&!documentPortrait));
+ if(art&&!art.crop){
+  element.style.backgroundImage='';element.style.backgroundSize='';element.style.backgroundPosition='';
+  const img=document.createElement('img');img.alt=speaker;img.draggable=false;
+  if(documentPortrait){
+   img.hidden=true;
+   img.addEventListener('load',()=>{
+    if(img.parentNode!==element)return;
+    img.hidden=false;
+    element.replaceChildren(img);
+    element.classList.add('has-art');
+   },{once:true});
+   img.addEventListener('error',()=>img.remove(),{once:true});
+  }
+  if(speaker==='Recovered Expedition Journal'){img.style.width='100%';img.style.height='100%';img.style.objectFit='contain';}
+  element.append(img);img.src=art.url;return;
+ }
  if(element.style){if(art){const [x,y,size]=art.crop;element.style.backgroundImage=`url("${art.url}")`;element.style.backgroundSize=`${1536/size*100}% ${1024/size*100}%`;element.style.backgroundPosition=`${x/(1536-size)*100}% ${y/(1024-size)*100}%`;}else{element.style.backgroundImage='';element.style.backgroundSize='';element.style.backgroundPosition='';}}
 
 }

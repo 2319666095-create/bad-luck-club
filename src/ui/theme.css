@@ -20,6 +20,8 @@ body:has(#menu.dialogue-mode:not(.hidden)) #toast,body:has(#menu.dialogue-mode:n
 /* Shared reference-conditioned atlas: the same Moss design is used in world and dialogue. */
 .hud-portrait.has-art{width:52px;height:52px;flex-shrink:0;border:0;border-radius:0;background-color:transparent;background-repeat:no-repeat}
 #dialogue-view.important-dialogue .dialogue-portrait.has-art{height:var(--portrait-width);bottom:auto;top:22px;background-color:transparent;background-repeat:no-repeat;border:0;border-radius:0}
+#dialogue-view.important-dialogue .dialogue-portrait.document-portrait.has-art{max-height:calc(100% - 44px)}
+#dialogue-view .dialogue-portrait.document-portrait img:not([hidden]){position:absolute;inset:0;min-height:0;max-height:100%;object-fit:contain}
 
 #startup-menu{position:fixed;inset:0;z-index:100;background:#263b30;display:grid;place-items:center;padding:20px;overflow:auto}#startup-menu .menu-card{max-height:90vh;overflow:auto}#startup-menu button:disabled{opacity:.4;cursor:default}
 

@@ -11,6 +11,10 @@ export const basementInvestigations = [
  {id:'basement-survival-rules', x:855, y:785, w:74, h:24, label:'Survival Rules', message:'You’ve already read the rules.'},
 ].map(prop => ({...prop, kind:'document', dialogue:prop.id, solid:false}));
 
+export const basementDocumentPortraits = Object.freeze(Object.fromEntries(
+ basementInvestigations.map(({id,label})=>[label,textures[id]])
+));
+
 export const basementFurniture = [
  {id:'basement-worktable', x:659, y:689, w:826, h:152},
  {id:'basement-stool', x:351, y:771, w:109, h:55},
