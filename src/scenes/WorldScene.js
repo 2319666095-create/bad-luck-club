@@ -78,13 +78,13 @@ export class WorldScene extends Phaser.Scene {
   const tutorial=gameState.area('registration').tutorial;
   if(def.id==='woodland'&&tutorial?.showChapterTitle){tutorial.showChapterTitle=false;tutorial.titleSeen=true;ui.say('CHAPTER 1 — THE CROOKED FOREST',6500);}
   if(def.developer&&!ui.onboarded){ui.onboarded=true;ui.openPanel('controls');}
-  if(this.isNormalBasementVisit()){
+  if(this.canPlayBasementStory()){
    const arrival=basementStory(gameState,'arrival',()=>this.saveSession());
    if(arrival)ui.startDialogue(arrival,0);
   }
  }
- isNormalBasementVisit(){
-  return this.def.id==='moss-basement'&&this.entry==='hatch'&&ui.sessionMode!=='developer'&&atticComplete(gameState);
+ canPlayBasementStory(){
+  return this.def.id==='moss-basement'&&this.entry==='hatch'&&(ui.sessionMode!=='developer'||ui.basementStoryTest)&&atticComplete(gameState);
  }
  enterDeveloperPreview(){
   if(this.def.id!=='woodland')return;
@@ -107,7 +107,7 @@ export class WorldScene extends Phaser.Scene {
  travel(portal){
   if(portal.id==='drizzle-entry'&&!drizzleInvited(gameState))return;
   if(this.transitioning)return;
-  if(portal.id==='basement-return'&&this.isNormalBasementVisit()){
+  if(portal.id==='basement-return'&&this.canPlayBasementStory()){
    const departure=basementStory(gameState,'departure',()=>this.travel(portal));
    if(departure){
     if(!ui.startDialogue(departure,0))this.transitions.locked=false;
