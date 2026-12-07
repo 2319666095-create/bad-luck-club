@@ -26,6 +26,7 @@ async function boot(){
 validateMaps();
 const startup=await chooseStartup(gameState,input);
 ui.sessionMode=startup.mode;
+ui.basementStoryTest=startup.basementStoryTest===true;
 const query=new URLSearchParams(window.location.search),developer=false;
 const legacy=false; // Startup selection owns entry; URL flags never override normal progress.
 const woodland=createWoodland();

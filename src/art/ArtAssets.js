@@ -1,3 +1,5 @@
+import {preloadElevatorRepairArt} from '../world/MossGroundArt.js';
+
 // Render-only atlas registration. Frames use source pixel coordinates, never physics bodies.
 export const CHARACTER_ATLAS='/bad-luck-club/assets/characters/canonical-atlas.png';
 export const ENVIRONMENT_ATLAS='/bad-luck-club/assets/environments/forest-atlas.png';
@@ -11,6 +13,8 @@ export const WORKSHOP_FRAMES={bench:[0,0,512,512],shelf:[512,0,512,512],chair:[1
 export const LANDMARK_FRAMES=Object.fromEntries(['treehouse','shop','workshop','shelter','gate','ruin'].map((n,i)=>[n,[(i%3)*512+4,Math.floor(i/3)*512+4,504,504]]));
 export const ROOM_FRAMES=Object.fromEntries(['bookcase','tea','scale','boxes','window','lamp'].map((n,i)=>[n,[(i%3)*512+4,Math.floor(i/3)*512+4,504,504]]));
 export function preloadArt(scene){
+ preloadElevatorRepairArt(scene);
+ if(scene.def?.objects?.some(o=>o.type==='quest-coin')&&!scene.textures.exists('nib-coin-source'))scene.load.image('nib-coin-source','/bad-luck-club/nib_antique_clover_coin.png');
  for(const state of ['wilted','watering','restored'])if(!scene.textures.exists(`flower-${state}`))scene.load.image(`flower-${state}`,`/bad-luck-club/assets/props/flowers/flower_${state}.png`);
  if(!scene.textures.exists('nib-full-source'))scene.load.image('nib-full-source','/bad-luck-club/assets/characters/Nib/Nib_FullBody.png');
  if(!scene.textures.exists('hazel-full-source'))scene.load.image('hazel-full-source','/bad-luck-club/assets/characters/Hazel/Hazel_FullBody.png');
@@ -26,6 +30,15 @@ export function preloadArt(scene){
  if(!scene.textures.exists('moss-patch'))scene.load.svg('moss-patch','/bad-luck-club/assets/environments/moss-patch.svg');
 }
 export function registerArt(scene){
+ if(scene.textures.exists('nib-coin-source')&&!scene.textures.exists('nib-coin-world')){
+  const source=scene.textures.get('nib-coin-source').getSourceImage();
+  // Prefilter for the small pickup sprite while retaining the full transparent canvas.
+  const texture=scene.textures.createCanvas('nib-coin-world',64,61);
+  const ctx=texture.getContext();
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,0,0,64,61);
+  texture.refresh();
+ }
  // Keep the approved PNG untouched, but prefilter one game-resolution texture.
  // Rendering the 1024px source directly at 88-112 world units minified fine ink
  // detail too aggressively. A single high-quality 512px reduction matches the

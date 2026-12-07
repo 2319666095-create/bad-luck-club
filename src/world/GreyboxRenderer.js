@@ -1,3 +1,4 @@
+import {drawElevatorRepairPart,isElevatorRepairPart} from './MossGroundArt.js';
 import {drawBasementArt,usesBasementArt} from './BasementArt.js';
 import {usesAtticArt,drawAtticLift} from './MossAtticArt.js';
 import {drawChapterTerrain} from './ChapterTerrain.js?v=w12d3-bg';
@@ -217,7 +218,16 @@ export class GreyboxRenderer {
      if(world.state.quests.get('a_merchants_favor').status==='not_discovered'){const taught=world.state.area('nib-shop').shop?.tutorial==='completed';g.setDepth(o.y+200);g.fillStyle(taught?0xffcf58:0xe8dfce);g.fillCircle(o.x,o.y-125,11);g.lineStyle(2,0x614524);g.strokeCircle(o.x,o.y-125,11);g.fillStyle(0x614524);if(taught){g.fillRect(o.x-1.5,o.y-132,3,9);g.fillCircle(o.x,o.y-119,1.7);}else for(const dx of [-5,0,5])g.fillCircle(o.x+dx,o.y-125,1.5);}
      continue;
     }
-    if(o.type==='quest-coin'){g.fillStyle(0xffdc68);g.fillCircle(o.x,o.y-8,13);g.lineStyle(3,0xa3692d);g.strokeCircle(o.x,o.y-8,11);g.fillStyle(0x698044);for(const [dx,dy] of [[-3,-3],[3,-3],[-3,3],[3,3]])g.fillCircle(o.x+dx,o.y-8+dy,3);continue;}
+    if(o.type==='quest-coin'){
+     if(!view.art){
+      // Center the painted coin in the original marker position, including its transparent padding.
+      const scale=34/1077;
+      view.art=this.scene.add.image(o.x,o.y-8,'nib-coin-world')
+       .setOrigin(635.5/1272,574.5/1206).setDisplaySize(1272*scale,1206*scale).setDepth(o.y+o.h/2);
+      this.scene.renderLayers.track('WorldObjects / interactables',view.art);
+     }
+     continue;
+    }
     const resident=this.def.id==='woodland'&&westernResidents[o.id];
    if(resident){
     if(!view.art){
@@ -233,7 +243,12 @@ export class GreyboxRenderer {
    else if(this.def.illustratedInterior&&o.type==='npc'){drawInteriorResident(g,o);}
    else if(o.id==='moss-workshop-npc'){drawMoss(g,o);}
    else if(o.type==='npc'&&o.tier){if(['mole','squirrel','otter'].includes(o.species))drawInteriorResident(g,o);else drawResident(g,o);view.label?.setPosition(o.x,o.y-72).setColor('#'+(TIER_COLORS[o.tier]??0xffffff).toString(16));}
-   else if(o.type==='pickup'&&['rusty_wrench','spare_rope','wooden_peg'].includes(o.item)){g.setDepth(o.y+12);g.lineStyle(5,o.item==='rusty_wrench'?0xb2b6a5:0xc9a76e);if(o.item==='rusty_wrench'){g.lineBetween(o.x-12,o.y+6,o.x+12,o.y-18);g.strokeCircle(o.x+12,o.y-18,8);}else if(o.item==='spare_rope'){for(let n=0;n<4;n++)g.strokeEllipse(o.x,o.y-5,30-n*5,22-n*3);g.lineBetween(o.x+12,o.y,o.x+23,o.y+8);}else{g.lineBetween(o.x-12,o.y+3,o.x+12,o.y-14);g.lineStyle(2,0x71573f);g.lineBetween(o.x-10,o.y,o.x+10,o.y-16);}}
+   else if(o.type==='pickup'&&isElevatorRepairPart(o.item)){
+    if(!view.art){
+     view.art=drawElevatorRepairPart(this.scene,o.item,o);
+     this.scene.renderLayers.track('WorldObjects / repair parts',view.art);
+    }
+   }
    else if(o.type==='pickup'){g.setDepth(-700);g.fillStyle(0xf1d997);g.fillPoints([{x:o.x,y:o.y-12},{x:o.x+12,y:o.y},{x:o.x,y:o.y+12},{x:o.x-12,y:o.y}],true);g.lineStyle(1,0x333c3b);g.strokeRect(o.x-7,o.y-7,14,14);view.label?.setPosition(o.x,o.y+27).setDepth(-699);}
    else if(o.type==='lever'){g.fillStyle(world.status(o.id).on?0xaac498:0x7b8486);g.fillRect(x,y-12,o.w,o.h);g.lineStyle(4,0xe4ddbc);g.lineBetween(o.x,o.y-7,o.x+(world.status(o.id).on?12:-12),o.y-31);}
    else if(o.type==='door'){const open=world.doorOpen(o);g.fillStyle(open?0xb6c6b1:0x8f7f69,open ? .2 : 1);g.fillRect(x,y-15,o.w,open?4:o.h+15);g.lineStyle(2,open?0xc9dfba:0xd4ba85);g.strokeRect(x,y-15,o.w,o.h+15);view.label?.setPosition(o.x,o.y-49);}

@@ -1,3 +1,23 @@
+# Moss's Burrow — COMPLETED
+
+The user confirmed Moss's Burrow complete on 2026-12-07 (Asia/Shanghai). The completed W1.2D–W1.2G.2 work is on `development/moss-w12d`. The repository-root runtime is authoritative. See the [current handoff](docs/handoff/START_HERE.md#moss-完成交接) for entry points and save behavior.
+
+| Area | Completed work |
+| --- | --- |
+| Elevator and Attic | Collect and install the three repair parts, hold the two repair stations together, hear Moss's repair dialogue, and take the lift to the Attic. Either the cooperative weight solution or the existing raincloud alternative completes the balance puzzle. After Moss's follow-up, return by lift and enter the unlocked ground-floor hatch together. |
+| Basement art and navigation | The approved complete PNG is displayed at its original aspect ratio. The painted worktable and furniture use aligned collision and foreground layers. Both birds arrive by the left ladder, which is also the paired return route. The walkable floor ends before the painted back wall. |
+| Narrative and optional investigations | The first arrival and departure have approved dialogue, with an alternate departure opening after all three documents are read. Trial Pass, Old Records, and Survival Rules can be read in any order or skipped. Their flags do not gate the exit, main progression, Boss access, or ending eligibility. Moss's identity remains unresolved. |
+| Save continuity | Existing v1 saves retain Moss, Attic, and document state. Invalid old Basement positions fall back to the ladder arrival. A document is marked read only after its dialogue finishes. Completed arrival and departure scenes persist per normal save. The dedicated story and full-route tests leave both save slots untouched. |
+| Final visual assets | Each Basement document portrait reuses its exact scene PNG. Moss, Pip, and Peb retain their character portraits. The approved gear, rope, and wooden peg images are used for pickups and installed parts with the existing item IDs. The installed rope rests on the lift floor clear of the post. |
+
+Integration checkpoints: `e95eb56` (unified root route), `79ee9bb` (Basement Secret dialogue), `94bcbec` / `52c2311` (isolated review entries), `422e7f6` (document portraits), `329bcc7` (approved repair art), `8b0a14a` (final rope placement). Targeted Chromium and state checks covered the route, optional reading and save reload, portrait switching, pickup and installation, and the final rope placement. These checks do not establish recovery of an individual browser's local save.
+
+GitHub Pages previously confirmed `bc9d6a3` for the Basement Secret narrative. The later test-entry and visual updates are recorded on the development branch. This documentation update does not deploy production or begin a new phase. Await the user's next instruction.
+
+## Historical development records
+
+The records below describe their own checkpoints and are preserved for reference. Their pending and deployment notes do not describe the completed Moss milestone.
+
 > Phase 2A spatial review: see PHASE_2A_REVIEW.md. Main forest and registration are implemented; Phase 2B and visual approval are pending. Earlier records below are historical.
 
 > Phase 1.5 refinement implemented; see PHASE_1_5_REVIEW.md. Visual review pending; Phase 2 remains on hold.

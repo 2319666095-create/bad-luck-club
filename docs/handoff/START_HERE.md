@@ -1,3 +1,18 @@
+# Moss 完成交接
+
+**状态：COMPLETED。** 用户于 2026-12-07（Asia/Shanghai）确认 Moss 任务完成。开发分支为 `development/moss-w12d`，正式玩法使用仓库根目录的 `index.html` → `/bad-luck-club/src/main.js`。验收和提交记录见 [DEVELOPMENT_STATUS.md](../../DEVELOPMENT_STATUS.md#mosss-burrow--completed)。
+
+- **正式流程**：拾取并安装齿轮、绳子、木楔，双鸟协作修升降机；听完 Moss 的维修对白，上阁楼用配重或雨云解开天秤；听完后续对白，返回一楼，从解锁的地窖盖一起下楼。
+- **地下室**：使用获批完整背景和碰撞、遮挡配置。左侧梯脚是双鸟进出的位置。首次到达和离开有 Moss 对白，读完全部三份文件会改变首次离场对白的开头。文件可按任意顺序阅读，也可全跳过。档案肖像直接复用场景原图，安装后的绳圈放在升降机木地板上。
+- **存档**：沿用正常 v1 存档。旧地下室检查点若落在新布局的障碍里，会回到梯脚。对白完成后才记为已看或已读。三份调查的状态不影响主线、Boss 或结局。
+- **验收入口**：开发分支的 **Developer Test → Moss · Full Route Test** 从一楼开始，Peb 带雨云；**Basement Secret · Story Test** 直达地下室剧情。两者都不会写正常或开发存档。线上 Pages 已确认发布 Basement Secret 剧情（`bc9d6a3`）；后续验收入口和视觉更新没有随本次文档提交发布。
+
+停在此处，等待用户下一条开发指令。
+
+## 历史交接记录
+
+下方保留 W1.2D.3 和 W1.2D.6 的交接、审计和发布记录。其操作顺序与待验收事项适用于当时的版本。
+
 # Bad Luck Club — W1.2D.3 接手指南
 日期：2026-12-06（Asia/Shanghai）
 适用：切换到同一 GitHub 仓库另一位创作者的 ChatGPT / GitHub 账号。**不需要新建仓库或重新上传已提交美术。**
