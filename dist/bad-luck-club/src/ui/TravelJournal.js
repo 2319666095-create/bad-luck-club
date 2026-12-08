@@ -2,6 +2,7 @@ import {fateRules} from '../cards/FateAbilities.js';
 import {gameAudio} from '../audio/GameAudio.js';
 import {mossState,MOSS_PARTS} from '../systems/MossRepair.js';
 import {CAMP_JOURNAL,journalPages} from '../systems/CampInvestigation.js';
+import {displayHP,PLAYER_MAX_HP} from '../state/GameState.js';
 import {CATALOG,NIB_QUEST,itemChange,useItem} from '../systems/NibCatalog.js';
 import {DRIZZLE_QUEST,DRIZZLE_DESCRIPTION,questEntries} from '../state/QuestSystem.js';
 import {ITEMS} from '../data/items.js';
@@ -174,7 +175,7 @@ export class TravelJournal {
     if(!item)continue;
     element(row,'p',item.effect);
     const change=itemChange(s,item,index);
-    element(row,'small',`Actual: ${change>0?'+':''}${change}`);
+    element(row,'small',`Actual: ${change>0?'+':''}${item.hp?displayHP(change)+' HP':change}`);
     this.button(row,`Use on ${name}`,`use:${index}:${id}`,()=>{
      if(item.fortune>0&&!globalThis.confirm('Increase Misfortune?'))return;
      useItem(s,item,index);
@@ -206,7 +207,7 @@ export class TravelJournal {
   names.forEach((name,index)=>{
    const page=index?right:left;
    element(page,'h3',name);
-   element(page,'p',`HP · ${s.players[index].hp??5}/5`);
+   element(page,'p',`HP · ${displayHP(s.players[index].hp??PLAYER_MAX_HP)}/${displayHP(PLAYER_MAX_HP)}`);
    element(page,'p',`Misfortune ${fortuneMeter(s.players[index].combatMisfortune)}`);
    const set=activeCardSlots(s,index);
    element(page,'p',`Equipped · ${set.filter(Boolean).length}/${set.length}`);

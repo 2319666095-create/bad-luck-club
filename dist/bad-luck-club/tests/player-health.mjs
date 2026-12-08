@@ -21,7 +21,7 @@ test('both HUD meters follow independent battle damage and recovery', () => {
   const paint = () => players.forEach((player, index) => renderPlayerHealth(meters[index], player, battle.birds[index]));
   const values = () => meters.map(m => m.getAttribute('aria-valuenow'));
   paint();
-  assert.deepEqual(values(), ['5', '5']);
+  assert.deepEqual(values(), ['15', '15']);
   for (const [index, other] of [[0, 1], [1, 0]]) {
     for (let hit = 0; hit < PLAYER_MAX_HP; hit++) {
       battle.birds[index].invulnerable = 0;
@@ -29,7 +29,7 @@ test('both HUD meters follow independent battle damage and recovery', () => {
     }
     paint();
     assert.equal(values()[index], '0');
-    assert.equal(values()[other], '5');
+    assert.equal(values()[other], '15');
     assert.equal(meters[index].firstElementChild.style.width, '0%');
     assert.equal(battle.respawn(index), true);
     paint();
@@ -37,6 +37,6 @@ test('both HUD meters follow independent battle damage and recovery', () => {
   }
   players[1].hp = 3;
   renderPlayerHealth(meters[1], players[1]);
-  assert.equal(meters[1].getAttribute('aria-valuetext'), '3 of 5 feathers');
+  assert.equal(meters[1].getAttribute('aria-valuetext'), '9 of 15 HP');
   assert.equal(meters[1].firstElementChild.style.width, '60%');
 });

@@ -15,6 +15,7 @@ const entryByDoor = {
  'moss-entry': ['moss', 151, 433], 'drizzle-entry': ['drizzle', 1143, 429],
  'camp-entry': ['camp', 250, 920],
 };
+const widerEntrances = new Set(['moss-entry','drizzle-entry']);
 const actorAnchors = {
  moss: [173, 431], hazel: [480, 492], nib: [475, 746], drizzle: [1166, 400],
  'moss-wrench-pickup': [105, 420],
@@ -75,7 +76,7 @@ export function createWoodland({waterwayPreview=false}={}) {
    ['NORTHERN GATE', 706, 102],
   ].map(([title, x, y]) => ({title, ...onOverview(x, y)})),
   portals: [{id:'tree-arena',...arenaApproach,w:210,h:145,interactive:true,label:'Enter the Unlucky Tree arena together',target:'unlucky-tree',entry:'start'},...base.portals.filter(p=>p.id!=='camp-entry').map(portal =>
-   portal.id==='nib-entry' ? {...portal, ...onOverview(418,754),w:400,h:280,interactive:true} : approvedDoors[portal.id] ? {...portal, ...approvedDoors[portal.id]} : portal)],
+   portal.id==='nib-entry' ? {...portal, ...onOverview(418,754),w:400,h:280,interactive:true} : approvedDoors[portal.id] ? {...portal, ...approvedDoors[portal.id], ...(widerEntrances.has(portal.id)?{y:approvedDoors[portal.id].y-25,w:portal.w+100,h:portal.h+100}:{})} : portal)],
    objects: [...base.objects.filter(object=>!placeholderResidents.has(object.id)||(waterwayPreview&&object.id==='puddle')).map(object => object.id==='puddle'?{...object,...WATERWAY_PUDDLE}:actorAnchors[object.id]
    ? {...object, ...onOverview(...actorAnchors[object.id])}
    : object),...[[354,720],[333,663],[515,748]].map(([x,y],i)=>({id:'nib-lost-coin-'+(i+1),type:'quest-coin',...onOverview(x,y),w:28,h:28,label:'Lucky Clover Coin',solid:false}))],

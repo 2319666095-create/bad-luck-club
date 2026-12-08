@@ -1,6 +1,8 @@
 import { SharedInventory } from './SharedInventory.js';
 import { QuestSystem,CAMP_LEAD } from './QuestSystem.js';
 export const PLAYER_MAX_HP = 5;
+// Keep save and combat units while showing players a 15-HP scale.
+export const displayHP = health => Number((health * 3).toFixed(2));
 
 export class GameState {
  constructor(){this.reset();}

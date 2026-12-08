@@ -1,16 +1,17 @@
 import {CARDS,ownedCards} from '../cards/CardData.js';
 import {fateRules} from '../cards/FateAbilities.js';
 import {nibCoins,HAZEL_LEAD,hazelMet} from '../state/QuestSystem.js';
+import {displayHP} from '../state/GameState.js';
 export const NIB_QUEST='a_merchants_favor';
 export const FATE_CARD_PRICES=Object.freeze({
  feather_shot:5,thorn_burst:8,falling_acorn:12,feather_guard:8,forest_remedy:10,curse_reversal:15,
 });
 export const CATALOG=[
- {id:'hazelnut_mix',name:'Hazelnut Trail Mix',category:'Recovery',effect:'Restore 1 HP.',price:3,stock:5,cap:3,hp:1,icon:'🌰'},
- {id:'berry_tonic',name:'Berry Tonic',category:'Recovery',effect:'Restore 2 HP.',price:5,stock:3,cap:2,hp:2,icon:'🍒'},
+ {id:'hazelnut_mix',name:'Hazelnut Trail Mix',category:'Recovery',price:3,stock:5,cap:3,hp:1,effect:`Restore ${displayHP(1)} HP.`,icon:'🌰'},
+ {id:'berry_tonic',name:'Berry Tonic',category:'Recovery',price:5,stock:3,cap:2,hp:2,effect:`Restore ${displayHP(2)} HP.`,icon:'🍒'},
  {id:'clover_elixir',name:'Clover Elixir',category:'Misfortune',effect:'Reduce Misfortune by 3.',price:4,stock:3,cap:2,fortune:-3,icon:'🍀'},
  {id:'crooked_brew',name:'Crooked Brew',category:'Misfortune',effect:'Increase Misfortune by 3.',price:3,stock:3,cap:2,fortune:3,icon:'🧪'},
- {id:'second_feather',name:'Second Feather',category:'Revival',effect:'Revive a fallen companion with 2 HP.',price:10,stock:1,cap:1,locked:true,icon:'🪶'},
+ {id:'second_feather',name:'Second Feather',category:'Revival',effect:'Revive a fallen companion with 6 HP.',price:10,stock:1,cap:1,locked:true,icon:'🪶'},
  ...Object.entries(FATE_CARD_PRICES).map(([id,price])=>({
   id,name:CARDS[id].name,category:'Cards',effect:CARDS[id].description+' '+fateRules(id),
   price,card:true,icon:'🃏',
