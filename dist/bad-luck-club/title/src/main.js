@@ -6,7 +6,7 @@ import { panel, closePanel, element, button } from './panels.js';
 import { playCinematic, withGameFade } from './cinematic.js';
 import { instructions, credits } from './content.js';
 
-const defaults = Object.freeze({ master: 1, music: .38, enabled: false, subtitles: false, motion: true });
+const defaults = Object.freeze({ master: 1, music: .38, enabled: true, subtitles: false, motion: true });
 const storageKey = 'blc.menu.preferences.v1';
 const stage = document.querySelector('#stage');
 const music = document.querySelector('#music');
@@ -49,9 +49,9 @@ try {
 }
 
 function audioState() {
-  const playing = !music.paused && !music.ended;
-  sound.textContent = playing ? '♫   Music on' : '♫   Music off';
-  sound.setAttribute('aria-pressed', String(playing));
+  const enabled = preferences.enabled;
+  sound.textContent = enabled ? '♫   Music on' : '♫   Music off';
+  sound.setAttribute('aria-pressed', String(enabled));
 }
 
 function applyPreferences() {
@@ -82,7 +82,7 @@ music.addEventListener('error', () => {
   sound.setAttribute('aria-pressed', 'false');
 });
 sound.onclick = () => {
-  preferences.enabled = !preferences.enabled || music.paused || music.ended;
+  preferences.enabled = !preferences.enabled;
   savePreferences();
   void syncMusic();
 };
