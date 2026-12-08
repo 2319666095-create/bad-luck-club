@@ -1,3 +1,4 @@
+import {gameAudio} from '../audio/GameAudio.js';
 import {drawTreeEffects} from './TreeAttackEffects.js';
 import {WorldScene} from './WorldScene.js';
 import {UnluckyTree,TREE_ARENA,TREE_TEST} from '../combat/UnluckyTree.js';
@@ -40,7 +41,7 @@ export class UnluckyTreeScene extends WorldScene {
   this.drawHands=attachCombatCardHud(this,this.cards);
   this.stage=this.restored?'restored':'intro';
   if(this.restored)this.restore();
-  else this.speak('intro',()=>{this.stage='fight';});
+  else this.speak('intro',()=>{this.stage='fight';gameAudio('music','boss');});
  }
  speak(name,onComplete){
   this.cards.clearEffects();stopPlayers(this.players);
@@ -51,6 +52,7 @@ export class UnluckyTreeScene extends WorldScene {
   this.plate.setTexture('tree-restored').setDisplaySize(1200,675);
   this.battle.enemy.hp=0;this.battle.outcome='won';
   this.stage='restored';
+  gameAudio('music','forest');
   if(!this.gate)this.gate=this.add.text(935,194,'Northern Gate · Open',{fontFamily:'Patrick Hand',fontSize:23,backgroundColor:'#3d4935',padding:{x:10,y:5}}).setOrigin(.5).setDepth(7900);
  }
  finish(){
@@ -76,7 +78,7 @@ export class UnluckyTreeScene extends WorldScene {
    }else if(this.battle.outcome==='won'){
     this.restore();this.speak('victory',()=>this.finish());
    }else if(this.battle.outcome==='lost'){
-    this.stage='lost';this.cards.clearEffects();ui.setStatus('Both birds fell · press E / Enter to retry.');
+    this.stage='lost';gameAudio('music','forest');this.cards.clearEffects();ui.setStatus('Both birds fell · press E / Enter to retry.');
    }
   }else if(this.stage==='lost'&&!ui.paused&&frame.players.some(p=>p.interact)){
    this.scene.restart({entry:this.entry});return;

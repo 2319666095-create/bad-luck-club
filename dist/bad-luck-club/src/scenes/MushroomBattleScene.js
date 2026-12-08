@@ -1,3 +1,4 @@
+import {gameAudio} from '../audio/GameAudio.js';
 import {preloadFateEffects} from '../cards/FateEffects.js';
 import {attachFateCombatLab,FATE_COMBAT_LAB} from '../combat/FateCombatLab.js';
 import {CardSystem} from '../cards/CardSystem.js';
@@ -97,6 +98,7 @@ export class MushroomBattleScene extends WorldScene {
    this.outcomeElapsed=(this.outcomeElapsed??0)+dt;stopPlayers(this.players);
    if(this.outcomeElapsed>=(this.battle.outcome==='won'?.7:1.2)){
     this.handledOutcome=true;
+    gameAudio('music','forest');
     this.audioCue(this.battle.outcome==='won'?'victory':'defeat');
     if(this.battle.outcome==='won')ui.startDialogue({presentation:'bubble',cancelable:false,lines:VICTORY_LINES,onComplete:()=>this.returnToForest('won')},0);
     else this.returnToForest('lost');

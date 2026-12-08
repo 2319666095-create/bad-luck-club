@@ -6,6 +6,8 @@ export const MUSIC_NAMES={forest:'Windswept',interior:'Folk Round',mystery:'Reig
 export const AMBIENCE_NAMES={forest:'Forest ambience',interior:'Indoor wind',water:'Flowing water',rain:'Rain'};
 
 export function musicForScene(def){
+ // Boss music starts after its intro dialogue, not when the arena loads.
+ if(def.boss)return 'forest';
  if(def.battle)return 'combat';
  if(['forgotten-camp','archives','cave'].includes(def.id))return 'mystery';
  if(def.illustratedInterior||['drizzle-hut','nib-shop','hazel-treehouse'].includes(def.id)||def.id.startsWith('moss-'))return 'interior';

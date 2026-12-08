@@ -98,3 +98,20 @@ test('ambience stays independent of music mute and pending cue cannot outlive St
  resolve({});
  assert.equal(await pending,false);
 });
+
+
+test('Boss music can start after the intro, persist across phases, and restart after a retry',()=>{
+ const audio=new AudioDirector(new Media(),{master:1,music:.4,enabled:true});
+ audio.enterScene(musicForScene({battle:true,boss:true}),null);
+ assert.equal(audio.music.source,MUSIC.forest);
+ audio.setState('boss',0);
+ const voice=audio.music.voices.get(MUSIC.boss);
+ assert.equal(voice.media.loop,true);
+ audio.setState('boss',0);
+ assert.equal(audio.music.voices.get(MUSIC.boss),voice);
+ assert.equal(voice.media.plays,1);
+ audio.setState('forest',0);
+ assert(voice.media.paused);
+ audio.setState('boss',0);
+ assert.notEqual(audio.music.voices.get(MUSIC.boss),voice);
+});
