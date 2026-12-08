@@ -76,6 +76,14 @@
   pointer-events: none;
 }
 #dialogue-view[data-presentation=important][data-speaker=Peb] .dialogue-portrait { left: auto; right: 6%; }
+/* Nib's full-body portrait needs more room above the paper, including on choice lines. */
+#dialogue-view[data-presentation=important][data-speaker=Nib] .dialogue-portrait:not([hidden]) {
+  bottom: 100%;
+  width: min(40%,46vh,400px);
+  height: auto;
+  aspect-ratio: 1;
+  transform: translateY(24%);
+}
 #dialogue-view[data-presentation=important] .dialogue-portrait.atlas-crop {
   width: min(31%,37vh,345px);
   height: auto;
