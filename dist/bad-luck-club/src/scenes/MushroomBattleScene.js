@@ -71,7 +71,7 @@ export class MushroomBattleScene extends WorldScene {
     this.battle.tick(dt,commands);
     if(!this.battle.outcome)this.cardSystem.tick(dt);
     if(this.battle.enemy.hp<oldEnemyHp)this.audioCue('hit');
-    else if(this.battle.birds.some((b,i)=>b.peck>oldPeck[i]))this.audioCue('peck');
+    if(this.battle.birds.some((b,i)=>b.peck>oldPeck[i]))this.audioCue('peck');
     if(this.battle.birds.some((b,i)=>b.hp<oldHp[i]))this.audioCue('damage');
     if(this.battle.birds.some((b,i)=>b.misfortune>oldLuck[i]))this.audioCue('badLuckRise');
     if(oldPhase!==this.battle.enemy.phase&&this.battle.enemy.phase==='recovery')this.audioCue(this.battle.enemy.attack==='spore'?'mushroomSpores':'mushroomImpact');

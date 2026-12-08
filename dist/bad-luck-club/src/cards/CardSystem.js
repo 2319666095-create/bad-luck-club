@@ -1,6 +1,10 @@
 import {CARDS,activeCardSlots,CARD_SLOTS} from './CardData.js';
 import {overlaps,moveBody} from '../systems/physics.js';
 import {allyEffect,fateDamage} from './FateAbilities.js';
+const castCue={
+ feather_shot:'featherCast',thorn_burst:'thornCast',falling_acorn:'acornCast',
+ feather_guard:'guardCast',forest_remedy:'remedyCast',curse_reversal:'curseCast',
+};
 const length=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function visibleSegment(a,b,solids,radius=0){
  const steps=Math.max(1,Math.ceil(length(a,b)/5));for(let i=0;i<=steps;i++){const t=i/steps,p={x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,w:Math.max(1,radius*2),h:Math.max(1,radius*2)};if(solids.some(s=>overlaps(p,s)))return false;}return true;
@@ -36,7 +40,7 @@ export class CardSystem {
    else this.impactArea(area);
   }
   copy.readyAt=time+def.cooldown*1000;
-  this.cue('uiConfirm');
+  this.cue(castCue[def.id]);
   return true;
  }
  castMushroom(i,copy,def,time){
@@ -54,6 +58,7 @@ export class CardSystem {
   for(const enemy of new Map(this.targets().filter(t=>t.kind==='enemy'&&t.valid!==false&&t.hp>0).map(t=>[t.id??t,t])).values()){
    if(Math.hypot(ax-enemy.x,ay-enemy.y)<=area.radius&&visibleSegment(area.origin,enemy,solids)&&visibleSegment(area,enemy,solids))this.hit(enemy,area.damage,area.cardId);
   }
+  if(area.delay)this.cue('acornImpact');
   this.flash(area.cardId,area,.45,{radius:area.radius});
  }
  process(commands,alive=[true,true],allowFocus=[true,true]){return commands.map((command,i)=>{

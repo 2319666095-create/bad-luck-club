@@ -16,6 +16,10 @@ const script={
  transition:[['Unlucky Tree','It’s stronger than I am. I can’t hold it back.'],['Pip','Then let’s give it something else to hold on to.']],
  victory:[['Unlucky Tree','At last… the forest can breathe again.'],['Peb','The roots are letting go of the Northern Gate.'],['Unlucky Tree','Go safely, little travelers.']],
 };
+const attackCues={
+ 'Root Sweep':'treeSweep','Root Eruption':'treeRoots','Falling Branches':'treeBranches',
+ 'Curse Spores':'mushroomSpores','Curse Burst':'treeBurst',
+};
 const images=['guardian','curse','restored'];
 export class UnluckyTreeScene extends WorldScene {
  constructor(){super(TREE_ARENA);}
@@ -35,7 +39,7 @@ export class UnluckyTreeScene extends WorldScene {
   this.restored=!this.test&&this.progress.purified;
   if(this.test)seedLabCards(gameState);
   this.battle=new UnluckyTree(this.players,gameState.players,this.geometry.solids);
-  this.cards=new CardSystem(gameState,this.players,{combat:this.battle,peckClosesHand:true,
+  this.cards=new CardSystem(gameState,this.players,{combat:this.battle,peckClosesHand:true,cue:this.audioCue,
    targets:()=>[this.battle.enemy],solids:()=>this.geometry.solids,hit:(_,damage)=>this.battle.damageEnemy(damage)});
   this.drawCards=attachCardEffects(this,this.cards);
   this.drawHands=attachCombatCardHud(this,this.cards);
@@ -70,8 +74,18 @@ export class UnluckyTreeScene extends WorldScene {
   if(active){
    const dt=Math.min(.04,delta/1000);
    const commands=this.cards.process(frame.players,this.battle.birds.map(b=>b.hp>0));
+   const before={phase:this.battle.enemy.phase,hp:this.battle.enemy.hp,
+    birds:this.battle.birds.map(bird=>({hp:bird.hp,peck:bird.peck}))};
    this.battle.tick(dt,commands);
    if(!this.battle.outcome&&!this.battle.transition)this.cards.tick(dt);
+   const enemy=this.battle.enemy;
+   if(enemy.hp<before.hp)this.audioCue('hit');
+   if(this.battle.birds.some((bird,i)=>bird.peck>before.birds[i].peck))this.audioCue('peck');
+   if(this.battle.birds.some((bird,i)=>bird.hp<before.birds[i].hp))this.audioCue('damage');
+   if(enemy.phase!==before.phase){
+    if(enemy.phase==='recovery'&&before.phase==='warning')this.audioCue(attackCues[enemy.attack]);
+    if(enemy.phase==='backfire')this.audioCue('treeBackfire');
+   }
    if(this.battle.transition){
     this.stage='transition';this.plate.setTexture('tree-curse').setDisplaySize(1200,675);
     this.speak('transition',()=>{this.battle.unleash();this.stage='fight';});

@@ -28,6 +28,12 @@ export const CUES=Object.freeze({
  equip:cue('equip',.27),pickup:cue('pickup',.27),
  peck:cue('peck',.23),hit:cue('hit',.38),damage:cue('damage',.35),
  mushroomImpact:cue('mushroom-impact',.45),mushroomSpores:cue('spray',.30),
+ featherCast:cue('spray',.19),thornCast:cue('mushroom-impact',.22),
+ acornCast:cue('spray',.14),acornImpact:cue('mushroom-impact',.36),
+ guardCast:{...gate,notes:[280,420],level:.035},remedyCast:{...claim,level:.027},
+ curseCast:cue('raincloud',.22),treeSweep:cue('spray',.27),
+ treeRoots:cue('mushroom-impact',.32),treeBranches:cue('hit',.31),
+ treeBurst:cue('damage',.26),treeBackfire:cue('raincloud',.32),
  spray:cue('spray',.32),badLuckRise:cue('bad-luck-rise',.19),badLuck:cue('raincloud',.23),
  victory:cue('victory',.36),defeat:cue('defeat',.35),
 });
