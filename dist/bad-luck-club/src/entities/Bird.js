@@ -1,6 +1,6 @@
 import {birdMotion} from '../art/BirdMotion.js';
 import {illustratedBird} from '../art/ArtAssets.js';
-import {UI_THEME} from '../ui/Presentation.js';
+import {worldPaperLabel} from '../ui/WorldPaperLabel.js';
 import { PLAYER_SIZE } from '../systems/physics.js';
 export class Bird {
  constructor(scene,spawn,index,identity={}){
@@ -11,7 +11,7 @@ export class Bird {
   this.shadow=scene.add.ellipse(this.x,this.y+4,35,15,0x16212a,.25);
   this.label=scene.add.text(this.x,this.y-55,`${identity.name??(index?'PEB':'PIP')} / P${index+1}`,{fontFamily:'Arial',fontSize:'10px',fontStyle:'bold',color:index?'#b9e2f6':'#fff0b2',backgroundColor:'#263039cc',padding:{x:5,y:3}}).setOrigin(.5);
   this.label.setVisible(new URLSearchParams(globalThis.location?.search??'').has('labels'));
-  this.prompt=scene.add.text(0,0,'',{fontFamily:UI_THEME.dialogueFont,fontSize:`${UI_THEME.promptSize}px`,color:UI_THEME.ink,backgroundColor:UI_THEME.cream,padding:{x:9,y:6}}).setOrigin(.5).setDepth(9000);
+  this.prompt=worldPaperLabel(scene,0,0,'');
  }
  render(time,moving){
   const art=illustratedBird(this.artScene,this.index,this.facing.y<0),motion=birdMotion(time,this.index,moving,this.facing.y<0),walking=moving&&this.artScene.textures?.exists('bird-walk'),flip=this.facing.x<0,depth=this.y+this.h/2;

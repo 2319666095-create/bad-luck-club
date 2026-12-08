@@ -102,7 +102,7 @@ export class MushroomBattleScene extends WorldScene {
     this.audioCue(this.battle.outcome==='won'?'victory':'defeat');
     if(this.battle.outcome==='won')ui.startDialogue({presentation:'bubble',cancelable:false,lines:VICTORY_LINES,onComplete:()=>this.returnToForest('won')},0);
     else this.returnToForest('lost');
-   }else if(this.battle.outcome==='lost')ui.setStatus('Both birds are down. Returning to the clearing…');
+   }
   }
  }
 }

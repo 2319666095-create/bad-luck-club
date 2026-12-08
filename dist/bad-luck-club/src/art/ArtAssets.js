@@ -1,5 +1,7 @@
 import {preloadElevatorRepairArt} from '../world/MossGroundArt.js';
 
+import {WORLD_PAPER} from '../ui/WorldPaperLabel.js';
+
 // Render-only atlas registration. Frames use source pixel coordinates, never physics bodies.
 export const CHARACTER_ATLAS='/bad-luck-club/assets/characters/canonical-atlas.png';
 export const ENVIRONMENT_ATLAS='/bad-luck-club/assets/environments/forest-atlas.png';
@@ -14,6 +16,7 @@ export const LANDMARK_FRAMES=Object.fromEntries(['treehouse','shop','workshop','
 export const ROOM_FRAMES=Object.fromEntries(['bookcase','tea','scale','boxes','window','lamp'].map((n,i)=>[n,[(i%3)*512+4,Math.floor(i/3)*512+4,504,504]]));
 export function preloadArt(scene){
  preloadElevatorRepairArt(scene);
+ if(!scene.textures.exists(WORLD_PAPER))scene.load.image(WORLD_PAPER,new URL('../ui/a2/Narrative_Paper.png',import.meta.url).href);
  if(scene.def?.id==='woodland'&&!scene.textures.exists('nib-quest-coin'))scene.load.image('nib-quest-coin','/bad-luck-club/assets/props/nib_antique_clover_coin.png');
  for(const state of ['wilted','watering','restored'])if(!scene.textures.exists(`flower-${state}`))scene.load.image(`flower-${state}`,`/bad-luck-club/assets/props/flowers/flower_${state}.png`);
  if(!scene.textures.exists('nib-full-source'))scene.load.image('nib-full-source','/bad-luck-club/assets/characters/Nib/Nib_FullBody.png');

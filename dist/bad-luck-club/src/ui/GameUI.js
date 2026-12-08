@@ -176,6 +176,12 @@ export class GameUI {
   if(['woodland','nib-shop'].includes(this.def?.id)){const q=entries.find(q=>q.id==='a_merchants_favor');if(q)setText('quest-objective',q.title+': '+q.detail);}
   const enemy=this.scene?.battle?.enemy,enemyHud=document.getElementById('battle-enemy');
   enemyHud.hidden=!enemy||(this.def?.boss&&enemy.hp<=0);
+  const defeat=document.getElementById('battle-defeat');
+  const lost=this.scene?.battle?.outcome==='lost'&&!this.scene.lab&&!this.scene.transitioning&&!this.mode;
+  defeat.hidden=!lost;
+  if(lost)defeat.querySelector('p').textContent=this.def?.boss
+   ? `[${this.input.icon(0,'confirm')}] / [${this.input.icon(1,'confirm')}] Retry battle`
+   : 'Returning to the clearing…';
   if(enemy){
    const meter=document.getElementById('battle-enemy-health');
    const name=enemy.name??'Grumpy Mushroom';

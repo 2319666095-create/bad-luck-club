@@ -1,3 +1,4 @@
+import {worldPaperLabel} from '../ui/WorldPaperLabel.js';
 import {WorldScene} from './WorldScene.js?v=w12d3-bg';
 import {MossLiftScene} from './MossLiftScene.js?v=w12d3-bg';
 import {MossAtticPuzzle,ATTIC_WEIGHTS,atticComplete,atticBasementPortal,registerAtticInteractions} from '../systems/MossAtticPuzzle.js';
@@ -17,7 +18,7 @@ export class MossAtticScene extends WorldScene{
   // Stand behind the existing desk footprint, without adding a new solid.
   this.mossArt=attachStationaryMoss(this,this.mossNarrative,this.atticPuzzle);
   restoreAtticTray(this);
-  this.balanceHint=this.add.text(700,440,'',{fontFamily:'Patrick Hand',fontSize:'18px',color:'#fff1c8',backgroundColor:'#49321ed9',padding:{x:8,y:3}}).setOrigin(.5).setDepth(8090);
+  this.balanceHint=worldPaperLabel(this,700,440,'',{fontSize:18,depth:8090});
   this.paintPuzzle();
  }
  paintPuzzle(){
@@ -40,7 +41,7 @@ export class MossAtticScene extends WorldScene{
    else if(loc.startsWith('carry:')){const bird=this.players[Number(loc.slice(-1))];view.setPosition(bird.x,bird.y-95).setScale(APPROVED_ART.scale*.7).setDepth(8060);}
   });
   v.get('stabilizer').setRotation(m.holder===null?0:-.04);
-  const [a,b]=m.totals();this.balanceHint.setText(m.data.completed?'Basement released':`${a} / ${b}${m.holder===null?' - Hold stabilizer':' - Stable'}`);
+  const [a,b]=m.totals();this.balanceHint.setVisible(true).setText(m.data.completed?'Basement released':`${a} / ${b}${m.holder===null?' - Hold stabilizer':' - Stable'}`);
  }
  update(time,delta){
   super.update(time,delta);if(!this.atticPuzzle||this.transitioning)return;

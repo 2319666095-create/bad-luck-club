@@ -1,0 +1,97 @@
+.production {
+  --narrative-surface: url('./a2/Narrative_Paper.png') center / 100% 100% no-repeat;
+  --narrative-ink: #f8ebd6;
+  --narrative-accent: #e5b983;
+  --narrative-rule: #d4a57155;
+}
+
+#menu:has(:is(#shop-view,#preview-view,#end-view):not(.hidden)) .menu-card,
+#map-panel:not(.compact-map),
+.hazel-mail,
+#item-notification,
+#battle-enemy,
+#battle-defeat {
+  background: var(--narrative-surface);
+  color: var(--narrative-ink);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#menu:has(:is(#shop-view,#preview-view,#end-view):not(.hidden)) .menu-card > .kicker { display: none; }
+:is(#shop-view,#preview-view,#end-view) h2,
+.hazel-mail header,
+#battle-defeat h2,
+#map-panel:not(.compact-map) .map-heading {
+  font: 600 clamp(21px,2.4vw,34px)/1.05 'A2 Caveat', cursive;
+  color: var(--narrative-accent);
+}
+
+#menu :is(#shop-view,#preview-view,#end-view) :is(p,small) { color: var(--narrative-ink); }
+#menu :is(#shop-view,#preview-view,#end-view) button,
+#map-panel:not(.compact-map) #close-map {
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  border-radius: 0;
+  background: #291e184d;
+  color: var(--narrative-ink);
+}
+#menu :is(#shop-view,#preview-view,#end-view) button:is(:hover,:focus-visible,[aria-pressed=true],.primary),
+#map-panel:not(.compact-map) #close-map:is(:hover,:focus-visible) {
+  background: #291e1890;
+  color: #ffe5b4;
+  border-inline-start-color: #d4a571;
+}
+
+#map-panel:not(.compact-map) { padding: 22px 24px; }
+#map-panel:not(.compact-map) :is(#map-legend,p,#map-region) { color: var(--narrative-ink); }
+#map-panel:not(.compact-map) .a2-map-sheet { margin-block: 5px; }
+#map-panel:not(.compact-map) #minimap { clip-path: polygon(1% 1%, 37% 0, 69% 1%, 99% 0, 100% 33%, 99% 99%, 70% 100%, 1% 99%, 0 69%); }
+
+.hazel-mail { padding: 20px clamp(14px,3vw,32px) 24px; }
+.hazel-mail header { border-bottom-color: var(--narrative-rule); }
+.hazel-mail .mail-station {
+  border: 1px solid var(--narrative-rule);
+  border-radius: 0;
+  background: #eadebe;
+  color: #4d3929;
+}
+.hazel-mail .route-reference { background: #eadebe; }
+
+#item-notification { padding: 14px 24px 18px; max-width: min(540px,90vw); }
+#item-notification.hazel-reward { padding-inline: 26px; }
+
+#battle-enemy {
+  width: min(48vw,400px);
+  padding: 9px 20px 14px;
+  font: 600 clamp(17px,2.1vw,28px)/1 'A2 Caveat', cursive;
+}
+#battle-enemy progress {
+  appearance: none;
+  margin-top: 4px;
+  height: 10px;
+  border: 0;
+  background: #18151a;
+  clip-path: polygon(0 20%, 29% 1%, 66% 12%, 100% 2%, 98% 92%, 66% 100%, 34% 88%, 1% 100%);
+}
+#battle-enemy progress::-webkit-progress-bar { background: #18151a; }
+#battle-enemy progress::-webkit-progress-value { background: linear-gradient(#dea477,#a65647 63%,#793932); }
+#battle-enemy progress::-moz-progress-bar { background: linear-gradient(#dea477,#a65647 63%,#793932); }
+
+#battle-defeat {
+  position: fixed;
+  z-index: 10;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  width: min(390px,86vw);
+  padding: 24px 32px 28px;
+  text-align: center;
+  pointer-events: none;
+}
+#battle-defeat h2, #battle-defeat p { margin: 0; }
+#battle-defeat p { margin-top: 6px; font: 19px/1.2 'Patrick Hand',cursive; }
+
+@media (max-height: 650px) {
+  .hazel-mail { max-height: 91vh; overflow: auto; }
+}
