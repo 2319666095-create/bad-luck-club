@@ -24,6 +24,9 @@ test('presentation is independent of input blocking and the existing reward card
   session.reset();
  }
  assert.equal(dialogueMode({reward:'poison_mushroom'}),'reward');
+ assert.equal(dialogueMode({lines:['Legacy NPC line']}),'important');
+ assert.equal(dialogueMode({blocking:false,lines:['Ambient line']}),'bubble');
+ assert.equal(dialogueMode({blocking:false,choices:[{label:'Continue'}]}),'important');
  const moss=new MossIntroduction(new GameState());
  assert.equal(dialogueMode(moss.dialogue({first:true})),'important');
  moss.offerHelp();

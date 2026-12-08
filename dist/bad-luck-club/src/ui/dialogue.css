@@ -1,5 +1,5 @@
 #dialogue-view[data-presentation=bubble],
-#dialogue-view[data-presentation=important] {
+#dialogue-view:is([data-presentation=important],[data-presentation=reward]) {
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -48,13 +48,13 @@
   margin: 4px 6px 0;
   color: #d6ba98;
 }
-#dialogue-view[data-presentation=important] {
+#dialogue-view:is([data-presentation=important],[data-presentation=reward]) {
   width: min(82vw,1080px);
   bottom: clamp(14px,6vh,62px);
   max-height: none;
   isolation: isolate;
 }
-#dialogue-view[data-presentation=important] .dialogue-paper {
+#dialogue-view:is([data-presentation=important],[data-presentation=reward]) .dialogue-paper {
   position: relative;
   z-index: 1;
   box-sizing: border-box;
@@ -107,22 +107,22 @@
   animation: dialogue-speaker-in .19s ease-out;
 }
 @keyframes dialogue-speaker-in { from { opacity:.55; } to { opacity:1; } }
-#dialogue-view[data-presentation=important] #dialogue-speaker {
+#dialogue-view:is([data-presentation=important],[data-presentation=reward]) #dialogue-speaker {
   color: #e5b983;
   font: 600 clamp(22px,2.45vw,36px)/1 'A2 Caveat',cursive;
 }
-#dialogue-view[data-presentation=important] #dialogue-text {
+#dialogue-view:is([data-presentation=important],[data-presentation=reward]) #dialogue-text {
   font: 400 clamp(16px,1.85vw,27px)/1.17 'Patrick Hand',cursive !important;
   color: #f8ebd6;
   white-space: pre-line;
 }
-#dialogue-view[data-presentation=important] #dialogue-owner {
+#dialogue-view:is([data-presentation=important],[data-presentation=reward]) #dialogue-owner {
   color: #dfc6a4;
   margin-top: 6px;
   font: 600 clamp(15px,1.65vw,21px)/1 'A2 Caveat',cursive !important;
 }
-#dialogue-view[data-presentation=important] #dialogue-choices { gap: 3px; margin-top: 6px; }
-#dialogue-view[data-presentation=important] #dialogue-choices > div {
+#dialogue-view:is([data-presentation=important],[data-presentation=reward]) #dialogue-choices { gap: 3px; margin-top: 6px; }
+#dialogue-view:is([data-presentation=important],[data-presentation=reward]) #dialogue-choices > div {
   border: 0;
   border-left: 2px solid transparent;
   border-radius: 0;
@@ -132,10 +132,15 @@
   padding: 2px 8px;
   font: 600 clamp(16px,1.7vw,24px)/1.15 'A2 Caveat',cursive;
 }
-#dialogue-view[data-presentation=important] #dialogue-choices > [aria-selected=true] {
+#dialogue-view:is([data-presentation=important],[data-presentation=reward]) #dialogue-choices > [aria-selected=true] {
   border-color: #d4a571;
   background: #291e1870;
   color: #ffe5b4;
+}
+#dialogue-view[data-presentation=reward] #reward-art {
+  width: clamp(75px,13vw,145px);
+  max-height: 38vh;
+  object-fit: contain;
 }
 body.narrative-active #menu.dialogue-mode {
   background: linear-gradient(#15161015,#15161030 50%,#14120e80);
@@ -160,7 +165,7 @@ body.narrative-active :is(#hud,#toast,#item-notification,.combat-card-hud) {
 .dialogue-test button { background: #4a3a30; color: inherit; border: 1px solid #9b7a59; }
 .dialogue-test[hidden] { display: none; }
 @media (max-width: 600px) {
-  #dialogue-view[data-presentation=important] { width: 94vw; }
+  #dialogue-view:is([data-presentation=important],[data-presentation=reward]) { width: 94vw; }
   #dialogue-view[data-presentation=important] .dialogue-portrait:not([hidden]) { width: min(45%,280px); }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -15,9 +15,9 @@ export const PORTRAITS = Object.freeze({
 });
 export function dialogueMode(definition){
  if(definition?.reward)return 'reward';
- if(definition?.presentation==='important')return 'important';
  if(definition?.presentation==='bubble')return 'bubble';
- return 'panel';
+ if(definition?.blocking===false&&!definition.choices?.length&&definition.presentation!=='important')return 'bubble';
+ return 'important';
 }
 export function statusValues(player,battleBird){return {hp:Math.max(0,Math.min(5,battleBird?.hp??player.hp??5)),fortune:Math.max(0,Math.min(15,battleBird?.misfortune??player.combatMisfortune??0))};}
 export function promptLabel(target){
