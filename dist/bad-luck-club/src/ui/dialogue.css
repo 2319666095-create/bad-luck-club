@@ -90,6 +90,14 @@
   aspect-ratio: 1;
   background-repeat: no-repeat;
 }
+/* Anchor NPCs to the paper while keeping headroom for tall choice panels. */
+#dialogue-view[data-presentation=important]:is([data-speaker=Hazel],[data-speaker=Moss],[data-speaker=Drizzle]) .dialogue-portrait:not([hidden]) {
+  bottom: min(100%, calc(100dvh - clamp(14px,6vh,62px) - min(50vh,440px) - 12px));
+  transform: translateY(min(24%,80px));
+}
+#dialogue-view[data-presentation=important][data-speaker=Moss] .dialogue-portrait.atlas-crop {
+  transform: translateY(min(20%,68px));
+}
 #dialogue-view[data-presentation=important] .dialogue-portrait img {
   display: block;
   width: 100%;

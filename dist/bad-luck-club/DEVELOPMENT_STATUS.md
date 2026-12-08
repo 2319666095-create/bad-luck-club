@@ -1,3 +1,9 @@
+# Unified Demo — NPC dialogue portraits
+
+Hazel, Moss, and Drizzle now sit higher behind the narrative dialogue paper, showing more of their upper bodies. Their artwork and proportions are preserved. A viewport-relative limit keeps raised portraits below the top edge on tall choice panels. The adjustment applies only to these three named NPCs.
+
+Focused browser checks used Hazel's exterior encounter, Moss's Basement Secret story, and the Drizzle narrative preset. Side-by-side captures show each portrait above the same panel before and after the change. The fix is awaiting visual acceptance before production deployment.
+
 # Moss's Burrow — COMPLETED
 
 The user confirmed Moss's Burrow complete on 2026-12-07 (Asia/Shanghai). The completed W1.2D–W1.2G.2 work is on `development/moss-w12d`. The repository-root runtime is authoritative. See the [current handoff](docs/handoff/START_HERE.md#moss-完成交接) for entry points and save behavior.
