@@ -206,7 +206,7 @@ export class TravelJournal {
   names.forEach((name,index)=>{
    const page=index?right:left;
    element(page,'h3',name);
-   element(page,'p',`Feathers · ${s.players[index].hp??5}/5`);
+   element(page,'p',`HP · ${s.players[index].hp??5}/5`);
    element(page,'p',`Misfortune ${fortuneMeter(s.players[index].combatMisfortune)}`);
    const set=activeCardSlots(s,index);
    element(page,'p',`Equipped · ${set.filter(Boolean).length}/${set.length}`);

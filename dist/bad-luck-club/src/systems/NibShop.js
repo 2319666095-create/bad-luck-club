@@ -25,7 +25,7 @@ export function createNibShopDialogue(state, notify) {
   return {
     name: 'Nib',
     lines: [
-      `Freshly roasted! One pouch restores one feather. Your pair has ${state.luckyPennies} Lucky Pennies.`,
+      `Freshly roasted! One pouch restores 1 HP. Your pair has ${state.luckyPennies} Lucky Pennies.`,
     ],
     choices: [
       {
