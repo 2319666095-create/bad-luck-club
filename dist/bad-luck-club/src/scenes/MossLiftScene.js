@@ -20,7 +20,7 @@ export class MossLiftScene extends WorldScene {
   if(!this.repair.data.repaired)this.transitions.locked=false;
   if(!ui.paused&&!this.transitioning&&this.repair.tick(this.players,this.inputFrame.players,delta/1000)){this.saveSession();gateChime(this);ui.say('The lift catches! The attic is now accessible.');this.cameras.main.shake(180,.002);}
   drawGroundMechanismState(this.repairView,this.repair.data);
-  for(const {item,view} of this.installedRepairArt)view.setVisible(Boolean(this.repair.data.installed[item]));
+  for(const {item,view} of this.installedRepairArt)view.setVisible(Boolean(this.repair.data.installed[item])&&(item==='rusty_wrench'||!this.repair.data.repaired));
   const f=this.repairFloor;f.clear();if(!this.repair.data.repaired&&this.repair.missing().length===0&&this.repair.data.helpAccepted)REPAIR_STATIONS.forEach((s,i)=>{f.lineStyle(3,this.repair.active[i]?0xc5e4ae:0xd3bd87);f.strokeEllipse(s.x,s.y,75,45);f.fillStyle(0xaccb96,.4);f.fillRect(s.x-28,s.y+26,56*(this.repair.data.hold??0)/1.5,5);});
  }
 }

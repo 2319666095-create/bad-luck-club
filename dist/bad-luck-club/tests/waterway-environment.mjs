@@ -11,7 +11,8 @@ import {saveLocal} from '../src/state/LocalSave.js';
 import {DEV_SAVE,saveRouting} from '../src/state/SaveRouting.js';
 import {WATERWAY_PREVIEW_ENTRIES,WATERWAY_PREVIEW_START,WATERWAY_MECHANISMS,WATERWAY_BRIDGE,WATERWAY_ASSETS,waterwaySolids,addWaterwayGeometry,waterwayVisualState,waterwayLayers,preloadWaterway,drawWaterway} from '../src/world/WaterwayEnvironment.js';
 
-const d=createWoodland(),map=JSON.parse(fs.readFileSync(new URL('../levels/chapter/woodland.tmj',import.meta.url))),base=layoutGeometry(buildGeometry(d),map),geometry=addWaterwayGeometry(base),solids=geometry.solids;
+assert(!createWoodland().objects.some(o=>o.id==='puddle'||o.tier==='BACKGROUND'));
+const d=createWoodland({waterwayPreview:true}),map=JSON.parse(fs.readFileSync(new URL('../levels/chapter/woodland.tmj',import.meta.url))),base=layoutGeometry(buildGeometry(d),map),geometry=addWaterwayGeometry(base),solids=geometry.solids;
 assert.equal(d.id,'woodland');assert.equal(base.solids.some(s=>s.id?.startsWith('e44-')),false);
 assert.equal(d.props.some(s=>s.id?.startsWith('e44-')),false,'no functional props registered');
 assert.deepEqual(waterwaySolids(),waterwaySolids(),'same collision all visual states');

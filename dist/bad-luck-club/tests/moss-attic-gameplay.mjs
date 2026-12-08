@@ -63,8 +63,16 @@ for(const reverse of [false,true]){
  check(!transition.request(portal.id,[arriving[0]]),'basement needs both birds');
  check(transition.request(portal.id,arriving)?.target==='moss-basement','both routes open the actual paired basement link');
  check(atticBasementPortal(ground,new GameState())===null,'old saves have no unlocked basement');
- check(s.state.luckyPennies===0&&s.state.cardCopies.length===0,'no invented money/cards/EXP');
+ check(s.state.luckyPennies===20&&s.state.cardCopies.length===0,'Moss grants 20 shared pennies and no cards');
  const storage={v:null,setItem(k,v){this.v=v;},getItem(){return this.v;}};check(saveLocal(s.state,storage),'save existing schema');const restored=new GameState();check(loadLocal(restored,storage),'load existing schema');
+ assert.equal(restored.luckyPennies,20,'Continue cannot grant the reward twice');
+ const legacy=JSON.parse(storage.v);legacy.luckyPennies=7;
+ delete legacy.quests[ATTIC_QUEST].flags.penniesGranted;
+ storage.v=JSON.stringify(legacy);
+ const migrated=new GameState();check(loadLocal(migrated,storage),'load completed pre-reward save');
+ assert.equal(migrated.luckyPennies,27,'previously completed Moss quest receives the missing reward');
+ check(saveLocal(migrated,storage)&&loadLocal(migrated,storage),'reload migrated save');
+ assert.equal(migrated.luckyPennies,27);
  const loaded=new MossAtticPuzzle(restored);check(loaded.data.completed&&loaded.balanced()&&!loaded.complete('normal'),'save/load no duplicate completion');
 }
 {

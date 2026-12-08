@@ -1,6 +1,7 @@
 import { gameAudio } from './audio/GameAudio.js';
 import {DIALOGUE_PREVIEW} from './ui/DialoguePreview.js';
 import {BOOK_INVENTORY_PREVIEW} from './ui/BookInventoryPreview.js';
+import {isWaterwayVisualEntry} from './world/WaterwayEnvironment.js?v=e53-1';
 import {FORGOTTEN_CAMP} from './world/ForgottenCamp.js';
 import {installRenderInspector} from './ui/RenderInspector.js';
 import {createWoodland} from './world/PlayableWorld.js?v=e442-1';
@@ -37,7 +38,7 @@ window.addEventListener('keydown',unlockAudio,{capture:true});
 ui.basementStoryTest=startup.basementStoryTest===true;
 const query=new URLSearchParams(window.location.search),developer=false;
 const legacy=false; // Startup selection owns entry; URL flags never override normal progress.
-const woodland=createWoodland();
+const woodland=createWoodland({waterwayPreview:startup.mode==='developer'&&isWaterwayVisualEntry(startup.entry)});
 const mossPreview=startup.mode==='developer'&&isMossPreviewEntry(startup.entry);
 const burrowScenes=mossFloors(startup.mode==='developer'&&query.get('devBurrow')==='1'&&!mossPreview).map(def=>def.id==='moss-ground'?new MossGroundPuzzleScene(def):def.id==='moss-attic'&&!mossPreview?new MossAtticScene(def):new WorldScene(mossPreview&&def.id===startup.scene?previewDef(def,startup.entry):def));
 const opening=startup.scene;

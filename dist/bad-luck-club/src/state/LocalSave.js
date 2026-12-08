@@ -1,3 +1,4 @@
+import {grantMossPennies} from './QuestSystem.js';
 import {saveRouting} from './SaveRouting.js';
 import {migrateDrizzleInvitation} from '../systems/DrizzleEncounter.js';
 import {mossState,MOSS_PARTS} from '../systems/MossRepair.js';
@@ -22,4 +23,4 @@ function loadDecoded(state,storage){try{
  state.checkpoint=d.checkpoint&&typeof d.checkpoint.scene==='string'&&Array.isArray(d.checkpoint.positions)&&d.checkpoint.positions.length===2?{scene:d.checkpoint.scene,entry:d.checkpoint.entry,positions:d.checkpoint.positions.map(p=>({x:p.x,y:p.y}))}:null;state.resumePending=true;return true;
  }catch{return false;}}
 
-export function loadLocal(state,storage){const draft=new state.constructor();if(!loadDecoded(draft,storage))return false;migrateDrizzleInvitation(draft);Object.assign(state,draft);return true;}
+export function loadLocal(state,storage){const draft=new state.constructor();if(!loadDecoded(draft,storage))return false;migrateDrizzleInvitation(draft);grantMossPennies(draft);Object.assign(state,draft);return true;}

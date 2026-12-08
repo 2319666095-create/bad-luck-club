@@ -11,7 +11,8 @@ import {startSession,TEST_DESTINATIONS} from '../src/startup/StartupSession.js';
 import {saveLocal} from '../src/state/LocalSave.js';
 import {NORMAL_SAVE,DEV_SAVE,saveRouting} from '../src/state/SaveRouting.js';
 
-const d=createWoodland(),map=JSON.parse(fs.readFileSync(new URL('../levels/chapter/woodland.tmj',import.meta.url))),geometry=layoutGeometry(buildGeometry(d),map);
+assert(!createWoodland().objects.some(o=>o.id==='puddle'||o.tier==='BACKGROUND'));
+const d=createWoodland({waterwayPreview:true}),map=JSON.parse(fs.readFileSync(new URL('../levels/chapter/woodland.tmj',import.meta.url))),geometry=layoutGeometry(buildGeometry(d),map);
 const footprints=WATERWAY_LAYOUT.map(({id,x,y,w,h})=>({id,x,y,w,h}));
 const hypothetical=[...geometry.solids,...footprints];
 assert.equal(d.id,'woodland');assert.deepEqual(d.entries[WATERWAY_LAYOUT_ENTRY],WATERWAY_LAYOUT_START);

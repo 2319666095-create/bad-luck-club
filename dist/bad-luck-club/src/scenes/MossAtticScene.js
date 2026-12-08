@@ -47,7 +47,7 @@ export class MossAtticScene extends WorldScene{
   const m=this.atticPuzzle;
   if(ui.paused){m.holder=null;m.wet.reset();}
   else if(m.tick(this.players,this.inputFrame.players,delta/1000,i=>this.personalRainclouds?.isActive(i)===true,p=>this.worldObjects.target(p)?.id==='attic-stabilizer')){
-   this.saveSession();gateChime(this);if(m.data.route==='normal')ui.say('Balanced! The basement hatch releases.');
+   this.saveSession();gateChime(this);ui.notify('Moss’s quest complete · +20 Lucky Pennies');
   }
   m.syncSolids(this.geometry);this.paintPuzzle();
   if(!ui.paused){

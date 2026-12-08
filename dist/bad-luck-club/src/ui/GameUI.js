@@ -19,7 +19,7 @@ import {saveLocal} from '../state/LocalSave.js';
 import {bubblePosition,dialogueAnchor} from './DialogueLayout.js';
 import { MAIN_ROUTE, TILE } from '../world/maps.js';
 import { DialogueSession } from '../systems/DialogueSession.js';
-import { receiptObjective, RECEIPT_QUEST, questEntries, HAZEL_LEAD } from '../state/QuestSystem.js';
+import { receiptObjective, RECEIPT_QUEST, questEntries, HAZEL_QUEST, DRIZZLE_QUEST, CAMP_ECHOES, MOSS_ATTIC_QUEST } from '../state/QuestSystem.js';
 const setText=(id,text)=>{const el=document.getElementById(id);if(el&&el.textContent!==text)el.textContent=text;};
 export class GameUI {
  constructor(state,input){
@@ -208,6 +208,36 @@ export class GameUI {
  renderJournalOwner(){const owner=this.journalOwner;setText('journal-owner',`${owner?'Peb':'Pip'} controls the Journal · [${this.input.icon(owner,'confirm')}] Confirm · [${this.input.icon(owner,'cancel')}] Back · [${this.input.icon(owner,'inventory')}] Close${this.input.devices[owner]?.connected===false?' · Device disconnected: reconnect it or close with the mouse.':''}`);}
  navigateMenu(frame,time){const commands=this.mode==='inventory'?[frame.players[this.journalOwner]]:frame.players,buttons=Array.from(document.querySelectorAll(`#${this.mode}-view button:enabled`));if(!buttons.length)return;const direction=commands.some(p=>(p.navY??p.y)>.55||(p.navX??0)>.55)?1:commands.some(p=>(p.navY??p.y)<-.55||(p.navX??0)<-.55)?-1:0;if(direction&&(direction!==this.menuDirection||time>=this.menuRepeatAt)){let index=buttons.indexOf(document.activeElement);index=(Math.max(0,index)+direction+buttons.length)%buttons.length;buttons[index].focus({preventScroll:this.mode!=='inventory'});this.menuRepeatAt=time+(direction!==this.menuDirection?350:180);}this.menuDirection=direction;if(commands.some(p=>p.interact)){const selected=buttons.includes(document.activeElement)?document.activeElement:buttons[0];selected.click();}}
  setStatus(text){setText('status',/stay together|far apart|DEVELOPER PREVIEW|P1 E \/ P2/i.test(text??'')?'':text);}
+ drawQuestPins(c,scene,ox,oy,scale){
+  const {def}=scene,portal=id=>def.portals.find(p=>p.id===id);
+  const npc=id=>def.objects.find(o=>o.id===id&&scene.worldObjects?.visible(o));
+  const pins=[
+   ["Nib's Coins",'a_merchants_favor',npc('nib')],
+   ["Hazel's Letter",HAZEL_QUEST,npc('hazel')??portal('hazel-entry')],
+   ["Moss's Burrow",MOSS_ATTIC_QUEST,npc('moss')??portal('moss-entry')],
+   ["Drizzle's Waterway",DRIZZLE_QUEST,npc('drizzle')??portal('drizzle-entry')],
+   ['Forgotten Camp',CAMP_ECHOES,def.props.find(p=>p.id==='camp-door')],
+  ];
+  c.save();
+  c.font='bold 16px "Patrick Hand"';
+  c.textAlign='center';
+  c.textBaseline='bottom';
+  c.lineJoin='round';
+  for(const [label,id,point] of pins){
+   if(!point)continue;
+   const x=ox+point.x*scale,y=oy+point.y*scale,r=this.mapVisible?6:9;
+   const completed=this.state.quests.records[id]?.status==='completed';
+   c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y);c.lineTo(x,y+r);c.lineTo(x-r,y);c.closePath();
+   c.fillStyle=completed?'#9fbc8c':'#f6cf62';c.fill();c.lineWidth=2;c.strokeStyle='#513c29';c.stroke();
+   if(this.mapVisible){
+    const inset=c.measureText(label).width/2+5;
+    const labelX=Math.max(inset,Math.min(x,c.canvas.width-inset));
+    c.lineWidth=4;c.strokeStyle='#eee2be';c.strokeText(label,labelX,y-7);
+    c.fillStyle='#403024';c.fillText(label,labelX,y-7);
+   }
+  }
+  c.restore();
+ }
  drawMap(scene){
   const canvas=document.getElementById('minimap'),c=canvas.getContext('2d');if(!c)return;
   const {def,geometry}=scene,pad=22;
@@ -236,12 +266,6 @@ export class GameUI {
   if(def.puzzle){rect(def.puzzle.gate,scene.puzzle.solved?'#b9d8b0':'#e8a879');for(const p of def.puzzle.plates){c.fillStyle='#e9cf83';c.fillRect(ox+p.x*scale-3,oy+p.y*scale-3,6,6);}}
   if(def.final)rect(def.final,'#b8d5bf');
   def.portals.forEach((p,i)=>{rect(p,'#c5e6d7');if(this.mapVisible){c.fillStyle=UI_THEME.ink;c.font='20px \"Patrick Hand\"';c.fillText(String(i+1),ox+p.x*scale+8,oy+p.y*scale-7);}});
-  const hazel=def.portals.find(p=>p.id==='hazel-entry');
-  if(hazel&&this.state.quests.records[HAZEL_LEAD]?.status==='active'){
-   const mx=ox+hazel.x*scale,my=oy+hazel.y*scale;
-   c.save();c.beginPath();c.moveTo(mx,my-12);c.lineTo(mx+9,my-2);c.lineTo(mx,my+8);c.lineTo(mx-9,my-2);c.closePath();c.fillStyle='#f6cf62';c.fill();c.strokeStyle='#513c29';c.lineWidth=2;c.stroke();
-   if(this.mapVisible){c.font='bold 16px Patrick Hand';c.textAlign='center';c.fillStyle='#513c29';c.fillText("Hazel's Treehouse",mx,my-17);}c.restore();
-  }
   if(isChapter&&this.mapVisible){
    c.textAlign='center';
    for(const label of CHAPTER_REGIONS){
@@ -252,6 +276,7 @@ export class GameUI {
    c.textAlign='start';
   }else if(def.review&&this.mapVisible){c.font='18px "Patrick Hand"';c.textAlign='center';for(const m of def.landmarks){c.fillStyle=UI_THEME.ink;c.fillText(m.title,ox+m.x*scale,oy+m.y*scale);}c.textAlign='start';}
   if(scene.cameraController&&this.mapVisible){const v=scene.cameraController.layout,center=scene.cameraController.center;c.strokeStyle='#302d2970';c.lineWidth=1;c.strokeRect(ox+(center.x-v.width/2)*scale,oy+(center.y-v.height/2)*scale,v.width*scale,v.height*scale);}
+  if(isChapter)this.drawQuestPins(c,scene,ox,oy,scale);
   scene.players.forEach((player,index)=>{
    const px=ox+player.x*scale,py=oy+player.y*scale,radius=this.mapVisible?7:(index===0?15:12);
    c.beginPath();

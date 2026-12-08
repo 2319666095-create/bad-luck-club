@@ -1,10 +1,11 @@
 import {APPROVED_ATTIC_ANCHORS as A,sourcePoint} from '../world/MossAtticArt.js';
 import {hasPersonalRaincloud} from '../world/PersonalRaincloud.js';
 import {RaincloudPlant} from './RaincloudPlant.js';
+import {grantMossPennies,MOSS_ATTIC_QUEST} from '../state/QuestSystem.js';
 import {overlaps,PLAYER_SIZE} from './physics.js';
 
 export const ATTIC_WEIGHTS=[2,3,5,6];
-export const ATTIC_QUEST='moss_attic_balance';
+export const ATTIC_QUEST=MOSS_ATTIC_QUEST;
 export const ATTIC_RAIN={...A.right,radius:60,duration:3};
 export const atticComplete=state=>state.areas['moss-attic']?.balance?.completed===true;
 export function atticBasementPortal(def,state){
@@ -42,6 +43,7 @@ export class MossAtticPuzzle{
   this.data.completed=true;this.data.route=route;this.data.rewardGranted=true;
   this.state.area('moss-ground').basementUnlocked=true;
   this.state.quests.activate(ATTIC_QUEST);this.state.quests.flag(ATTIC_QUEST,'basementUnlocked');this.state.quests.complete(ATTIC_QUEST);
+  grantMossPennies(this.state);
   this.holder=null;return true;
  }
  act(index,id,players,commands,target=()=>true){
