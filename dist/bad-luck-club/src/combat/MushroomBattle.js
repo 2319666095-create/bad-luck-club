@@ -20,6 +20,10 @@ export class MushroomBattle {
   const safe=candidates.find(c=>canOccupy({...p,...c},[...this.solids,other,this.enemy]));
   if(!safe)return false;Object.assign(p,safe);Object.assign(this.birds[i],{hp:this.birds[i].maxHP,down:0,invulnerable:2});return true;
  }
+ canPeck(player,enemy){
+  const facing=player.facing??{x:0,y:-1},to=aim(player,enemy);
+  return distance(player,enemy)<105&&to.x*facing.x+to.y*facing.y>-.15;
+ }
  tick(delta,commands=[]){
   if(this.outcome)return;const dt=Math.max(0,Math.min(delta,.04));this.time+=dt;
   // Latch total defeat before any individual resurrection.
@@ -34,8 +38,8 @@ export class MushroomBattle {
   movePlayers(this.players,commands.map((c,i)=>this.birds[i].hp&&this.birds[i].dodge<=0?c:{x:0,y:0}),dt,this.solids,{x:2000,y:2000});
   for(let i=0;i<2;i++){const b=this.birds[i],p=this.players[i],c=commands[i]??{};if(!b.hp)continue;
    if(b.dodge>0){const before={x:p.x,y:p.y};moveBody(p,b.direction.x*470*dt,b.direction.y*470*dt,[...this.solids,this.players[1-i]]);p.vx=(p.x-before.x)/dt||0;p.vy=(p.y-before.y)/dt||0;p.moving=Boolean(p.vx||p.vy);b.dodge=Math.max(0,b.dodge-dt);continue;}
-   const direction=p.facing??{x:0,y:-1},to=aim(p,enemy),inFront=to.x*direction.x+to.y*direction.y>-.15;
-   if(c.peck&&b.peck===0){b.peck=BATTLE_RULES.peckCooldown;this.effects.push({kind:'peck',x:p.x,y:p.y,direction,life:.18,max:.18});if(distance(p,enemy)<105&&inFront)this.damageEnemy(BATTLE_RULES.peckDamage);}
+   const direction=p.facing??{x:0,y:-1};
+   if(c.peck&&b.peck===0){b.peck=BATTLE_RULES.peckCooldown;this.effects.push({kind:'peck',x:p.x,y:p.y,direction,life:.18,max:.18});if(this.canPeck(p,enemy))this.damageEnemy(BATTLE_RULES.peckDamage);}
    if(this.outcome)break;
 
   }

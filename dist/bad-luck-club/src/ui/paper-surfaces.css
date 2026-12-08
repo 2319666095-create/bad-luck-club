@@ -95,3 +95,14 @@
 @media (max-height: 650px) {
   .hazel-mail { max-height: 91vh; overflow: auto; }
 }
+
+#boss-defeat-actions:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+#boss-defeat-actions button {
+  pointer-events: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--narrative-rule);
+  background: #291e1890;
+  color: var(--narrative-ink);
+  font: 600 20px/1.15 'A2 Caveat', cursive;
+}
+#boss-defeat-actions button:is(:hover,:focus-visible) { border-color: #e5b983; }

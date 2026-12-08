@@ -34,6 +34,7 @@ export class GameUI {
   click('controls-button',()=>this.openPanel('controls'));click('inventory-button',()=>this.openPanel('inventory'));click('resume',()=>this.show(this.dialogue.active?'dialogue':null));
   click('close-controls',()=>this.backFromPanel());click('close-inventory',()=>this.backFromPanel());
   click('menu-controls',()=>this.openPanel('controls'));click('menu-inventory',()=>this.openPanel('inventory'));click('menu-map',()=>{this.toggleMap(true);this.show(this.dialogue.active?'dialogue':null);});
+  click('boss-retry',()=>this.scene?.resolveDefeat?.(true));click('boss-exit',()=>this.scene?.resolveDefeat?.(false));
   click('preview-enter',()=>this.scene?.enterDeveloperPreview());click('preview-cancel',()=>this.show(null));
   for(const mode of ['auto','keyboards','hybrid-pip','hybrid-peb','pads'])click('setup-'+mode,()=>{this.input.setMode(mode);setText('setup-status','Assignment updated. Resume to use the selected devices.');});
   click('fullscreen-button',()=>this.fullscreen());click('menu-fullscreen',()=>this.fullscreen());click('keep-exploring',()=>this.show(null));
@@ -178,9 +179,10 @@ export class GameUI {
   const defeat=document.getElementById('battle-defeat');
   const lost=this.scene?.battle?.outcome==='lost'&&!this.scene.lab&&!this.scene.transitioning&&!this.mode;
   defeat.hidden=!lost;
-  if(lost)defeat.querySelector('p').textContent=this.def?.boss
-   ? `[${this.input.icon(0,'confirm')}] / [${this.input.icon(1,'confirm')}] Retry battle`
-   : 'Returning to the clearing…';
+  document.getElementById('boss-defeat-actions').hidden=!lost||!this.def?.boss;
+  if(lost)setText('battle-defeat-hint',this.def?.boss
+   ? `[${this.input.icon(0,'confirm')}] / [${this.input.icon(1,'confirm')}] Retry · [${this.input.icon(0,'cancel')}] / [${this.input.icon(1,'cancel')}] Exit`
+   : 'Returning to the clearing…');
   if(enemy){
    const meter=document.getElementById('battle-enemy-health');
    const name=enemy.name??'Grumpy Mushroom';
@@ -270,7 +272,16 @@ export class GameUI {
   def.props.forEach(p=>rect(p,'#536b50'));for(const o of def.objects??[]){if(!scene.worldObjects?.visible(o))continue;if(o.type==='door')rect(o,scene.worldObjects.doorOpen(o)?'#b8d5bf':'#cda781');else if(o.type!=='wall')rect(o,o.type==='pickup'?'#e6d6a5':o.type==='npc'?'#c7d8ed':'#536b50');}
   if(def.puzzle){rect(def.puzzle.gate,scene.puzzle.solved?'#b9d8b0':'#e8a879');for(const p of def.puzzle.plates){c.fillStyle='#e9cf83';c.fillRect(ox+p.x*scale-3,oy+p.y*scale-3,6,6);}}
   if(def.final)rect(def.final,'#b8d5bf');
-  def.portals.forEach((p,i)=>{rect(p,'#c5e6d7');if(this.mapVisible){c.fillStyle=UI_THEME.ink;c.font='20px \"Patrick Hand\"';c.fillText(String(i+1),ox+p.x*scale+8,oy+p.y*scale-7);}});
+  def.portals.forEach((p,i)=>{
+   if(p.id==='tree-arena'){
+    const x=ox+p.x*scale,y=oy+p.y*scale,r=this.mapVisible?11:14;
+    c.save();c.translate(x,y);c.scale(r/10,r/10);
+    c.beginPath();c.moveTo(-8,-1);c.lineTo(-10,-10);c.lineTo(-3,-6);c.quadraticCurveTo(0,-8,3,-6);c.lineTo(10,-10);c.lineTo(8,-1);c.quadraticCurveTo(11,7,0,11);c.quadraticCurveTo(-11,7,-8,-1);c.closePath();
+    c.fillStyle='#753952';c.fill();c.strokeStyle='#f5d8a0';c.lineWidth=1.5;c.stroke();
+    c.fillStyle='#ffe6ad';c.fillRect(-5,0,3,2);c.fillRect(2,0,3,2);
+    c.restore();return;
+   }
+   rect(p,'#c5e6d7');if(this.mapVisible){c.fillStyle=UI_THEME.ink;c.font='20px \"Patrick Hand\"';c.fillText(String(i+1),ox+p.x*scale+8,oy+p.y*scale-7);}});
   if(isChapter&&this.mapVisible){
    c.textAlign='center';
    for(const label of CHAPTER_REGIONS){

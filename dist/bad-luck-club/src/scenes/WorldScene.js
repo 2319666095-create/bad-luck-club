@@ -112,9 +112,18 @@ export class WorldScene extends Phaser.Scene {
   if(!basinFillingAvailable(gameState)&&!gateOperationAvailable(gameState))return;
   for(const [i,s] of stations.entries()){if(!this.players.some(p=>Math.hypot(p.x-s.x,p.y-s.y)<160))continue;const held=coop.roles.includes(i),color=held?0x86dcce:0xe6d7a4;g.lineStyle(2,color,.85).strokeEllipse(s.x,s.y,44,24);if(held)g.fillStyle(color,.22).fillEllipse(s.x,s.y,44,24);}
  }
- travel(portal){
+ travel(portal,bossConfirmed=false){
   if(portal.id==='drizzle-entry'&&!drizzleInvited(gameState))return;
   if(this.transitioning)return;
+  if(portal.id==='tree-arena'&&!bossConfirmed&&!gameState.areas['unlucky-tree']?.purified){
+   const owner=Math.max(0,this.inputFrame.players.findIndex(p=>p.interact));
+   stopPlayers(this.players);
+   const opened=ui.startDialogue({name:'Before You Enter',presentation:'important',cancelable:false,
+    lines:['The Unlucky Tree is up ahead. If you want more options in battle, visit Nib’s Shop to buy Fate Cards and equip them in your Travel Journal.'],
+    choices:[{label:'Keep preparing',onSelect:()=>{this.transitions.locked=false;}},{label:'Enter the arena',onSelect:()=>this.travel(portal,true)}]},owner);
+   if(!opened)this.transitions.locked=false;
+   return;
+  }
   if(portal.id==='basement-return'&&this.canPlayBasementStory()){
    const departure=basementStory(gameState,'departure',()=>this.travel(portal));
    if(departure){

@@ -4,7 +4,7 @@ export const TREE_TEST='bossTest';
 export const TREE_ARENA={id:'unlucky-tree',name:'Unlucky Tree',kind:'forest',chapter:'01',battle:true,boss:true,
  cols:15,rows:9,rooms:[[1,1,13,7]],paths:[],props:[],objects:[],portals:[],landmarks:[],crates:[],
  floorBounds:{left:116,right:1084,top:279,bottom:570},
- entries:{start:[{x:535,y:455},{x:665,y:455}]},objective:'Dodge the warnings and cast Fate Cards during openings.'};
+ entries:{start:[{x:535,y:455},{x:665,y:455}]},objective:'Dodge the warnings, peck the roots up close, and cast Fate Cards during openings.'};
 export const TREE_RULES={hp:[32,44],warning:[1.15,.9],recovery:[1.65,1.45],backfire:3.2,sporeLife:3.6};
 const attacks=[['Root Sweep','Root Eruption','Falling Branches'],
  ['Curse Spores','Root Sweep','Curse Burst','Root Eruption','Falling Branches']];
@@ -23,6 +23,13 @@ export class UnluckyTree extends MushroomBattle {
   super(players,identities,solids);
   this.rules=rules;this.phase=0;this.transition=false;this.backfired=new Set();this.zones=[];this.impact=[];
   Object.assign(this.enemy,{id:'unlucky-tree',x:600,y:297,w:192,h:70,hp:rules.hp[0],maxHP:rules.hp[0],name:'Unlucky Tree · The Cursed Guardian'});
+ }
+ canPeck(player,enemy){
+  const x=clamp(player.x,enemy.x-enemy.w/2,enemy.x+enemy.w/2);
+  const y=clamp(player.y,enemy.y-enemy.h/2,enemy.y+enemy.h/2);
+  const dx=x-player.x,dy=y-player.y,distance=Math.hypot(dx,dy);
+  const facing=player.facing??{x:0,y:-1};
+  return distance<=60&&dx*facing.x+dy*facing.y>=-.15*distance;
  }
  damageEnemy(amount){
   if(this.outcome||this.transition||amount<=0)return;

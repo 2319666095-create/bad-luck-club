@@ -1,5 +1,6 @@
 import {worldPaperLabel} from '../ui/WorldPaperLabel.js';
 import {gameAudio} from '../audio/GameAudio.js';
+import {drawBattleEffects} from '../combat/BattlePresentation.js';
 import {drawTreeEffects} from './TreeAttackEffects.js';
 import {WorldScene} from './WorldScene.js';
 import {UnluckyTree,TREE_ARENA,TREE_TEST} from '../combat/UnluckyTree.js';
@@ -35,6 +36,7 @@ export class UnluckyTreeScene extends WorldScene {
   resize();this.scale.on('resize',resize);this.events.once('shutdown',()=>this.scale.off('resize',resize));
   this.plate=this.add.image(600,337.5,'tree-guardian').setDisplaySize(1200,675).setDepth(-100);
   this.markers=this.add.graphics().setDepth(250);
+  this.peckEffects=this.add.graphics().setDepth(8500);
   this.test=ui.sessionMode==='developer'&&this.entry===TREE_TEST;
   this.progress=gameState.area(TREE_ARENA.id);
   this.restored=!this.test&&this.progress.purified;
@@ -68,6 +70,12 @@ export class UnluckyTreeScene extends WorldScene {
   saveLocal(gameState);
   parent.postMessage({type:'blc:chapter-ending'},location.origin);
  }
+ resolveDefeat(retry){
+  if(this.stage!=='lost'||this.transitioning)return;
+  this.transitioning=true;input.clear(true);
+  if(retry)this.scene.restart({entry:this.entry});
+  else this.scene.start('woodland',{entry:'treeApproach'});
+ }
  update(time,delta){
   if(!this.battle)return;
   const frame=input.poll();this.inputFrame=frame;
@@ -95,8 +103,9 @@ export class UnluckyTreeScene extends WorldScene {
    }else if(this.battle.outcome==='lost'){
     this.stage='lost';gameAudio('music','forest');this.cards.clearEffects();ui.setStatus('');
    }
-  }else if(this.stage==='lost'&&!ui.paused&&frame.players.some(p=>p.interact)){
-   this.scene.restart({entry:this.entry});return;
+  }else if(this.stage==='lost'&&!ui.paused){
+   if(frame.players.some(p=>p.cancel)){this.resolveDefeat(false);return;}
+   if(frame.players.some(p=>p.interact)){this.resolveDefeat(true);return;}
    }else if(this.stage==='restored'&&!ui.paused){
    if(frame.players.some(p=>p.interact)){
     this.scene.start('woodland',{entry:'treeApproach'});return;
@@ -116,7 +125,8 @@ export class UnluckyTreeScene extends WorldScene {
    }else this.markers.fillCircle(z.x,z.y,z.radius).strokeCircle(z.x,z.y,z.radius);
   }
   if(this.stage==='fight')drawTreeEffects(this.markers,this.battle);
-  if(this.stage==='fight')ui.setStatus(e.phase==='warning'?e.attack+(e.attack==='Curse Burst'?' · safe inside the inner ring':' · dodge the marked area'):e.phase==='backfire'?'Misfortune Backfire · strike now!':e.phase==='recovery'?'The guardian is exposed · cast now':'Watch the roots · ready your cards');
+  drawBattleEffects(this.peckEffects,{enemy:{},spores:[],effects:this.stage==='fight'?this.battle.effects:[]});
+  if(this.stage==='fight')ui.setStatus(e.phase==='warning'?e.attack+(e.attack==='Curse Burst'?' · safe inside the inner ring':' · dodge the marked area'):e.phase==='backfire'?'Misfortune Backfire · strike now!':e.phase==='recovery'?'The guardian is exposed · peck or cast':`Face the roots · Pip [${input.icon(0,'peck')}] · Peb [${input.icon(1,'peck')}]`);
   this.players.forEach(p=>{p.render(time,p.moving);p.prompt.setVisible(false);});
   this.drawCards();this.drawHands(this.stage==='fight'&&!ui.paused,frame.players);
  }
