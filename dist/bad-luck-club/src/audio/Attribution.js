@@ -14,7 +14,12 @@ const pack=(title,id)=>({
 });
 export const AUDIO_CREDITS=[
  music('Windswept','USUAN1100757','Existing edited excerpt.'),
- music('Run Amok','USUAN1400024'),music('Reign','USUAN1100373','Edited excerpt of the dramatic second section.'),
+ {title:'Adventure calls',creator:'VitMatNotes',
+  url:'https://pixabay.com/music/build-up-scenes-adventure-calls-211199/',
+  license:'Pixabay Content License',licenseUrl:'https://pixabay.com/service/license-summary/',changes:''},
+ {title:'Jungle encounter battle',creator:'Heitaro Ashibe',
+  url:'https://opentracks.com/en/bgm/detail/19450/',
+  license:'OpenTracks Audio Source Usage License',licenseUrl:'https://opentracks.com/en/help/articles/license/',changes:''},
  music('Folk Round','USUAN1100357'),music('Reign Supreme','USUAN1400027'),
  ambient('Forest ambience','nille','20090610_0_ambience.ogg'),
  ambient('Rain','ジダネ','Rain.ogg'),

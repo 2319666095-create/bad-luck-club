@@ -1,3 +1,4 @@
+import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {AudioBed,AudioDirector} from '../title/src/audio.js';
@@ -52,7 +53,7 @@ test('master volume, music toggle, category transitions and cinematics isolate p
  audio.setState('cinematic',0);
  assert.equal(audio.cue('gate'),false);
  assert.equal(audio.ambience.voices.size,0);
- assert.match(MUSIC.boss,/music\/boss\.mp3$/);
+ assert.match(MUSIC.boss,/music\/boss\.blc$/);
  assert.match(AMBIENCE.rain,/ambience\/rain\.mp3$/);
  assert.equal(musicForScene({id:'drizzle-hut'}),'interior');
  assert.equal(musicForScene({id:'forgotten-camp'}),'mystery');
@@ -100,12 +101,15 @@ test('ambience stays independent of music mute and pending cue cannot outlive St
 });
 
 
-test('Boss music can start after the intro, persist across phases, and restart after a retry',()=>{
+test('Boss music can start after the intro, persist across phases, and restart after a retry',async t=>{
+ t.mock.method(globalThis,'fetch',async url=>new Response(await readFile(new URL(url))));
  const audio=new AudioDirector(new Media(),{master:1,music:.4,enabled:true});
  audio.enterScene(musicForScene({battle:true,boss:true}),null);
  assert.equal(audio.music.source,MUSIC.forest);
  audio.setState('boss',0);
  const voice=audio.music.voices.get(MUSIC.boss);
+ const decoded=await audio.music.packed.get(MUSIC.boss);
+ assert.match(decoded,/^blob:/);
  assert.equal(voice.media.loop,true);
  audio.setState('boss',0);
  assert.equal(audio.music.voices.get(MUSIC.boss),voice);

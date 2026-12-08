@@ -11,7 +11,7 @@ const extensions = new Map(Object.entries({
   '.css': 'text/css; charset=utf-8', '.json': 'application/json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp',
   '.svg': 'image/svg+xml', '.ttf': 'font/ttf', '.woff2': 'font/woff2',
-  '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.mp4': 'video/mp4',
+  '.blc': 'application/octet-stream', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.mp4': 'video/mp4',
   '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8',
 }));
 const folders = new Set(['assets', 'fonts', 'levels', 'preview', 'src', 'title']);

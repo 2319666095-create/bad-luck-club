@@ -1,3 +1,4 @@
+import {unpackMusic} from '../../src/audio/PackedMusic.js';
 import { AMBIENCE, CUES, MUSIC } from '../../src/audio/Catalog.js';
 
 export class AudioBed {
@@ -5,6 +6,7 @@ export class AudioBed {
   this.seed=asset;
   this.seedSource=asset?.src;
   this.voices=new Map();
+  this.packed=new Map();
   this.volume=0;
   this.frame=0;
  }
@@ -21,10 +23,27 @@ export class AudioBed {
   if(source&&!this.voices.has(source)){
    this.seedSource??=source;
    const media=this.seed&&source===this.seedSource?this.seed:new Audio();
-   if(media.src!==source)media.src=source;
+   if(source.endsWith('.blc')){
+    let loaded=this.packed.get(source);
+    if(!loaded){
+     loaded=unpackMusic(source);
+     this.packed.set(source,loaded);
+     loaded.catch(()=>this.packed.delete(source));
+    }
+    const pending={media,level:0,from:0,to:0,loading:true};
+    this.voices.set(source,pending);
+    loaded.then(url=>{
+     if(this.voices.get(source)!==pending)return;
+     media.src=url;
+     pending.loading=false;
+     this.wake();
+    }).catch(()=>{
+     if(this.voices.get(source)===pending)this.voices.delete(source);
+    });
+   }else if(media.src!==source)media.src=source;
    media.loop=true;
    media.volume=0;
-   this.voices.set(source,{media,level:0,from:0,to:0});
+   if(!this.voices.has(source))this.voices.set(source,{media,level:0,from:0,to:0});
   }
   const now=performance.now();
   for(const [url,voice] of this.voices){
@@ -55,7 +74,7 @@ export class AudioBed {
  }
  wake(){
   for(const [url,voice] of this.voices){
-   if(url!==this.source||!voice.media.paused||voice.starting)continue;
+   if(url!==this.source||!voice.media.paused||voice.starting||voice.loading)continue;
    voice.starting=voice.media.play().catch(()=>{}).finally(()=>{voice.starting=null;});
   }
  }

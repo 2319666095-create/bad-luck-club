@@ -1,8 +1,8 @@
 const windswept=new URL('../../title/assets/Windswept.mp3',import.meta.url).href;
-const asset=name=>new URL('../../assets/audio/'+name+'.mp3',import.meta.url).href;
-export const MUSIC=Object.freeze({menu:windswept,forest:windswept,interior:asset('music/interior'),mystery:asset('music/mystery'),combat:asset('music/combat'),boss:asset('music/boss')});
+const asset=(name,ext='mp3')=>new URL('../../assets/audio/'+name+'.'+ext,import.meta.url).href;
+export const MUSIC=Object.freeze({menu:windswept,forest:windswept,interior:asset('music/interior'),mystery:asset('music/mystery'),combat:asset('music/combat','blc'),boss:asset('music/boss','blc')});
 export const AMBIENCE=Object.freeze({forest:asset('ambience/forest'),interior:asset('ambience/interior'),water:asset('ambience/water'),rain:asset('ambience/rain')});
-export const MUSIC_NAMES={forest:'Windswept',interior:'Folk Round',mystery:'Reign Supreme',combat:'Run Amok',boss:'Reign'};
+export const MUSIC_NAMES={forest:'Windswept',interior:'Folk Round',mystery:'Reign Supreme',combat:'Adventure calls',boss:'Jungle encounter battle'};
 export const AMBIENCE_NAMES={forest:'Forest ambience',interior:'Indoor wind',water:'Flowing water',rain:'Rain'};
 
 export function musicForScene(def){
