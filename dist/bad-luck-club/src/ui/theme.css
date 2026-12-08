@@ -100,3 +100,49 @@ body:has(#shop-view:not(.hidden)) #menu .menu-card{width:min(860px,94vw);max-hei
 @media(prefers-reduced-motion:reduce){.bad-luck-reminder{transition:none}}
 
 .shop-card-art{display:block;width:auto;max-width:100%;height:min(25vh,190px);object-fit:contain;margin:0 auto}
+
+/* Pause and gameplay notices share the narrative paper artwork. */
+#menu:has(:is(#pause-view,#controls-view):not(.hidden)) {
+ background:linear-gradient(#15161040,#14120e99);
+}
+#menu:has(:is(#pause-view,#controls-view):not(.hidden)) .menu-card {
+ background:url('./a2/Narrative_Paper.png') center / 100% 100% no-repeat;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ padding:clamp(24px,4vh,44px) clamp(24px,5vw,48px);
+ color:#f8ebd6;
+}
+#menu:has(:is(#pause-view,#controls-view):not(.hidden)) .menu-card > .kicker {
+ display:none;
+}
+:is(#pause-view,#controls-view) h2 {
+ margin:0;
+ font:600 clamp(29px,3vw,42px)/1.05 'A2 Caveat',cursive;
+ color:#e5b983;
+}
+:is(#pause-view,#controls-view) :is(p,small,#device-list) { color:#f8ebd6; }
+:is(#pause-view,#controls-view) :is(h3,b,a) { color:#e5b983; }
+:is(#pause-view,#controls-view) button {
+ color:#f8ebd6;
+ background:#291e184d;
+ border:0;
+ border-inline-start:2px solid transparent;
+ border-radius:0;
+ font:600 clamp(19px,1.6vw,24px)/1.15 'A2 Caveat',cursive;
+}
+:is(#pause-view,#controls-view) button:is(:hover,:focus-visible,.primary) {
+ color:#ffe5b4;
+ background:#291e1890;
+ border-inline-start-color:#d4a571;
+}
+#status,.production #status,#toast {
+ background:url('./a2/Narrative_Paper.png') center / 100% 100% no-repeat;
+ color:#f8ebd6;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ padding:10px 21px 13px;
+ font:400 clamp(15px,1.45vw,21px)/1.2 'Patrick Hand',cursive;
+ overflow-wrap:anywhere;
+}
