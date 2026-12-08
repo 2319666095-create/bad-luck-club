@@ -3,7 +3,7 @@ import {fateRules} from '../cards/FateAbilities.js';
 import {nibCoins,HAZEL_LEAD,hazelMet} from '../state/QuestSystem.js';
 export const NIB_QUEST='a_merchants_favor';
 export const FATE_CARD_PRICES=Object.freeze({
- feather_shot:2,thorn_burst:3,falling_acorn:4,feather_guard:3,forest_remedy:3,curse_reversal:4,
+ feather_shot:5,thorn_burst:8,falling_acorn:12,feather_guard:8,forest_remedy:10,curse_reversal:15,
 });
 export const CATALOG=[
  {id:'hazelnut_mix',name:'Hazelnut Trail Mix',category:'Recovery',effect:'Restore 1 feather.',price:3,stock:5,cap:3,hp:1,icon:'🌰'},
