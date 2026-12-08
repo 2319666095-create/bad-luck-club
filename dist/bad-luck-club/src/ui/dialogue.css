@@ -84,12 +84,6 @@
   aspect-ratio: 1;
   transform: translateY(24%);
 }
-/* Keep the full raincloud illustration above the paper, even on taller choice lines. */
-#dialogue-view[data-presentation=important][data-speaker="A Little Bad Luck..."] .dialogue-portrait:not([hidden]) {
-  --reminder-gap: clamp(4px,1vh,10px);
-  bottom: calc(100% + var(--reminder-gap));
-  height: clamp(0px,calc(100dvh - 100% - clamp(14px,6vh,62px) - var(--reminder-gap) - 8px),360px);
-}
 #dialogue-view[data-presentation=important] .dialogue-portrait.atlas-crop {
   width: min(31%,37vh,345px);
   height: auto;
@@ -142,11 +136,6 @@
   border-color: #d4a571;
   background: #291e1870;
   color: #ffe5b4;
-}
-#dialogue-view[data-presentation=reward] #reward-art {
-  width: clamp(75px,13vw,145px);
-  max-height: 38vh;
-  object-fit: contain;
 }
 body.narrative-active #menu.dialogue-mode {
   background: linear-gradient(#15161015,#15161030 50%,#14120e80);

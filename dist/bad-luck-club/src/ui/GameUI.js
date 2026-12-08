@@ -5,7 +5,6 @@ import {renderPlayerLuck} from './PlayerLuck.js';
 import {renderPlayerHealth} from './PlayerHealth.js';
 import {TravelJournal} from './TravelJournal.js';
 import {CARDS,equipped} from '../cards/CardData.js';
-import {FATE_CARD_ART} from '../cards/CardArtwork.js';
 import {createNibGreeting} from '../systems/NibCatalog.js';
 import {hazelDialogue} from '../systems/HazelEncounter.js';
 import {saveRouting} from '../state/SaveRouting.js';
@@ -80,7 +79,7 @@ export class GameUI {
   return true;
  }
  dialogueHint(){const d=this.dialogue;if(d.definition?.sharedAdvance&&(!d.definition.choices?.length||d.index<d.definition.lines.length-1))return `[${this.input.icon(0,'confirm')}] / [${this.input.icon(1,'confirm')}]`;return `[${this.input.icon(d.owner,'confirm')}]`;}
- renderDialogue(){const art=document.getElementById('reward-art');const rewardArt=FATE_CARD_ART[this.dialogue.definition?.reward];art.classList.toggle('hidden',!rewardArt);if(rewardArt){art.src=rewardArt.full;art.alt=rewardArt.name;}const choices=document.getElementById('dialogue-choices');choices.replaceChildren(...(this.dialogue.index===this.dialogue.definition?.lines.length-1?this.dialogue.definition?.choices??[]:[]).map((c,i)=>{const row=document.createElement('div');row.textContent=(i===this.dialogue.selection?'▶ ':'   ')+c.label;row.setAttribute('role','option');row.setAttribute('aria-selected',String(i===this.dialogue.selection));return row;}));const line=this.dialogue.line;if(!line)return;
+ renderDialogue(){const choices=document.getElementById('dialogue-choices');choices.replaceChildren(...(this.dialogue.index===this.dialogue.definition?.lines.length-1?this.dialogue.definition?.choices??[]:[]).map((c,i)=>{const row=document.createElement('div');row.textContent=(i===this.dialogue.selection?'▶ ':'   ')+c.label;row.setAttribute('role','option');row.setAttribute('aria-selected',String(i===this.dialogue.selection));return row;}));const line=this.dialogue.line;if(!line)return;
   const view=document.getElementById('dialogue-view'),mode=dialogueMode(this.dialogue.definition);
   view.dataset.presentation=mode;
   renderPortrait(document.getElementById('dialogue-portrait'),mode==='important'?line.speaker:undefined);

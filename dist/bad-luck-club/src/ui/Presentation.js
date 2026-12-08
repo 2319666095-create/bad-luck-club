@@ -1,5 +1,3 @@
-import {basementDocumentPortraits} from '../world/BasementArt.js';
-
 // Presentation only: never writes gameplay or saved state.
 export const UI_THEME = Object.freeze({ink:'#302d29',cream:'#f2ead7',forest:'#536b50',olive:'#92945a',rust:'#a85639',mist:'#6a808b',dialogueFont:'Patrick Hand',displayFont:'Kalam',promptSize:19,mapInterval:120});
 const A2='./src/ui/a2/';
@@ -9,9 +7,7 @@ export const PORTRAITS = Object.freeze({
  Moss:{url:'./assets/characters/canonical-atlas.png',crop:[1024,512,512]},
  Nib:{url:'./assets/characters/Nib/Nib_DialoguePortrait.png'},
  Hazel:{url:'./assets/characters/Hazel/Hazel_DialoguePortrait.png'},
- Drizzle:{url:'/bad-luck-club/assets/characters/Drizzle/drizzle_portrait.png'},
- 'A Little Bad Luck...':{url:'./assets/portraits/raincloud-reminder.png'},
- 'Recovered Expedition Journal':{url:'./assets/props/camp/expedition_journal.png'}
+ Drizzle:{url:'/bad-luck-club/assets/characters/Drizzle/drizzle_portrait.png'}
 });
 export function dialogueMode(definition){
  if(definition?.reward)return 'reward';
@@ -41,9 +37,7 @@ export function renderPortrait(element,speaker){
  if(element.portraitSpeaker===speaker)return;
  element.portraitSpeaker=speaker;
  element.replaceChildren();
- const documentPortrait=Object.hasOwn(basementDocumentPortraits,speaker)?basementDocumentPortraits[speaker]:null;
- const art=documentPortrait?{url:documentPortrait}:PORTRAITS[speaker];
- element.classList.toggle('document-portrait',Boolean(documentPortrait));
+ const art=Object.hasOwn(PORTRAITS,speaker)?PORTRAITS[speaker]:null;
  element.hidden=!art;
  element.classList.toggle('atlas-crop',Boolean(art?.crop));
  element.style.backgroundImage='';
